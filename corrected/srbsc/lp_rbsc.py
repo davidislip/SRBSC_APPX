@@ -4,7 +4,7 @@ The algorithm, for a weighted RBSC instance:
 
 1. *Single-blue transform.*  Sets without blue elements are dropped and every other set
    ``S`` is replaced by one copy ``S_b = (S & R) | {b}`` per blue element ``b`` of ``S``.
-   The transformed family has ``N = sum_S |S & B|`` sets (the set-blue incidences).
+   The transformed family has ``I = sum_S |S & B|`` sets (the set-blue incidences).
 2. *Strengthened LP.*  Minimise ``sum_r q_r y_r`` subject to
 
    * ``sum_{T contains b} x_T >= 1`` for every blue ``b``;
@@ -12,13 +12,14 @@ The algorithm, for a weighted RBSC instance:
      a set (this implies ``y_r >= x_T`` for every red of ``T``);
    * ``sum_r q_r y_r >= max_b min_{T contains b} q(T & R)``.
 
-3. *Rounding.*  Pay for every red with ``y_r >= 1/sqrt(N)`` and select every set all of
-   whose reds are paid for.  Every blue contained in at most ``sqrt(N)`` sets is now
+3. *Rounding.*  Pay for every red with ``y_r >= 1/sqrt(I)`` and select every set all of
+   whose reds are paid for.  Every blue contained in at most ``sqrt(I)`` sets is now
    covered.
 4. *Repair.*  For each blue that is still uncovered add the cheapest set containing it.
 
-The returned cover costs at most ``2 sqrt(N)`` times the LP value, hence at most
-``2 sqrt(N)`` times the optimum.
+The returned cover costs at most ``2 sqrt(I)`` times the LP value, hence at most
+``2 sqrt(I)`` times the optimum (Lemma A of the corrected chapter, where ``I`` is
+written I-hat).
 
 Differences from the implementation used for the thesis experiments (``../rbsc.py``):
 the bound in the third constraint uses the red *weights*; the constraint rows are
@@ -55,7 +56,7 @@ class LPRBSCResult:
     n_repaired: int
     """Number of blue elements that needed the repair step."""
     n_high_degree_blues: int
-    """Number of blue elements contained in more than sqrt(N) single-blue sets."""
+    """Number of blue elements contained in more than sqrt(I) single-blue sets."""
     lp_rows: int = 0
     lp_cols: int = 0
     timings: dict = field(default_factory=dict)
@@ -63,7 +64,7 @@ class LPRBSCResult:
 
     @property
     def guarantee(self) -> float:
-        """The proved ratio 2 sqrt(N) for this instance."""
+        """The proved ratio 2 sqrt(I) for this instance."""
         return 2.0 * math.sqrt(self.n_single_blue_sets)
 
 
@@ -139,9 +140,10 @@ def round_lp_solution(instance: RBSCInstance, y: np.ndarray) -> tuple[list[int],
     """Steps 3 and 4 of LP-RBSC: round a fractional solution ``y`` and repair uncovered blues.
 
     Returns ``(selection, number of blues that needed the repair step)``.  A red is paid
-    for when ``y_r >= 1/sqrt(N)`` (up to a small numerical tolerance); a set is selected
-    when it contains a blue and all of its reds are paid for; every blue that is still
-    uncovered then receives the cheapest set containing it.
+    for when ``y_r >= 1/sqrt(I)``, I the number of set-blue incidences (up to a small
+    numerical tolerance); a set is selected when it contains a blue and all of its reds
+    are paid for; every blue that is still uncovered then receives the cheapest set
+    containing it.
     """
     n_single = instance.incidences
     if n_single == 0:
