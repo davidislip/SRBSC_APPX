@@ -12,7 +12,6 @@ folder.
 from __future__ import annotations
 
 import argparse
-import math
 import shutil
 import sys
 from pathlib import Path
@@ -27,7 +26,6 @@ import pandas as pd  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from srbsc import harmonic  # noqa: E402
-from srbsc.bounds import srbsc_fix_greedy_ratio, srbsc_fix_lp_ratio  # noqa: E402
 
 TOL = 1e-7
 SCENARIOS = [5, 10, 20, 40]
@@ -255,13 +253,37 @@ def published_table(frame: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+def scaling_table(frame: pd.DataFrame) -> str:
+    """Larger numbers of sets: exact MILP under a time limit against the three algorithms."""
+    lines = [
+        "\\begin{tabular}{rrrrrrrrrr}",
+        "\\toprule",
+        " & & \\multicolumn{2}{c}{Extensive form (MILP)} & \\multicolumn{3}{c}{Median runtime (s)} & "
+        "\\multicolumn{3}{c}{Median gap (\\%)} \\\\",
+        "\\cmidrule(lr){3-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10}",
+        "$n$ & $|\\Xi|$ & solved & median time (s) & LP-RBSC & GREEDY & Threshold & LP-RBSC & GREEDY & Threshold \\\\",
+        "\\midrule",
+    ]
+    for (n, s), part in frame.groupby(["n", "scenarios"]):
+        best = part["best_known"]
+        gaps = [float((100 * (part[c] - best) / best).median()) for c in ("lp_cost", "greedy_cost", "threshold_cost")]
+        lines.append(
+            f"{n} & {s} & {int(part['milp_optimal'].sum())}/{len(part)} & {fmt_time(part['time_milp'].median())} & "
+            f"{fmt_time(part['time_lp'].median())} & {fmt_time(part['time_greedy'].median())} & "
+            f"{fmt_time(part['time_threshold'].median())} & {fmt_pct(gaps[0])} & {fmt_pct(gaps[1])} & {fmt_pct(gaps[2])} \\\\"
+        )
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
 # ---------------------------------------------------------------------- figures
 def regime_figure(path: Path) -> None:
     """Which of the three guarantees for SRBSC-FIX is smallest, as a function of N and n, for three values of k."""
     big_n = np.arange(2, 301)
     sets = np.arange(1, 301)
     h = np.array([harmonic(int(v)) for v in big_n])
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.6), sharey=True)
+    plt.rcParams.update({"font.size": 14, "axes.titlesize": 15, "axes.labelsize": 14, "legend.fontsize": 14})
+    fig, axes = plt.subplots(1, 3, figsize=(10.5, 4.0), sharey=True)
     colours = ["#d9d9d9", "#6baed6", "#fd8d3c"]  # threshold, greedy, lp
     for ax, (label, k_of) in zip(axes, [
         ("$k = 1$", lambda v: np.ones_like(v)),
@@ -286,14 +308,15 @@ def regime_figure(path: Path) -> None:
     handles = [matplotlib.patches.Patch(color=c, label=l) for c, l in zip(
         colours, ["threshold rule: $n$", "GREEDY-RBSC: $2\\sqrt{(n+N)H(N)}$", "LP-RBSC: $2\\sqrt{N+kn}$"])]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     fig.savefig(path)
     plt.close(fig)
 
 
 def gap_figure(frames: dict[str, pd.DataFrame], path: Path) -> None:
     """Median optimality gap against the number of sets, one panel per family, scenarios pooled."""
-    fig, axes = plt.subplots(1, len(frames), figsize=(4.6 * len(frames), 3.4), sharey=True, squeeze=False)
+    plt.rcParams.update({"font.size": 12, "axes.titlesize": 13, "axes.labelsize": 12, "legend.fontsize": 10})
+    fig, axes = plt.subplots(1, len(frames), figsize=(4.6 * len(frames), 3.6), sharey=True, squeeze=False)
     styles = {"lp": ("#d95f02", "o", "-"), "greedy": ("#1f78b4", "s", "--"), "threshold": ("#4d4d4d", "^", ":")}
     for ax, (family, frame) in zip(axes[0], frames.items()):
         for key, name in METHODS:
@@ -308,8 +331,9 @@ def gap_figure(frames: dict[str, pd.DataFrame], path: Path) -> None:
         ax.set_xticks(sorted(frame["n"].unique()))
         ax.grid(alpha=0.3)
     axes[0][0].set_ylabel("optimality gap (%)")
-    axes[0][0].legend(frameon=False, fontsize=8)
-    fig.tight_layout()
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(path)
     plt.close(fig)
 
@@ -404,6 +428,29 @@ def summarise(frames: dict[str, pd.DataFrame], published: pd.DataFrame | None) -
     return "\n".join(out) + "\n"
 
 
+def summarise_scaling(frame: pd.DataFrame) -> str:
+    out = ["## Scaling experiment (thesis family, MILP under a time limit)", "",
+           f"- instances: {len(frame)}; MILP proved optimality on {int(frame['milp_optimal'].sum())}",
+           f"- the best known solution is the MILP incumbent on {int(np.isclose(frame['milp_cost'], frame['best_known']).sum())} instances",
+           f"- LP bound exceeds the MILP bound on {int((frame['lp_value'] > frame['milp_bound'] + 1e-9).sum())} instances "
+           f"(all of them hit the time limit: {bool(frame.loc[frame['lp_value'] > frame['milp_bound'] + 1e-9, 'milp_optimal'].sum() == 0)})", ""]
+    rows = []
+    for (n, s), part in frame.groupby(["n", "scenarios"]):
+        best = part["best_known"]
+        rows.append({
+            "n": n, "scenarios": s, "solved": int(part["milp_optimal"].sum()), "of": len(part),
+            "milp_time_median": round(float(part["time_milp"].median()), 1), "milp_time_max": round(float(part["time_milp"].max()), 1),
+            "lp_time_median": round(float(part["time_lp"].median()), 2), "greedy_time_median": round(float(part["time_greedy"].median()), 4),
+            "lp_gap_median": round(float((100 * (part["lp_cost"] - best) / best).median()), 1),
+            "greedy_gap_median": round(float((100 * (part["greedy_cost"] - best) / best).median()), 1),
+            "greedy_gap_max": round(float((100 * (part["greedy_cost"] - best) / best).max()), 1),
+            "threshold_gap_median": round(float((100 * (part["threshold_cost"] - best) / best).median()), 1),
+            "lp_bound_over_best_median": round(float((part["lp_value"] / best).median()), 3),
+        })
+    out += ["```", pd.DataFrame(rows).to_string(index=False), "```", ""]
+    return "\n".join(out) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results", default="results")
@@ -434,7 +481,12 @@ def main() -> None:
     if published is not None:
         (out / "tables" / "published_vs_corrected.tex").write_text(published_table(published))
     regime_figure(out / "figures" / "guarantee_regimes.pdf")
-    (out / "summary.md").write_text(summarise(frames, published))
+    summary = summarise(frames, published)
+    if (results / "scaling.csv").exists():
+        scaling = pd.read_csv(results / "scaling.csv")
+        (out / "tables" / "scaling.tex").write_text(scaling_table(scaling))
+        summary += summarise_scaling(scaling)
+    (out / "summary.md").write_text(summary)
 
     if args.copy_to:
         target = Path(args.copy_to)

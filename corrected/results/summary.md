@@ -454,3 +454,17 @@ n
 20         0.0  28.1  35.9  40.9
 ```
 
+## Scaling experiment (thesis family, MILP under a time limit)
+
+- instances: 40; MILP proved optimality on 40
+- the best known solution is the MILP incumbent on 40 instances
+- LP bound exceeds the MILP bound on 0 instances (all of them hit the time limit: True)
+
+```
+ n  scenarios  solved  of  milp_time_median  milp_time_max  lp_time_median  greedy_time_median  lp_gap_median  greedy_gap_median  greedy_gap_max  threshold_gap_median  lp_bound_over_best_median
+30         20      10  10              10.7           21.9            0.41              0.0088           17.9                1.5             6.2                  16.0                      0.904
+30         40      10  10              50.0           82.0            1.93              0.0174           18.7                0.4             8.9                  16.4                      0.911
+40         20      10  10              16.4           41.1            0.43              0.0136           25.7                3.2             6.7                  17.6                      0.901
+40         40      10  10             127.4          153.5            2.74              0.0276           15.0                3.6            10.0                  14.9                      0.872
+```
+
