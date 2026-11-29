@@ -22,10 +22,17 @@ Two families are provided.
       discarded).  The resulting sets are much denser than the base sets.
 
 ``algorithm7_instance``
-    Algorithm 7 of the thesis (Section 3.5.1) implemented as written: one-hop
-    propagation, base sets drawn until every ever-blue element is covered and ``n``
-    sets exist, and each element added to each scenario copy of a set with probability
-    ``p_add``.
+    Algorithm 7 of the thesis (Section 3.5.1): one-hop propagation, base sets drawn
+    until every ever-blue element is covered and ``n`` sets exist, and each element added
+    to each scenario copy of a set with probability ``p_add``.  Where the pseudocode is
+    ambiguous or undefined, the implementation (and the notebook generator above) reads
+    it as follows: a drawn set is kept if it contains an ever-blue element that is not
+    yet covered, or any ever-blue element once all are covered, and it removes every
+    uncovered ever-blue element it contains (Algorithm 7 removes a single element ``b*``
+    and, read literally, accepts any set once everything is covered); the scenario
+    colours are redrawn if no element is blue in any scenario; and the penalty is twice
+    the average number of red elements per generated set and scenario, so it divides by
+    the number of generated sets, which can exceed the nominal ``n``.
 """
 from __future__ import annotations
 
