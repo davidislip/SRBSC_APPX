@@ -115,6 +115,7 @@ n
 - median gap of the raw covers: LP-RBSC 0.0%, GREEDY-RBSC 0.9%; after pruning: LP-RBSC 0.0%, GREEDY-RBSC 0.0%
 - proved ratios, median by n: LP 2sqrt(N+kn) {3: 20.6, 5: 23.5, 10: 31.9, 15: 40.5, 20: 45.8}, GREEDY {3: 21.7, 5: 21.9, 10: 23.3, 15: 25.6, 20: 26.4}
 - share of instances where the LP-RBSC bound 2sqrt(N+kn) is below the GREEDY-RBSC bound, by n: {3: 0.66, 5: 0.03, 10: 0.0, 15: 0.0, 20: 0.0}
+- share of instances where the incidence bound 2sqrt(I) of LP-RBSC is below the GREEDY-RBSC bound, by n: {3: 0.983, 5: 0.675, 10: 0.0, 15: 0.0, 20: 0.0}
 - share of instances where the threshold bound n is below both other bounds, by n: {3: 1.0, 5: 1.0, 10: 1.0, 15: 0.93, 20: 0.78}
 - largest realised ratio cost/OPT: LP 1.83, GREEDY 1.46, threshold 1.95
 
@@ -307,6 +308,7 @@ n
 - median gap of the raw covers: LP-RBSC 0.0%, GREEDY-RBSC 0.0%; after pruning: LP-RBSC 0.0%, GREEDY-RBSC 0.0%
 - proved ratios, median by n: LP 2sqrt(N+kn) {3: 14.4, 5: 17.7, 10: 24.9, 15: 29.9, 20: 32.4}, GREEDY {3: 14.3, 5: 15.6, 10: 18.2, 15: 19.4, 20: 20.2}
 - share of instances where the LP-RBSC bound 2sqrt(N+kn) is below the GREEDY-RBSC bound, by n: {3: 0.52, 5: 0.02, 10: 0.0, 15: 0.0, 20: 0.0}
+- share of instances where the incidence bound 2sqrt(I) of LP-RBSC is below the GREEDY-RBSC bound, by n: {3: 0.917, 5: 0.692, 10: 0.092, 15: 0.025, 20: 0.042}
 - share of instances where the threshold bound n is below both other bounds, by n: {3: 1.0, 5: 0.96, 10: 0.9, 15: 0.77, 20: 0.5}
 - largest realised ratio cost/OPT: LP 1.60, GREEDY 1.35, threshold 1.74
 

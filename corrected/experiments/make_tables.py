@@ -394,6 +394,8 @@ def summarise(frames: dict[str, pd.DataFrame], published: pd.DataFrame | None) -
                 f"GREEDY {frame.groupby('n')['bound_greedy'].median().round(1).to_dict()}",
                 f"- share of instances where the LP-RBSC bound 2sqrt(N+kn) is below the GREEDY-RBSC bound, by n: "
                 f"{(frame['bound_lp'] < frame['bound_greedy']).groupby(frame['n']).mean().round(2).to_dict()}",
+                f"- share of instances where the incidence bound 2sqrt(I) of LP-RBSC is below the GREEDY-RBSC bound, by n: "
+                f"{(frame['bound_lp_incidence'] < frame['bound_greedy']).groupby(frame['n']).mean().round(3).to_dict()}",
                 f"- share of instances where the threshold bound n is below both other bounds, by n: "
                 f"{((frame['bound_threshold'] < frame['bound_lp']) & (frame['bound_threshold'] < frame['bound_greedy'])).groupby(frame['n']).mean().round(2).to_dict()}",
                 f"- largest realised ratio cost/OPT: LP {float((frame['lp_cost'] / frame['opt']).max()):.2f}, "
