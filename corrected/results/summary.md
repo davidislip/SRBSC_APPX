@@ -74,9 +74,9 @@ n
 
 ### Threshold
 
-- overall: median gap 8.3%, 90th percentile 29.7%, max 95.0%, optimal in 18.0% of instances
-- median gap by n (scenarios pooled): {3: 1.8, 5: 4.0, 10: 7.6, 15: 12.5, 20: 17.2}
-- 90th-percentile gap by n (scenarios pooled): {3: 13.4, 5: 15.3, 10: 25.9, 15: 33.4, 20: 39.4}
+- overall: median gap 8.3%, 90th percentile 30.6%, max 95.0%, optimal in 17.3% of instances
+- median gap by n (scenarios pooled): {3: 1.9, 5: 4.0, 10: 8.0, 15: 12.5, 20: 17.4}
+- 90th-percentile gap by n (scenarios pooled): {3: 13.4, 5: 15.3, 10: 25.9, 15: 37.1, 20: 39.6}
 - range of cell medians: 0.4% to 29.6%; range of cell 90th percentiles: 3.4% to 72.0%
 
 median gap by cell (rows n, columns scenarios):
@@ -84,9 +84,9 @@ median gap by cell (rows n, columns scenarios):
 ```
 scenarios    5     10    20    40
 n                                
-3           9.0   0.6   1.9   0.4
+3           9.0   1.3   1.9   0.4
 5           7.7   6.9   4.1   1.8
-10          8.9  11.6   8.0   5.2
+10         11.8  12.6   8.0   5.2
 15         18.9  15.1  11.7   7.9
 20         29.6  21.9  15.1  10.9
 ```
@@ -96,10 +96,10 @@ n
 ```
 scenarios    5     10    20    40
 n                                
-3          30.1   7.0  10.5   3.4
+3          33.7   8.4  10.5   3.4
 5          26.3  15.3  11.9   7.0
 10         27.9  31.8  21.2  13.8
-15         41.0  45.2  31.7  16.1
+15         48.8  45.2  31.7  16.1
 20         72.0  44.9  23.0  20.5
 ```
 
@@ -162,11 +162,11 @@ n
 ```
 scenarios      5       10      20      40
 n                                        
-3          0.0001  0.0001  0.0002  0.0004
-5          0.0001  0.0002  0.0003  0.0006
-10         0.0002  0.0004  0.0007  0.0013
-15         0.0003  0.0006  0.0012  0.0023
-20         0.0004  0.0009  0.0017  0.0034
+3          0.0002  0.0002  0.0004  0.0005
+5          0.0002  0.0003  0.0005  0.0009
+10         0.0003  0.0005  0.0010  0.0021
+15         0.0004  0.0008  0.0016  0.0059
+20         0.0006  0.0017  0.0022  0.0046
 ```
 
 `time_milp`
@@ -267,9 +267,9 @@ n
 
 ### Threshold
 
-- overall: median gap 6.8%, 90th percentile 26.9%, max 73.9%, optimal in 33.8% of instances
-- median gap by n (scenarios pooled): {3: 0.0, 5: 1.3, 10: 7.7, 15: 12.7, 20: 13.2}
-- 90th-percentile gap by n (scenarios pooled): {3: 15.1, 5: 15.4, 10: 28.9, 15: 32.8, 20: 36.2}
+- overall: median gap 6.9%, 90th percentile 26.9%, max 73.9%, optimal in 33.7% of instances
+- median gap by n (scenarios pooled): {3: 0.0, 5: 1.3, 10: 7.8, 15: 12.7, 20: 13.7}
+- 90th-percentile gap by n (scenarios pooled): {3: 15.1, 5: 15.6, 10: 28.9, 15: 33.4, 20: 36.2}
 - range of cell medians: 0.0% to 21.3%; range of cell 90th percentiles: 3.8% to 60.2%
 
 median gap by cell (rows n, columns scenarios):
@@ -279,9 +279,9 @@ scenarios    5     10    20    40
 n                                
 3           0.0   0.0   0.0   0.8
 5           0.0   1.9   1.0   1.7
-10         13.0   8.7   4.7   7.0
+10         13.0   8.7   6.0   7.0
 15         21.3  15.8  10.2  10.9
-20         17.2  14.4  12.7   8.7
+20         17.4  15.9  12.7   8.7
 ```
 
 90th-percentile gap by cell:
@@ -290,9 +290,9 @@ n
 scenarios    5     10    20    40
 n                                
 3          11.8  17.6   3.8  15.7
-5          19.1  16.3  10.7  11.7
-10         33.5  25.2  26.9  14.8
-15         60.2  29.7  20.3  24.3
+5          19.1  16.3  10.7  12.2
+10         34.4  25.2  26.9  15.4
+15         60.2  30.1  20.3  24.3
 20         59.4  28.3  31.8  24.2
 ```
 
@@ -355,11 +355,11 @@ n
 ```
 scenarios      5       10      20      40
 n                                        
-3          0.0001  0.0001  0.0002  0.0003
-5          0.0001  0.0001  0.0003  0.0005
-10         0.0002  0.0003  0.0006  0.0011
-15         0.0002  0.0005  0.0009  0.0017
-20         0.0003  0.0006  0.0012  0.0025
+3          0.0001  0.0002  0.0002  0.0004
+5          0.0002  0.0004  0.0004  0.0007
+10         0.0002  0.0004  0.0008  0.0014
+15         0.0003  0.0006  0.0012  0.0024
+20         0.0004  0.0009  0.0017  0.0033
 ```
 
 `time_milp`

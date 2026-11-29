@@ -41,7 +41,12 @@ python experiments/make_tables.py --results results --out results \
        --copy-to "<thesis repo>/3. rbsc_appx_corrected"
 ```
 
-All commands are run from this folder.  Instances are generated from seeds derived from
+All commands are run from this folder.  After a fix to how the threshold rule handles
+set weights that are equal up to rounding error, the threshold-rule columns of the
+committed result files were recomputed with `experiments/update_rule_columns.py`, which
+regenerates every instance from its seed and leaves all other columns unchanged
+(GREEDY-RBSC, which received the same fix, returned the same solution on every
+instance); running the scripts above from scratch gives the same costs.  Instances are generated from seeds derived from
 `--seed` and the cell, so the costs in the result files are reproduced exactly; running
 times depend on the machine.  The committed results were produced with Python 3.13,
 NumPy 2.5, SciPy 1.18 (HiGHS) and NetworkX 3.7 on a 4-vCPU machine with three worker
@@ -74,7 +79,7 @@ Family A is Algorithm 7 of the thesis as written.
 |---|---|---|
 | LP-RBSC | 0.0 / 0.0 / 0.0 / 7.7 / 14.1 | 0.0 for every n |
 | GREEDY-RBSC | 2.7 / 1.2 / 0.0 / 0.7 / 1.5 | 0.0 for every n |
-| threshold rule | 1.8 / 4.0 / 7.6 / 12.5 / 17.2 | 0.0 / 1.3 / 7.7 / 12.7 / 13.2 |
+| threshold rule | 1.9 / 4.0 / 8.0 / 12.5 / 17.4 | 0.0 / 1.3 / 7.8 / 12.7 / 13.7 |
 
 * No solution of any of the three algorithms costs more than 1.95 times the optimum,
   while the proved ratios on these instances are between 20 and 46.
