@@ -7,6 +7,13 @@ from .problems import (
     rrbsc_from_rbsc,
     rrbsc_from_set_cover,
 )
+from .exact import (
+    brute_force_rbsc,
+    brute_force_two_stage,
+    milp_rbsc,
+    solve_srbsc_fix_enumeration,
+    solve_srbsc_fix_milp,
+)
 
 __all__ = [
     "RBSCInstance",
@@ -16,4 +23,9 @@ __all__ = [
     "finite_penalty_for_rrbsc",
     "rrbsc_from_rbsc",
     "rrbsc_from_set_cover",
+    "brute_force_rbsc",
+    "brute_force_two_stage",
+    "milp_rbsc",
+    "solve_srbsc_fix_enumeration",
+    "solve_srbsc_fix_milp",
 ]
