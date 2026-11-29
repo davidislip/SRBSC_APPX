@@ -108,7 +108,7 @@ n
 - LP-RBSC strictly better than GREEDY-RBSC by n: {3: 72, 5: 57, 10: 15, 15: 16, 20: 7}
 - GREEDY-RBSC strictly better than LP-RBSC by n: {3: 2, 5: 15, 10: 58, 15: 75, 20: 86}
 - threshold rule strictly better than both: 12 instances
-- LP-RBSC repair step used in 0 instances; instances with a blue of degree above sqrt(N): 125
+- LP-RBSC repair step used in 0 instances; instances with a blue of degree above sqrt(I-hat): 125
 - strengthened LP value equals the optimum in 60.3% of instances (by n: {3: 98.0, 5: 84.0, 10: 52.0, 15: 39.0, 20: 29.0})
 - LP-RBSC with the interior-point LP solution: median gap 0.0%, same cost as with the simplex solution in 98.7% of instances
 - cover cost exceeds first-stage cost (redundant penalty sets) in 161 LP-RBSC and 0 GREEDY-RBSC outputs
@@ -117,7 +117,7 @@ n
 - share of instances where the LP-RBSC bound 2sqrt(N+kn) is below the GREEDY-RBSC bound, by n: {3: 0.66, 5: 0.03, 10: 0.0, 15: 0.0, 20: 0.0}
 - share of instances where the incidence bound 2sqrt(I) of LP-RBSC is below the GREEDY-RBSC bound, by n: {3: 0.983, 5: 0.675, 10: 0.0, 15: 0.0, 20: 0.0}
 - share of instances where the threshold bound n is below both other bounds, by n: {3: 1.0, 5: 1.0, 10: 1.0, 15: 0.93, 20: 0.78}
-- largest realised ratio cost/OPT: LP 1.83, GREEDY 1.46, threshold 1.95
+- largest realized ratio cost/OPT: LP 1.83, GREEDY 1.46, threshold 1.95
 
 ### Running times (seconds; median by cell)
 
@@ -301,7 +301,7 @@ n
 - LP-RBSC strictly better than GREEDY-RBSC by n: {3: 33, 5: 30, 10: 28, 15: 33, 20: 33}
 - GREEDY-RBSC strictly better than LP-RBSC by n: {3: 1, 5: 3, 10: 16, 15: 31, 20: 32}
 - threshold rule strictly better than both: 0 instances
-- LP-RBSC repair step used in 0 instances; instances with a blue of degree above sqrt(N): 241
+- LP-RBSC repair step used in 0 instances; instances with a blue of degree above sqrt(I-hat): 241
 - strengthened LP value equals the optimum in 85.7% of instances (by n: {3: 98.0, 5: 98.0, 10: 86.0, 15: 75.0, 20: 72.0})
 - LP-RBSC with the interior-point LP solution: median gap 0.0%, same cost as with the simplex solution in 99.7% of instances
 - cover cost exceeds first-stage cost (redundant penalty sets) in 73 LP-RBSC and 0 GREEDY-RBSC outputs
@@ -310,7 +310,7 @@ n
 - share of instances where the LP-RBSC bound 2sqrt(N+kn) is below the GREEDY-RBSC bound, by n: {3: 0.52, 5: 0.02, 10: 0.0, 15: 0.0, 20: 0.0}
 - share of instances where the incidence bound 2sqrt(I) of LP-RBSC is below the GREEDY-RBSC bound, by n: {3: 0.917, 5: 0.692, 10: 0.092, 15: 0.025, 20: 0.042}
 - share of instances where the threshold bound n is below both other bounds, by n: {3: 1.0, 5: 0.96, 10: 0.9, 15: 0.77, 20: 0.5}
-- largest realised ratio cost/OPT: LP 1.60, GREEDY 1.35, threshold 1.74
+- largest realized ratio cost/OPT: LP 1.60, GREEDY 1.35, threshold 1.74
 
 ### Running times (seconds; median by cell)
 
@@ -393,7 +393,7 @@ n
 - instances: 600
 - original GREEDY-RBSC returns exactly the 'do nothing' solution: by n {3: 92.0, 5: 48.0, 10: 0.0, 15: 0.0, 20: 0.0} (% of instances)
 - original LP-RBSC rounding leaves a blue uncovered in 0 instances
-- instances with a blue of degree above sqrt(N): 125; with the last blue among them: 80
+- instances with a blue in more than sqrt(n_aug) augmented sets: 125; with the last blue among them: 80
 - original LP cost minus corrected LP cover cost equals exactly one penalty mu/|Xi| in 79 instances, is zero in 511
 
 median gap, original GREEDY-RBSC (rows n, columns scenarios):

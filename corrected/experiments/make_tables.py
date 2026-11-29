@@ -139,7 +139,7 @@ def summary_table(frame: pd.DataFrame) -> str:
     lines = [
         "\\begin{tabular}{rrrrrrrrr}",
         "\\toprule",
-        " & \\multicolumn{3}{c}{Optimal (\\% of instances)} & \\multicolumn{3}{c}{LP-RBSC vs.\\ GREEDY-RBSC} & "
+        " & \\multicolumn{3}{c}{Optimal (\\% of instances)} & \\multicolumn{3}{c}{LP-RBSC vs.\\ GREEDY-RBSC (instances)} & "
         "\\multicolumn{2}{c}{Strengthened LP} \\\\",
         "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-9}",
         "$n$ & LP & GREEDY & Threshold & LP better & tie & GREEDY better & tight (\\%) & median LP/OPT \\\\",
@@ -161,22 +161,22 @@ def summary_table(frame: pd.DataFrame) -> str:
 
 
 def guarantee_table(frame: pd.DataFrame) -> str:
-    """Proved ratios (medians over instances) next to the largest realised ratio, by number of sets."""
+    """Proved ratios (medians over instances) next to the largest realized ratio, by number of sets."""
     lines = [
         "\\begin{tabular}{rrrrrrrr}",
         "\\toprule",
-        " & \\multicolumn{4}{c}{Proved ratio (median)} & \\multicolumn{3}{c}{Largest realised ratio} \\\\",
+        " & \\multicolumn{4}{c}{Proved ratio (median)} & \\multicolumn{3}{c}{Largest realized ratio} \\\\",
         "\\cmidrule(lr){2-5} \\cmidrule(lr){6-8}",
         "$n$ & LP ($2\\sqrt{N+kn}$) & LP ($2\\sqrt{\\hat{I}}$) & GREEDY & Threshold & LP & GREEDY & Threshold \\\\",
         "\\midrule",
     ]
     for n, part in frame.groupby("n"):
         positive = part[part["opt"] > TOL]
-        realised = [float((positive[f"{k}_cost"] / positive["opt"]).max()) for k, _ in METHODS]
+        realized = [float((positive[f"{k}_cost"] / positive["opt"]).max()) for k, _ in METHODS]
         lines.append(
             f"{n} & {part['bound_lp'].median():.1f} & {part['bound_lp_incidence'].median():.1f} & "
             f"{part['bound_greedy'].median():.1f} & {part['bound_threshold'].median():.0f} & "
-            f"{realised[0]:.2f} & {realised[1]:.2f} & {realised[2]:.2f} \\\\"
+            f"{realized[0]:.2f} & {realized[1]:.2f} & {realized[2]:.2f} \\\\"
         )
     lines += ["\\bottomrule", "\\end{tabular}"]
     return "\n".join(lines) + "\n"
@@ -383,7 +383,7 @@ def summarise(frames: dict[str, pd.DataFrame], published: pd.DataFrame | None) -
                 f"- threshold rule strictly better than both: "
                 f"{int(((frame['threshold_cost'] < frame['lp_cost'] - TOL) & (frame['threshold_cost'] < frame['greedy_cost'] - TOL)).sum())} instances",
                 f"- LP-RBSC repair step used in {int((frame['lp_repaired'] > 0).sum())} instances; "
-                f"instances with a blue of degree above sqrt(N): {int((frame['lp_high_degree_blues'] > 0).sum())}",
+                f"instances with a blue of degree above sqrt(I-hat): {int((frame['lp_high_degree_blues'] > 0).sum())}",
                 f"- strengthened LP value equals the optimum in "
                 f"{100 * np.mean(np.abs(frame['lp_value'] - frame['opt']) <= 1e-6 * np.maximum(1, frame['opt'])):.1f}% of instances "
                 f"(by n: { {int(k): round(100 * float(v), 0) for k, v in (np.abs(frame['lp_value'] - frame['opt']) <= 1e-6 * np.maximum(1, frame['opt'])).groupby(frame['n']).mean().items()} })",
@@ -403,7 +403,7 @@ def summarise(frames: dict[str, pd.DataFrame], published: pd.DataFrame | None) -
                 f"{(frame['bound_lp_incidence'] < frame['bound_greedy']).groupby(frame['n']).mean().round(3).to_dict()}",
                 f"- share of instances where the threshold bound n is below both other bounds, by n: "
                 f"{((frame['bound_threshold'] < frame['bound_lp']) & (frame['bound_threshold'] < frame['bound_greedy'])).groupby(frame['n']).mean().round(2).to_dict()}",
-                f"- largest realised ratio cost/OPT: LP {float((frame['lp_cost'] / frame['opt']).max()):.2f}, "
+                f"- largest realized ratio cost/OPT: LP {float((frame['lp_cost'] / frame['opt']).max()):.2f}, "
                 f"GREEDY {float((frame['greedy_cost'] / frame['opt']).max()):.2f}, threshold {float((frame['threshold_cost'] / frame['opt']).max()):.2f}",
                 ""]
         times = ["time_lp", "time_lp_ipm", "time_greedy", "time_threshold", "time_milp", "time_enumeration"]
@@ -421,7 +421,7 @@ def summarise(frames: dict[str, pd.DataFrame], published: pd.DataFrame | None) -
                 f"- original GREEDY-RBSC returns exactly the 'do nothing' solution: by n "
                 f"{(100 * p['published_greedy_is_do_nothing'].groupby(p['n']).mean()).round(0).to_dict()} (% of instances)",
                 f"- original LP-RBSC rounding leaves a blue uncovered in {int((p['published_lp_uncovered'] > 0).sum())} instances",
-                f"- instances with a blue of degree above sqrt(N): {int((p['high_degree_blues'] > 0).sum())}; "
+                f"- instances with a blue in more than sqrt(n_aug) augmented sets: {int((p['high_degree_blues'] > 0).sum())}; "
                 f"with the last blue among them: {int(p['last_blue_is_high_degree'].sum())}",
                 f"- original LP cost minus corrected LP cover cost equals exactly one penalty mu/|Xi| in "
                 f"{int(np.isclose(p['published_lp_cost'] - p['corrected_lp_cover_cost'], p['mu'] / p['scenarios']).sum())} instances, "
