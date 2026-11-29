@@ -48,10 +48,20 @@ def srbsc_fix_ratios(instance: SRBSCFix) -> dict[str, float]:
     """The three guarantees available for an SRBSC-FIX instance.
 
     ``lp_incidence`` is the instance-specific LP-RBSC guarantee 2 sqrt(I); ``lp`` is its
-    closed-form upper bound 2 sqrt(N + k n) used in the thesis.
+    closed-form upper bound 2 sqrt(N + k n) used in the thesis.  For RRBSC (``mu = inf``)
+    the reduced instance has no penalty sets, and the ratios are those of the RRBSC
+    theorem: 2 sqrt(I) with I = sum_j |S'_j & B~| <= k n, 2 sqrt(k n) and 2 sqrt(n H(N)).
     """
     n, N, k = instance.n_sets, instance.n_blue_pairs, instance.max_blue_pairs_per_set
-    incidences = N + sum(instance.blue_pairs_in_set(j) for j in range(n))
+    first_stage_incidences = sum(instance.blue_pairs_in_set(j) for j in range(n))
+    if math.isinf(instance.mu):
+        return {
+            "lp": 2.0 * math.sqrt(k * n),
+            "lp_incidence": 2.0 * math.sqrt(first_stage_incidences),
+            "greedy": 2.0 * math.sqrt(n * harmonic(N)),
+            "threshold": float(n),
+        }
+    incidences = N + first_stage_incidences
     return {
         "lp": srbsc_fix_lp_ratio(n, N, k),
         "lp_incidence": 2.0 * math.sqrt(incidences),

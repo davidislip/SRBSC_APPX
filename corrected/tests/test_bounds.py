@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from helpers import random_fix
+from helpers import make_robust_feasible, random_fix
 from srbsc import harmonic
 from srbsc.bounds import (
     greedy_beats_threshold_rule,
@@ -51,3 +51,20 @@ def test_instance_ratios_match_the_reduced_instance():
         assert ratios["lp"] == pytest.approx(2 * math.sqrt(big_n * (1 + fix.epsilon * n)))
         assert ratios["greedy"] == pytest.approx(2 * math.sqrt((n + big_n) * harmonic(big_n)))
         assert k == round(fix.epsilon * big_n)
+
+
+def test_rrbsc_ratios_match_the_reduced_instance():
+    rng = random.Random(51)
+    checked = 0
+    for _ in range(200):
+        fix = make_robust_feasible(random_fix(rng, mu=math.inf), rng)
+        if fix.n_blue_pairs == 0:
+            continue
+        ratios = srbsc_fix_ratios(fix)
+        rbsc = fix.to_rbsc()
+        assert rbsc.n_sets == fix.n_sets
+        assert ratios["lp_incidence"] == pytest.approx(lp_rbsc_ratio(rbsc))
+        assert ratios["greedy"] == pytest.approx(greedy_rbsc_ratio(rbsc))
+        assert ratios["lp_incidence"] <= ratios["lp"] + 1e-12
+        checked += 1
+    assert checked > 50
