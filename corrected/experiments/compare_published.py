@@ -63,7 +63,12 @@ def load_original_module():
             sys.modules[name] = stub
     spec = importlib.util.spec_from_file_location("rbsc_original", ORIGINAL)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True  # do not leave a .pyc next to the original file
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = previous
     return module
 
 
