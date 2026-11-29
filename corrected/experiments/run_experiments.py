@@ -20,7 +20,6 @@ Examples (run from the ``corrected`` folder)::
 from __future__ import annotations
 
 import argparse
-import math
 import multiprocessing as mp
 import random
 import sys

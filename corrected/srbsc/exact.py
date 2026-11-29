@@ -253,7 +253,6 @@ def brute_force_two_stage(instance: TwoStageSRBSC) -> tuple[float, list[int], li
     best_value = math.inf
     best_first: list[int] = []
     best_second: list[list[int]] = []
-    no_recourse = [[] for _ in range(instance.n_scenarios)]
     for size in range(n + 1):
         for first in itertools.combinations(range(n), size):
             union0 = set().union(*(instance.sets0[j] for j in first)) if first else set()
@@ -284,5 +283,4 @@ def brute_force_two_stage(instance: TwoStageSRBSC) -> tuple[float, list[int], li
     if math.isinf(best_value):
         raise ValueError("the 2S-SRBSC instance is infeasible")
     assert abs(instance.cost(best_first, best_second) - best_value) < 1e-9
-    del no_recourse
     return best_value, best_first, best_second
