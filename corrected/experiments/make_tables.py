@@ -35,9 +35,14 @@ FAMILY_NAMES = {"thesis": "T", "algorithm7": "A"}
 
 # ---------------------------------------------------------------------- helpers
 def gap(frame: pd.DataFrame, column: str) -> pd.Series:
-    """Optimality gap in percent relative to the exact optimum (0 when both are zero)."""
-    opt = frame["opt"]
-    return pd.Series(np.where(opt > TOL, 100.0 * (frame[column] - opt) / opt.where(opt > TOL, 1.0), 0.0), index=frame.index)
+    """Optimality gap in percent relative to the exact optimum.
+
+    0 when both are zero and infinite when the optimum is zero but the cost is not (no
+    committed instance has a zero optimum).
+    """
+    opt, cost = frame["opt"], frame[column]
+    relative = 100.0 * (cost - opt) / opt.where(opt > TOL, 1.0)
+    return pd.Series(np.where(opt > TOL, relative, np.where(cost > TOL, np.inf, 0.0)), index=frame.index)
 
 
 def fmt_pct(value: float) -> str:
@@ -162,7 +167,7 @@ def guarantee_table(frame: pd.DataFrame) -> str:
         "\\toprule",
         " & \\multicolumn{4}{c}{Proved ratio (median)} & \\multicolumn{3}{c}{Largest realised ratio} \\\\",
         "\\cmidrule(lr){2-5} \\cmidrule(lr){6-8}",
-        "$n$ & LP ($2\\sqrt{N+kn}$) & LP ($2\\sqrt{I}$) & GREEDY & Threshold & LP & GREEDY & Threshold \\\\",
+        "$n$ & LP ($2\\sqrt{N+kn}$) & LP ($2\\sqrt{\\hat{I}}$) & GREEDY & Threshold & LP & GREEDY & Threshold \\\\",
         "\\midrule",
     ]
     for n, part in frame.groupby("n"):
