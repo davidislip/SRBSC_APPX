@@ -14,6 +14,7 @@ from .exact import (
     solve_srbsc_fix_enumeration,
     solve_srbsc_fix_milp,
 )
+from .greedy_rbsc import GreedyRBSCResult, greedy_rbsc, low_deg
 
 __all__ = [
     "RBSCInstance",
@@ -28,4 +29,7 @@ __all__ = [
     "milp_rbsc",
     "solve_srbsc_fix_enumeration",
     "solve_srbsc_fix_milp",
+    "GreedyRBSCResult",
+    "greedy_rbsc",
+    "low_deg",
 ]
