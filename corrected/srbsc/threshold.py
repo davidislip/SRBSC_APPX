@@ -18,7 +18,7 @@ import math
 from dataclasses import dataclass
 
 from .problems import SRBSCFix, TwoStageSRBSC
-from .rbsc import RBSCInstance
+from .rbsc import RBSCInstance, merge_near_ties
 
 __all__ = [
     "ThresholdResult",
@@ -42,9 +42,9 @@ def threshold_rule_rbsc(instance: RBSCInstance) -> ThresholdResult:
     if instance.n_blues == 0:
         return ThresholdResult([], 0.0, math.nan, 1)
     best: ThresholdResult | None = None
-    thresholds = sorted(set(float(w) for w in instance.set_weights))
+    thresholds = sorted(set(float(w) for w in instance.weight_levels))
     for threshold in thresholds:
-        selection = [s for s in range(instance.n_sets) if instance.set_weights[s] <= threshold]
+        selection = [s for s in range(instance.n_sets) if instance.weight_levels[s] <= threshold]
         if not instance.is_cover(selection):
             continue
         cost = instance.cost(selection)
@@ -59,9 +59,10 @@ def threshold_rule_srbsc_fix(instance: SRBSCFix) -> ThresholdResult:
     """Threshold rule for SRBSC-FIX / RRBSC on the first-stage sets (ratio: number of first-stage sets).
 
     Candidates are the empty selection and, for every distinct red mass ``X`` of a
-    first-stage set, all first-stage sets of red mass at most ``X``.
+    first-stage set, all first-stage sets of red mass at most ``X``.  Masses that agree up
+    to rounding error are treated as equal (see :func:`merge_near_ties`).
     """
-    masses = [instance.set_red_mass(j) for j in range(instance.n_sets)]
+    masses = [float(m) for m in merge_near_ties([instance.set_red_mass(j) for j in range(instance.n_sets)])]
     thresholds = sorted(set(masses))
     best = ThresholdResult([], instance.cost([]), math.nan, len(thresholds) + 1)
     for threshold in thresholds:
@@ -102,7 +103,7 @@ def threshold_rule_two_stage(instance: TwoStageSRBSC) -> tuple[float, list[int],
 
     Returns ``(cost, first-stage sets, recourse sets per scenario)``.
     """
-    weights = [instance.first_stage_weight(j) for j in range(instance.n_sets)]
+    weights = [float(w) for w in merge_near_ties([instance.first_stage_weight(j) for j in range(instance.n_sets)])]
     candidates: list[list[int]] = [[]]
     for threshold in sorted(set(weights)):
         candidates.append([j for j in range(instance.n_sets) if weights[j] <= threshold])

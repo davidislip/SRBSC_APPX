@@ -86,7 +86,7 @@ def low_deg(instance: RBSCInstance, threshold: float, cap: float | None = None) 
     Returns ``None`` if those sets do not cover every blue element.
     """
     cap = degree_cap(instance) if cap is None else cap
-    kept = [s for s in range(instance.n_sets) if instance.set_weights[s] <= threshold]
+    kept = [s for s in range(instance.n_sets) if instance.weight_levels[s] <= threshold]
     all_blues = (1 << instance.n_blues) - 1
     blue_masks = {s: sum(1 << b for b in instance.set_blues[s]) for s in kept}
     covered = 0
@@ -113,7 +113,7 @@ def greedy_rbsc(instance: RBSCInstance) -> GreedyRBSCResult:
     if not instance.is_feasible():
         raise ValueError("the RBSC instance is infeasible: a blue element is in no set")
     cap = degree_cap(instance)
-    thresholds = sorted(set(float(w) for w in instance.set_weights))
+    thresholds = sorted(set(float(w) for w in instance.weight_levels))
     best_selection: list[int] | None = None
     best_cost = math.inf
     best_threshold = math.nan

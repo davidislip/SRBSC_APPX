@@ -14,12 +14,38 @@ from typing import Hashable, Iterable, Mapping, Sequence
 
 import numpy as np
 
-__all__ = ["RBSCInstance", "harmonic"]
+__all__ = ["RBSCInstance", "harmonic", "merge_near_ties"]
 
 
 def harmonic(m: int) -> float:
     """The m-th harmonic number H(m) = 1 + 1/2 + ... + 1/m (H(0) = 0)."""
     return float(sum(1.0 / i for i in range(1, int(m) + 1)))
+
+
+def merge_near_ties(values, rel_tol: float = 1e-9) -> np.ndarray:
+    """Replace values that agree up to rounding error by the largest value of their group.
+
+    Set weights are sums of floating-point products (for example ``sum_xi p_xi * count``),
+    so two weights that are equal in exact arithmetic can differ in the last bits.  The
+    threshold rules select *every* set whose weight is at most a threshold; applied to the
+    raw floats they would split such ties and try selections that the rule, as stated in
+    exact arithmetic, never considers.  Values are sorted and consecutive values closer
+    than ``rel_tol * max(1, max |value|)`` are merged.
+    """
+    values = np.asarray(values, dtype=float)
+    out = values.copy()
+    if values.size == 0:
+        return out
+    tol = rel_tol * max(1.0, float(np.max(np.abs(values))))
+    order = np.argsort(values, kind="stable")
+    group = [order[0]]
+    for i in order[1:]:
+        if values[i] - values[group[-1]] > tol:
+            out[group] = values[group[-1]]
+            group = []
+        group.append(i)
+    out[group] = values[group[-1]]
+    return out
 
 
 class RBSCInstance:
@@ -68,6 +94,8 @@ class RBSCInstance:
         self.set_weights = np.array(
             [float(self.weights[list(reds)].sum()) if reds else 0.0 for reds in self.set_reds]
         )
+        # r(S) with rounding-error ties merged: used to decide which sets lie below a threshold.
+        self.weight_levels = merge_near_ties(self.set_weights)
 
     # ------------------------------------------------------------------ construction
     @classmethod

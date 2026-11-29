@@ -1,6 +1,7 @@
 """The threshold rule and its scenario-independent guarantees."""
 import math
 import random
+from fractions import Fraction
 
 import pytest
 
@@ -14,6 +15,7 @@ from srbsc import (
     threshold_rule_srbsc_fix,
     threshold_rule_two_stage,
 )
+from srbsc.rbsc import merge_near_ties
 
 
 def test_rbsc_ratio_is_at_most_the_number_of_sets():
@@ -84,3 +86,46 @@ def test_empty_selection_is_a_candidate():
     res = threshold_rule_srbsc_fix(fix)
     assert res.selection == [] and res.cost == pytest.approx(0.5)
     assert math.isnan(res.best_threshold)
+
+
+def test_weights_equal_up_to_rounding_form_one_threshold():
+    """Masses 1/3 + 4/9 + 2/9 and 3 * 1/3 are both one, but differ as floats."""
+    probs = [1 / 3, 4 / 9, 2 / 9]
+    reds = [["a", "b", "c"], ["d", "e"], ["f"]]
+    blues = [[], [], []]
+    sets = [
+        [[], ["d", "e"], []],     # mass 8/9
+        [["a", "b", "c"], [], []],  # mass 3 * (1/3)
+        [["a"], ["d"], ["f"]],    # mass 1/3 + 4/9 + 2/9
+    ]
+    fix = SRBSCFix(probs, reds, blues, sets, mu=1.0)
+    raw = [fix.set_red_mass(j) for j in range(3)]
+    assert raw[1] != raw[2] and raw[1] == pytest.approx(raw[2])
+    assert list(merge_near_ties(raw)) == [raw[0], max(raw[1:]), max(raw[1:])]
+    assert threshold_rule_srbsc_fix(fix).n_candidates == 3  # the empty selection and two thresholds
+
+
+def _exact_threshold_rule_cost(fix: SRBSCFix) -> float:
+    """The rule of the chapter with exact rational set masses (probabilities have small denominators)."""
+    probs = [Fraction(p).limit_denominator(1000) for p in fix.probs]
+    masses = [
+        sum(probs[xi] * len(fix.sets[j][xi] & set(fix.reds[xi])) for xi in range(fix.n_scenarios))
+        for j in range(fix.n_sets)
+    ]
+    candidates = [[]] + [[j for j in range(fix.n_sets) if masses[j] <= x] for x in set(masses)]
+    return min(fix.cost(c) for c in candidates)
+
+
+def test_matches_the_rule_in_exact_arithmetic():
+    rng = random.Random(44)
+    for _ in range(3000):
+        s = rng.randint(2, 5)
+        weights = [rng.randint(1, 4) for _ in range(s)]
+        probs = [w / sum(weights) for w in weights]
+        e = rng.randint(2, 5)
+        reds = [[x for x in range(e) if rng.random() < 0.6] for _ in range(s)]
+        blues = [[x for x in range(e) if x not in reds[xi]] for xi in range(s)]
+        n = rng.randint(1, 6)
+        sets = [[[x for x in range(e) if rng.random() < 0.4] for _ in range(s)] for _ in range(n)]
+        fix = SRBSCFix(probs, reds, blues, sets, mu=rng.choice([0.5, 2.0, 10.0]))
+        assert threshold_rule_srbsc_fix(fix).cost == pytest.approx(_exact_threshold_rule_cost(fix), abs=1e-12)
