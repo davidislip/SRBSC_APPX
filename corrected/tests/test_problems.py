@@ -73,3 +73,16 @@ def test_validation():
         SRBSCFix([1.0], [["a"]], [["a"]], [], 1.0)
     with pytest.raises(ValueError):
         SRBSCFix([1.0], [["a"]], [["b"]], [[["zzz"]]], 1.0)
+
+
+def test_two_stage_validation():
+    with pytest.raises(ValueError):  # an element both red and blue in a scenario
+        TwoStageSRBSC([], [], [[]], [1.0], [["a"]], [["a"]], [[["a"]]], [[]])
+    with pytest.raises(ValueError):  # an element both red and blue in the first stage
+        TwoStageSRBSC(["a"], ["a"], [["a"]], [1.0], [[]], [[]], [[[]]], [[]])
+    with pytest.raises(ValueError):  # unknown element in a first-stage set
+        TwoStageSRBSC(["a"], [], [["zzz"]], [1.0], [[]], [[]], [[[]]], [[]])
+    with pytest.raises(ValueError):  # unknown element in a recourse set
+        TwoStageSRBSC([], [], [[]], [1.0], [["r"]], [["b"]], [[["b"]]], [[["zzz"]]])
+    with pytest.raises(ValueError):  # a first-stage set without a realisation in every scenario
+        TwoStageSRBSC([], [], [[]], [0.5, 0.5], [["r"], ["r"]], [[], []], [[["r"]]], [[], []])

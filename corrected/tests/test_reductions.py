@@ -53,8 +53,10 @@ def test_two_stage_reduces_to_weighted_rbsc():
         try:
             value, first, second = brute_force_two_stage(inst)
         except ValueError:
-            assert not rbsc.is_feasible() or True
+            # Selecting every set is feasible if anything is, so both are infeasible together.
+            assert not rbsc.is_feasible()
             continue
+        assert rbsc.is_feasible()
         rvalue, cover = brute_force_rbsc(rbsc)
         assert rvalue == pytest.approx(value, abs=1e-9)
         f, s = inst.split_cover(cover)

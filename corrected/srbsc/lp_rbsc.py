@@ -84,6 +84,8 @@ def solve_strengthened_lp(instance: RBSCInstance, method: str = "highs"):
     n_x = len(singles)
     n_reds = instance.n_reds
     if n_x == 0:
+        if instance.n_blues:
+            raise ValueError("the RBSC instance is infeasible: a blue element is in no set")
         return 0.0, np.zeros(n_reds), {"rows": 0, "cols": 0, "build": 0.0, "solve": 0.0}
     # Index: for every (red, blue) pair that shares a set, the single-blue sets containing both.
     pair_members: dict[tuple[int, int], list[int]] = {}
@@ -147,6 +149,8 @@ def round_lp_solution(instance: RBSCInstance, y: np.ndarray) -> tuple[list[int],
     """
     n_single = instance.incidences
     if n_single == 0:
+        if instance.n_blues:
+            raise ValueError("the RBSC instance is infeasible: a blue element is in no set")
         return [], 0
     threshold = 1.0 / math.sqrt(n_single)
     paid = np.asarray(y) >= threshold - ROUNDING_TOLERANCE

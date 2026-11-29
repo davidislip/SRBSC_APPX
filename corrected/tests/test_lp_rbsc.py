@@ -123,3 +123,5 @@ def test_empty_and_infeasible_instances():
     assert lp_rbsc(RBSCInstance([1.0], 0, [[0]], [[]])).selection == []
     with pytest.raises(ValueError):
         lp_rbsc(RBSCInstance([1.0], 2, [[0]], [[0]]))
+    with pytest.raises(ValueError):  # no set contains any blue element
+        lp_rbsc(RBSCInstance([1.0], 2, [[0]], [[]]))

@@ -256,10 +256,31 @@ class TwoStageSRBSC:
         self.blues = tuple(_ordered_unique(b) for b in blues)
         self.sets = tuple(tuple(frozenset(m) for m in per_scenario) for per_scenario in sets)
         self.recourse = tuple(tuple(frozenset(m) for m in per_scenario) for per_scenario in recourse)
+        if self.probs.ndim != 1 or len(self.probs) == 0:
+            raise ValueError("at least one scenario is required")
         if len(self.sets) != len(self.sets0):
             raise ValueError("sets and sets0 must describe the same first-stage sets")
         if not (len(self.reds) == len(self.blues) == len(self.recourse) == self.n_scenarios):
             raise ValueError("one entry per scenario is required")
+        # The same consistency checks as SRBSCFix: the reduction to RBSC relies on them.
+        if set(self.reds0) & set(self.blues0):
+            raise ValueError("first stage: an element is both red and blue")
+        known0 = set(self.reds0) | set(self.blues0)
+        for j, members in enumerate(self.sets0):
+            if not members <= known0:
+                raise ValueError(f"first-stage set {j}: unknown element")
+        for xi in range(self.n_scenarios):
+            if set(self.reds[xi]) & set(self.blues[xi]):
+                raise ValueError(f"scenario {xi}: an element is both red and blue")
+            known = set(self.reds[xi]) | set(self.blues[xi])
+            for j, per_scenario in enumerate(self.sets):
+                if len(per_scenario) != self.n_scenarios:
+                    raise ValueError(f"set {j} needs one realisation per scenario")
+                if not per_scenario[xi] <= known:
+                    raise ValueError(f"set {j}, scenario {xi}: unknown element")
+            for i, members in enumerate(self.recourse[xi]):
+                if not members <= known:
+                    raise ValueError(f"recourse set {i}, scenario {xi}: unknown element")
         if sigma < 1:
             raise ValueError("sigma must be at least one")
         self.sigma = float(sigma)
