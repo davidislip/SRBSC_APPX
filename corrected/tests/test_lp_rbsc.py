@@ -1,4 +1,4 @@
-"""LP-RBSC: validity of the LP, feasibility of the output and the 2 sqrt(N) guarantee."""
+"""LP-RBSC: validity of the LP, feasibility of the output and the 2 sqrt(I) guarantee."""
 import math
 import random
 
@@ -88,10 +88,39 @@ def test_rows_y_ge_x_are_implied():
 
 
 def test_lp_value_dominates_cheapest_set_bound():
-    # one blue whose only set costs 5: the weighted bound forces LP* >= 5 even though spreading is impossible here
-    inst = RBSCInstance([5.0, 1.0], 2, [[0], [1]], [[0], [1]])
+    # sum_r q_r y_r >= max_b min_{T ni b} r(T) holds for the LP optimum.  The row is implied by the
+    # pair rows and the covering rows, so this checks the LP, not the presence of the row.
+    rng = random.Random(23)
+    for _ in range(200):
+        inst = random_rbsc(rng, max_sets=6, max_reds=6, max_blues=4)
+        value, _, _ = solve_strengthened_lp(inst)
+        bound = max(min(inst.set_weights[s] for s in range(inst.n_sets) if b in inst.set_blues[s])
+                    for b in range(inst.n_blues))
+        assert value >= bound - 1e-7
+
+
+def test_pair_rows_strengthen_the_relaxation():
+    # Single-blue instance with unit weights: the plain relaxation (y_r >= x_T) has value 8/3,
+    # the strengthened LP with y_r >= sum_{T ni r, b} x_T has value 3.
+    inst = RBSCInstance([1.0] * 4, 2, [[0, 1, 2, 3], [0, 1, 3], [0, 1], [1, 2]], [[0], [0], [0], [1]])
     value, _, _ = solve_strengthened_lp(inst)
-    assert value == pytest.approx(6.0)
+    assert value == pytest.approx(3.0)
+    n_sets, n_reds = inst.n_sets, inst.n_reds
+    rows = []
+    for s in range(n_sets):
+        for r in inst.set_reds[s]:
+            row = np.zeros(n_sets + n_reds)
+            row[n_sets + r], row[s] = 1.0, -1.0
+            rows.append((row, 0.0))
+    for b in range(inst.n_blues):
+        row = np.zeros(n_sets + n_reds)
+        row[[s for s in range(n_sets) if b in inst.set_blues[s]]] = 1.0
+        rows.append((row, 1.0))
+    A = np.array([r for r, _ in rows])
+    lb = np.array([v for _, v in rows])
+    c = np.concatenate([np.zeros(n_sets), inst.weights])
+    plain = linprog(c, A_ub=-A, b_ub=-lb, bounds=[(0, 1)] * n_sets + [(0, None)] * n_reds, method="highs")
+    assert plain.fun == pytest.approx(8 / 3)
 
 
 def test_repair_step_covers_an_uncovered_high_degree_blue_with_its_cheapest_set():

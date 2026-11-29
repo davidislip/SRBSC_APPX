@@ -119,6 +119,8 @@ def solve_strengthened_lp(instance: RBSCInstance, method: str = "highs"):
         lower.append(1.0)
         row += 1
     # Any cover must pay for one whole set around every blue: sum_r q_r y_r >= max_b min_{T ni b} r(T).
+    # The row is implied by the pair rows and the covering rows (sum_r q_r y_r >= sum_{T ni b} r(T) x_T
+    # >= min_{T ni b} r(T) for every b), so it never changes the LP value; it is kept as Carr et al. state it.
     bound = float(cheapest.max())
     positive = np.flatnonzero(instance.weights > 0)
     if bound > 0 and len(positive):

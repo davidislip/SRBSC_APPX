@@ -45,23 +45,52 @@ def test_low_deg_ignores_only_high_degree_reds():
     assert low_deg(inst, threshold=5.0) is None  # every set weighs at least 10
 
 
+def test_low_deg_removes_high_degree_reds_from_the_prices():
+    # n = 6, beta = 2: Y = sqrt(6 / 1.5) = 2.  Red 0 lies in four sets, so it is high degree
+    # and set 0 is free; priced at its weight 10 it would lose to sets 1 and 2 (4 per blue).
+    inst = RBSCInstance([10.0, 4.0, 4.0], 2, [[0], [1], [2], [0], [0], [0]], [[0, 1], [0], [1], [], [], []])
+    assert degree_cap(inst) == pytest.approx(2.0)
+    assert low_deg(inst, threshold=10.0) == [0]
+
+
+def test_a_red_of_degree_exactly_y_is_low_degree():
+    # Y = 2; red 1 lies in exactly two sets, so it keeps its price: set 0 (2.5 per blue)
+    # beats sets 1 and 2 (3 per blue).  Treating it as high degree would make them free.
+    inst = RBSCInstance([5.0, 3.0, 1.0], 2, [[0], [1], [1], [2], [2], [2]], [[0, 1], [0], [1], [], [], []])
+    assert degree_cap(inst) == pytest.approx(2.0)
+    assert low_deg(inst, threshold=math.inf) == [0]
+
+
+def test_red_degrees_are_counted_over_the_kept_sets():
+    # Y = 2.  Red 1 lies in sets 1, 2, 3, 4, but only sets 0-2 weigh at most 1; within
+    # them red 1 has degree 2, keeps its price, and set 0 (0.5 per blue) is chosen.
+    # Counting over all sets would make red 1 high degree and sets 1 and 2 free.
+    inst = RBSCInstance(
+        [1.0, 0.9, 100.0], 2, [[0], [1], [1], [1, 2], [1, 2], [2]], [[0, 1], [0], [1], [], [], []]
+    )
+    assert degree_cap(inst) == pytest.approx(2.0)
+    assert low_deg(inst, threshold=1.0) == [0]
+
+
 def test_greedy_step_uses_red_weights():
     """Regression test for the thesis code, whose greedy step priced every red element at one.
 
-    One first-stage set covers both blue pairs with three reds of weight 1/2; the two
-    penalty sets have one red of weight 5 each.  Counting reds (3 versus 1 per blue)
-    prefers the penalty sets and "does nothing" at cost 10; with weights the set costs
-    0.75 per blue against 5 per blue, and the optimum 1.5 is found.
+    One first-stage set covers both blue pairs with three reds of weight 1/2 (red weight
+    1.5); the two penalty sets have one red of weight mu/2 = 1.25 each.  The threshold 1.25
+    keeps only the penalty sets (cost 2.5).  The threshold 1.5 keeps all three sets, and
+    there pricing every red at one (3/2 per blue against 1 per blue) prefers the penalty
+    sets again, so the unweighted greedy step "does nothing" at cost 2.5; with weights the
+    first-stage set costs 0.75 per blue against 1.25, and the optimum 1.5 is found.
     """
     fix = SRBSCFix(
         probs=[0.5, 0.5],
         reds=[["a", "c"], ["a"]],
         blues=[["b"], ["b"]],
         sets=[[["a", "c", "b"], ["a", "b"]]],
-        mu=10.0,
+        mu=2.5,
     )
     inst = fix.to_rbsc()
-    assert fix.do_nothing_cost() == pytest.approx(10.0)
+    assert fix.do_nothing_cost() == pytest.approx(2.5)
     res = greedy_rbsc(inst)
     assert fix.first_stage_of(res.selection) == [0]
     assert res.cost == pytest.approx(1.5)
