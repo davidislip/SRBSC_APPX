@@ -31,7 +31,7 @@ corrected chapter that reports these results is in the thesis repository, folder
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
-python -m pytest                                   # 47 tests, a few seconds
+python -m pytest                                   # the test suite, a few seconds
 
 python experiments/run_experiments.py --family thesis     --out results/thesis_family.csv
 python experiments/run_experiments.py --family algorithm7 --out results/algorithm7_family.csv
@@ -51,7 +51,7 @@ instance); running the scripts above from scratch gives the same costs.  Instanc
 times depend on the machine.  The committed results were produced with Python 3.13,
 NumPy 2.5, SciPy 1.18 (HiGHS) and NetworkX 3.7 on a 4-vCPU machine with three worker
 processes.  The two main runs take about 12 and 5 minutes, the comparison about 10
-minutes, and the scaling run about 15 minutes.
+minutes, and the scaling run about 12 minutes.
 
 ## What was wrong in the original code
 
@@ -84,7 +84,8 @@ ambiguous steps are read).
 | threshold rule | 1.9 / 4.0 / 8.0 / 12.5 / 17.4 | 0.0 / 1.3 / 7.8 / 12.7 / 13.7 |
 
 * No solution of any of the three algorithms costs more than 1.95 times the optimum,
-  while the proved ratios on these instances are between 20 and 46.
+  while the median proved ratios of LP-RBSC and GREEDY-RBSC on the Family T instances
+  are between 19 and 46.
 * LP-RBSC is the better algorithm for n <= 5, GREEDY-RBSC for n >= 10 (Family T).
 * The strengthened LP of LP-RBSC equals the optimum on 60% (T) and 86% (A) of instances.
 * GREEDY-RBSC and the threshold rule run in milliseconds; LP-RBSC takes up to 7.6 s
