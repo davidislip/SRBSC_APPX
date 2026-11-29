@@ -12,8 +12,10 @@ Two families are provided.
 
     * a scenario in which no element is sampled blue gets one forced blue element, and
       it is always the same element (the last one of the random element order);
-    * fraud propagates along a random walk in the graph that stops at the first failed
-      transmission, rather than to every neighbour independently;
+    * the graphs are on disjoint node sets, and fraud spreads recursively: a blue element
+      transmits to its neighbours one at a time, each newly blue neighbour transmits in
+      turn, and an element stops at its first failed transmission (Algorithm 7 transmits
+      once, independently, to each neighbour of an initially blue element);
     * scenario-specific set membership is produced by a "swap" step: an element of a
       set stays with probability 0.9, and every other element-scenario pair is thrown
       into a uniformly random set (throws into sets that are processed later are
@@ -102,7 +104,7 @@ class ThesisInstance:
 
 
 def _propagate(graph, node, infected: list, p_transmission: float, np_rng) -> list:
-    """Port of ``propagate`` in ``rbsc.py``: a walk that stops at the first failed transmission."""
+    """Port of ``propagate`` in ``rbsc.py``: recursive spread; a node stops at its first failed transmission."""
     for neighbour in graph[node]:
         if np_rng.random_sample() <= p_transmission:
             infected.append(neighbour)
