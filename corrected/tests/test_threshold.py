@@ -7,6 +7,7 @@ import pytest
 
 from helpers import make_robust_feasible, random_fix, random_rbsc, random_two_stage
 from srbsc import (
+    RBSCInstance,
     SRBSCFix,
     brute_force_rbsc,
     brute_force_two_stage,
@@ -129,3 +130,20 @@ def test_matches_the_rule_in_exact_arithmetic():
         sets = [[[x for x in range(e) if rng.random() < 0.4] for _ in range(s)] for _ in range(n)]
         fix = SRBSCFix(probs, reds, blues, sets, mu=rng.choice([0.5, 2.0, 10.0]))
         assert threshold_rule_srbsc_fix(fix).cost == pytest.approx(_exact_threshold_rule_cost(fix), abs=1e-12)
+
+
+def test_merging_is_relative_and_does_not_chain():
+    assert list(merge_near_ties([0.0, 5e-10])) == [0.0, 5e-10]
+    assert list(merge_near_ties([0.0, 0.0, 1e-300])) == [0.0, 0.0, 1e-300]
+    values = [1.0 + i * 0.9e-9 for i in range(12)]
+    merged = merge_near_ties(values)
+    assert len(set(merged)) > 1  # neighbours closer than the tolerance do not merge a long run
+    assert max(merged) - min(merged) <= max(values) - min(values)
+    for v, m in zip(values, merged):
+        assert m >= v and m - v <= 1e-9 * m
+
+
+def test_zero_weight_set_is_not_merged_with_a_tiny_positive_one():
+    inst = RBSCInstance([0.0, 5e-10], 1, [[0], [1]], [[0], []])
+    res = threshold_rule_rbsc(inst)
+    assert res.selection == [0] and res.cost == 0.0

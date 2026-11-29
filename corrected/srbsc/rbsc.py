@@ -29,18 +29,22 @@ def merge_near_ties(values, rel_tol: float = 1e-9) -> np.ndarray:
     so two weights that are equal in exact arithmetic can differ in the last bits.  The
     threshold rules select *every* set whose weight is at most a threshold; applied to the
     raw floats they would split such ties and try selections that the rule, as stated in
-    exact arithmetic, never considers.  Values are sorted and consecutive values closer
-    than ``rel_tol * max(1, max |value|)`` are merged.
+    exact arithmetic, never considers.
+
+    Values are sorted, and a value joins the current group when it exceeds the group's
+    smallest value by at most ``rel_tol`` times the larger of the two in absolute value.
+    The tolerance is purely relative, so zero is never merged with a positive value, and
+    every group spans at most that tolerance.
     """
     values = np.asarray(values, dtype=float)
     out = values.copy()
     if values.size == 0:
         return out
-    tol = rel_tol * max(1.0, float(np.max(np.abs(values))))
     order = np.argsort(values, kind="stable")
     group = [order[0]]
     for i in order[1:]:
-        if values[i] - values[group[-1]] > tol:
+        first = values[group[0]]
+        if values[i] - first > rel_tol * max(abs(values[i]), abs(first)):
             out[group] = values[group[-1]]
             group = []
         group.append(i)
