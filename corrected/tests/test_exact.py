@@ -7,6 +7,7 @@ import pytest
 
 from helpers import make_robust_feasible, random_fix, random_rbsc
 from srbsc import (
+    SRBSCFix,
     brute_force_rbsc,
     milp_rbsc,
     solve_srbsc_fix_enumeration,
@@ -70,3 +71,17 @@ def test_zero_penalty_optimum_is_zero():
     rng = random.Random(4)
     inst = random_fix(rng, mu=0.0)
     assert solve_srbsc_fix_enumeration(inst)[0] == pytest.approx(0.0)
+
+
+def test_rrbsc_blue_of_a_tiny_probability_scenario_must_be_covered():
+    fix = SRBSCFix([1 - 1e-13, 1e-13], [["r"], []], [["b0"], ["b1"]],
+                   [[["r", "b0"], ["b1"]], [["b0"], []]], math.inf)
+    value, selection = solve_srbsc_fix_enumeration(fix)
+    assert selection == [0] and fix.is_robust_feasible(selection)
+    assert value == pytest.approx(solve_srbsc_fix_milp(fix)[0])
+
+
+def test_infeasible_rrbsc_raises():
+    fix = SRBSCFix([1.0], [["r"]], [["b"]], [[["r"]]], math.inf)
+    with pytest.raises(ValueError):
+        solve_srbsc_fix_enumeration(fix)

@@ -52,7 +52,8 @@ def _enumerate_subsets(
 
     ``red_masks[e]`` / ``blue_masks[e]`` is the bitmask of the sets containing element
     ``e``.  With ``penalty = inf`` every blue must be hit.  Returns ``(value, J)`` with
-    ``J`` as a bitmask.
+    ``J`` as a bitmask.  With ``penalty = inf`` and no ``J`` hitting every blue, the value
+    is ``inf``.
 
     An element is missed by J exactly when J is a subset of the complement of its mask,
     so the missed weight of every J is a superset sum over those complements.
@@ -72,9 +73,9 @@ def _enumerate_subsets(
     total_red = float(sum(red_weights))
     cost = total_red - missed_red
     if math.isinf(penalty):
-        # Missed weights are sums of positive terms; anything above this tolerance is a missed blue.
-        tol = 1e-12 * max(1.0, float(sum(blue_weights)))
-        cost = np.where(missed_blue > tol, np.inf, cost)
+        # Missed weights are sums of positive terms, so they are exactly zero when nothing is
+        # missed; no tolerance (a blue of a scenario with a tiny probability still counts).
+        cost = np.where(missed_blue > 0.0, np.inf, cost)
     else:
         cost = cost + penalty * missed_blue
     best = int(np.argmin(cost))
@@ -103,7 +104,10 @@ def brute_force_rbsc(instance: RBSCInstance) -> tuple[float, list[int]]:
 
 
 def solve_srbsc_fix_enumeration(instance: SRBSCFix) -> tuple[float, list[int]]:
-    """Exact optimum of SRBSC-FIX (or RRBSC when ``mu = inf``) by enumerating first-stage subsets."""
+    """Exact optimum of SRBSC-FIX (or RRBSC when ``mu = inf``) by enumerating first-stage subsets.
+
+    Raises ``ValueError`` for an infeasible RRBSC instance (a blue pair in no set).
+    """
     red_masks, red_weights, blue_masks, blue_weights = [], [], [], []
     for xi in range(instance.n_scenarios):
         membership: dict = {}
@@ -120,6 +124,8 @@ def solve_srbsc_fix_enumeration(instance: SRBSCFix) -> tuple[float, list[int]]:
     value, mask = _enumerate_subsets(
         instance.n_sets, red_masks, red_weights, blue_masks, blue_weights, instance.mu
     )
+    if math.isinf(value):
+        raise ValueError("the RRBSC instance is infeasible: a blue element is in no set")
     return value, _bits(mask)
 
 
