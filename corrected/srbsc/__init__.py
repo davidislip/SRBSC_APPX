@@ -14,6 +14,7 @@ from .exact import (
     solve_srbsc_fix_enumeration,
     solve_srbsc_fix_milp,
 )
+from .lp_rbsc import LPRBSCResult, lp_rbsc, round_lp_solution, solve_strengthened_lp
 from .greedy_rbsc import GreedyRBSCResult, greedy_rbsc, low_deg
 
 __all__ = [
@@ -29,6 +30,10 @@ __all__ = [
     "milp_rbsc",
     "solve_srbsc_fix_enumeration",
     "solve_srbsc_fix_milp",
+    "LPRBSCResult",
+    "lp_rbsc",
+    "round_lp_solution",
+    "solve_strengthened_lp",
     "GreedyRBSCResult",
     "greedy_rbsc",
     "low_deg",
