@@ -16,6 +16,12 @@ from .exact import (
 )
 from .lp_rbsc import LPRBSCResult, lp_rbsc, round_lp_solution, solve_strengthened_lp
 from .greedy_rbsc import GreedyRBSCResult, greedy_rbsc, low_deg
+from .threshold import (
+    ThresholdResult,
+    threshold_rule_rbsc,
+    threshold_rule_srbsc_fix,
+    threshold_rule_two_stage,
+)
 
 __all__ = [
     "RBSCInstance",
@@ -37,4 +43,8 @@ __all__ = [
     "GreedyRBSCResult",
     "greedy_rbsc",
     "low_deg",
+    "ThresholdResult",
+    "threshold_rule_rbsc",
+    "threshold_rule_srbsc_fix",
+    "threshold_rule_two_stage",
 ]
