@@ -16,7 +16,9 @@ from srbsc import (
     threshold_rule_srbsc_fix,
     threshold_rule_two_stage,
 )
+from srbsc.problems import TwoStageSRBSC
 from srbsc.rbsc import merge_near_ties
+from srbsc.threshold import _residual_recourse
 
 
 def test_rbsc_ratio_is_at_most_the_number_of_sets():
@@ -147,3 +149,12 @@ def test_zero_weight_set_is_not_merged_with_a_tiny_positive_one():
     inst = RBSCInstance([0.0, 5e-10], 1, [[0], [1]], [[0], []])
     res = threshold_rule_rbsc(inst)
     assert res.selection == [0] and res.cost == 0.0
+
+
+def test_two_stage_completion_counts_each_added_red_once():
+    """Two recourse sets that share their only red element add one red, not two."""
+    inst = TwoStageSRBSC([], [], [[]], [1.0], [["r"]], [["b1", "b2"]], [[[]]], [[["b1", "r"], ["b2", "r"]]])
+    assert _residual_recourse(inst, 0, set()) == (1.0, [0, 1])
+    cost, first, second = threshold_rule_two_stage(inst)
+    assert cost == pytest.approx(1.0) and second == [[0, 1]]
+    assert cost == pytest.approx(brute_force_two_stage(inst)[0])
