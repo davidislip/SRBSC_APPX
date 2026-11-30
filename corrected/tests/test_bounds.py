@@ -102,13 +102,17 @@ def test_greedy_ratio_with_few_sets_holds_on_srbsc_fix():
         rbsc = fix.to_rbsc()
         exact = greedy_rbsc_bounded_degree_ratio(rbsc)
         assert max_red_degree(rbsc) <= max(n, 1)  # a red pair lies in at most n sets, a penalty red in one
+        optimum, _ = solve_srbsc_fix_enumeration(fix)
+        cost = greedy_rbsc(rbsc).cost
+        # 2 n H(N) holds for every instance: outside the few-sets regime the general ratio is below it
+        assert cost <= 2 * n * harmonic(big_n) * optimum + 1e-9
         if closed is None:
+            assert greedy_rbsc_ratio(rbsc) < 2 * n * harmonic(big_n)
             continue
         applied += 1
         assert exact is not None and exact <= closed + 1e-12
         assert closed <= greedy_rbsc_ratio(rbsc) / 2 + 1e-12  # at most half of the general guarantee
-        optimum, _ = solve_srbsc_fix_enumeration(fix)
-        assert greedy_rbsc(rbsc).cost <= exact * optimum + 1e-9
+        assert cost <= exact * optimum + 1e-9
     assert applied > 500
 
 

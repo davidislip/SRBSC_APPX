@@ -77,7 +77,8 @@ def srbsc_fix_greedy_few_sets_ratio(n: int, N: int) -> float | None:
 
     In the reduced instance (n + N sets, N blues) a red pair lies in at most n sets and a
     penalty red in one, so ``greedy_rbsc_bounded_degree_ratio`` applies with D = n as soon
-    as ``n <= sqrt((n + N) / H(N))``.  Returns ``None`` otherwise.
+    as ``n <= sqrt((n + N) / H(N))``.  Returns ``None`` otherwise; ``2 n H(N)`` holds for
+    every instance, because the general ratio 2 sqrt((n + N) H(N)) is below it in that case.
     """
     if N < 1 or n < 1:
         return None
