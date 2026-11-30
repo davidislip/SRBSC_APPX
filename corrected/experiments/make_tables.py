@@ -26,6 +26,7 @@ import pandas as pd  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from srbsc import harmonic  # noqa: E402
+from srbsc.bounds import srbsc_fix_greedy_few_sets_ratio  # noqa: E402
 
 TOL = 1e-7
 SCENARIOS = [5, 10, 20, 40]
@@ -43,6 +44,28 @@ def gap(frame: pd.DataFrame, column: str) -> pd.Series:
     opt, cost = frame["opt"], frame[column]
     relative = 100.0 * (cost - opt) / opt.where(opt > TOL, 1.0)
     return pd.Series(np.where(opt > TOL, relative, np.where(cost > TOL, np.inf, 0.0)), index=frame.index)
+
+
+def few_sets_summary(frame: pd.DataFrame) -> str:
+    """Where the tighter GREEDY-RBSC ratio n H(N) applies (n^2 H(N) <= n + N) and how it compares."""
+    ratio = pd.Series(
+        [srbsc_fix_greedy_few_sets_ratio(int(n), int(big_n)) for n, big_n in zip(frame["n_sets"], frame["blue_pairs"])],
+        index=frame.index, dtype=float,
+    )
+    part = frame[ratio.notna()]
+    r = ratio[ratio.notna()]
+    if part.empty:
+        return "- GREEDY-RBSC ratio n H(N) for few sets (n^2 H(N) <= n + N): applies to no instance"
+    return (
+        f"- GREEDY-RBSC ratio n H(N) for few sets (n^2 H(N) <= n + N): applies to {len(part)} of {len(frame)} instances, "
+        f"by n {part.groupby('n').size().to_dict()}, by scenarios {part.groupby('scenarios').size().to_dict()}; "
+        f"values {r.min():.1f} to {r.max():.1f}; below 2sqrt(I-hat) on {int((r < part['bound_lp_incidence']).sum())}, "
+        f"at most half the general GREEDY-RBSC bound on {int((r <= part['bound_greedy'] / 2 + 1e-12).sum())}, "
+        f"not below the threshold bound n on {int((r >= part['bound_threshold']).sum())}; "
+        f"head to head on them: LP-RBSC better {int((part['lp_cost'] < part['greedy_cost'] - TOL).sum())}, "
+        f"tie {int(((part['lp_cost'] - part['greedy_cost']).abs() <= TOL).sum())}, "
+        f"GREEDY-RBSC better {int((part['greedy_cost'] < part['lp_cost'] - TOL).sum())}"
+    )
 
 
 def fmt_pct(value: float) -> str:
@@ -405,6 +428,7 @@ def summarise(frames: dict[str, pd.DataFrame], published: pd.DataFrame | None) -
                 f"{((frame['bound_threshold'] < frame['bound_lp']) & (frame['bound_threshold'] < frame['bound_greedy'])).groupby(frame['n']).mean().round(2).to_dict()}",
                 f"- largest realized ratio cost/OPT: LP {float((frame['lp_cost'] / frame['opt']).max()):.2f}, "
                 f"GREEDY {float((frame['greedy_cost'] / frame['opt']).max()):.2f}, threshold {float((frame['threshold_cost'] / frame['opt']).max()):.2f}",
+                few_sets_summary(frame),
                 ""]
         times = ["time_lp", "time_lp_ipm", "time_greedy", "time_threshold", "time_milp", "time_enumeration"]
         out += ["### Running times (seconds; median by cell)", ""]

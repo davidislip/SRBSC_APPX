@@ -118,6 +118,7 @@ n
 - share of instances where the incidence bound 2sqrt(I) of LP-RBSC is below the GREEDY-RBSC bound, by n: {3: 0.983, 5: 0.675, 10: 0.0, 15: 0.0, 20: 0.0}
 - share of instances where the threshold bound n is below both other bounds, by n: {3: 1.0, 5: 1.0, 10: 1.0, 15: 0.93, 20: 0.78}
 - largest realized ratio cost/OPT: LP 1.83, GREEDY 1.46, threshold 1.95
+- GREEDY-RBSC ratio n H(N) for few sets (n^2 H(N) <= n + N): applies to 33 of 600 instances, by n {3: 33}, by scenarios {20: 9, 40: 24}; values 12.4 to 21.4; below 2sqrt(I-hat) on 33, at most half the general GREEDY-RBSC bound on 33, not below the threshold bound n on 33; head to head on them: LP-RBSC better 27, tie 6, GREEDY-RBSC better 0
 
 ### Running times (seconds; median by cell)
 
@@ -311,6 +312,7 @@ n
 - share of instances where the incidence bound 2sqrt(I) of LP-RBSC is below the GREEDY-RBSC bound, by n: {3: 0.917, 5: 0.692, 10: 0.092, 15: 0.025, 20: 0.042}
 - share of instances where the threshold bound n is below both other bounds, by n: {3: 1.0, 5: 0.96, 10: 0.9, 15: 0.77, 20: 0.5}
 - largest realized ratio cost/OPT: LP 1.60, GREEDY 1.35, threshold 1.74
+- GREEDY-RBSC ratio n H(N) for few sets (n^2 H(N) <= n + N): applies to 19 of 600 instances, by n {3: 19}, by scenarios {20: 2, 40: 17}; values 12.5 to 14.9; below 2sqrt(I-hat) on 19, at most half the general GREEDY-RBSC bound on 19, not below the threshold bound n on 19; head to head on them: LP-RBSC better 9, tie 10, GREEDY-RBSC better 0
 
 ### Running times (seconds; median by cell)
 
