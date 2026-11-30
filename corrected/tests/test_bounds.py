@@ -4,15 +4,18 @@ import random
 
 import pytest
 
-from helpers import make_robust_feasible, random_fix
-from srbsc import harmonic
+from helpers import make_robust_feasible, random_fix, random_two_stage
+from srbsc import SRBSCFix, brute_force_rbsc, greedy_rbsc, harmonic, solve_srbsc_fix_enumeration
 from srbsc.bounds import (
     greedy_beats_threshold_rule,
+    greedy_rbsc_bounded_degree_ratio,
     greedy_rbsc_ratio,
     lp_beats_greedy_srbsc_fix,
     lp_beats_threshold_rule,
     lp_rbsc_ratio,
     lp_threshold_on_sets,
+    max_red_degree,
+    srbsc_fix_greedy_few_sets_ratio,
     srbsc_fix_greedy_ratio,
     srbsc_fix_lp_ratio,
     srbsc_fix_ratios,
@@ -68,3 +71,68 @@ def test_rrbsc_ratios_match_the_reduced_instance():
         assert ratios["lp_incidence"] <= ratios["lp"] + 1e-12
         checked += 1
     assert checked > 50
+
+
+def _few_sets_instance(rng: random.Random) -> SRBSCFix:
+    """Few first-stage sets and many scenarios, with rational probabilities and frequent ties."""
+    n, s, e = rng.randint(1, 3), rng.randint(2, 7), rng.randint(2, 5)
+    w = [rng.randint(1, 4) for _ in range(s)]
+    probs = [x / sum(w) for x in w]
+    reds, blues, sets = [], [], [[] for _ in range(n)]
+    for _ in range(s):
+        b = [x for x in range(e) if rng.random() < rng.choice([0.3, 0.6, 0.9])]
+        reds.append([x for x in range(e) if x not in b])
+        blues.append(b)
+        for j in range(n):
+            sets[j].append([x for x in range(e) if rng.random() < 0.5])
+    return SRBSCFix(probs, reds, blues, sets, rng.choice([0.05, 0.3, 1.0, 2.5, 8.0, 40.0]))
+
+
+def test_greedy_ratio_with_few_sets_holds_on_srbsc_fix():
+    """Where n^2 H(N) <= n + N, GREEDY-RBSC costs at most n H(N) times the optimum (Proposition B)."""
+    rng = random.Random(52)
+    applied = 0
+    for _ in range(4000):
+        fix = _few_sets_instance(rng)
+        if fix.n_blue_pairs == 0:
+            continue
+        n, big_n = fix.n_sets, fix.n_blue_pairs
+        closed = srbsc_fix_greedy_few_sets_ratio(n, big_n)
+        assert (closed is not None) == (n * n * harmonic(big_n) <= n + big_n)
+        rbsc = fix.to_rbsc()
+        exact = greedy_rbsc_bounded_degree_ratio(rbsc)
+        assert max_red_degree(rbsc) <= max(n, 1)  # a red pair lies in at most n sets, a penalty red in one
+        if closed is None:
+            continue
+        applied += 1
+        assert exact is not None and exact <= closed + 1e-12
+        assert closed <= greedy_rbsc_ratio(rbsc) / 2 + 1e-12  # at most half of the general guarantee
+        optimum, _ = solve_srbsc_fix_enumeration(fix)
+        assert greedy_rbsc(rbsc).cost <= exact * optimum + 1e-9
+    assert applied > 500
+
+
+def test_greedy_ratio_with_bounded_red_degree_holds_on_two_stage_instances():
+    """General 2S-SRBSC: a red lies in at most n + n_max sets; D H(beta) holds when D <= Y (Lemma C)."""
+    rng = random.Random(53)
+    applied = 0
+    for _ in range(1500):
+        inst = random_two_stage(rng)
+        rbsc = inst.to_rbsc()
+        assert max_red_degree(rbsc) <= inst.n_sets + max(inst.n_recourse)
+        ratio = greedy_rbsc_bounded_degree_ratio(rbsc)
+        if ratio is None or not rbsc.is_feasible() or rbsc.n_sets > 20:
+            continue
+        applied += 1
+        optimum, _ = brute_force_rbsc(rbsc)
+        assert greedy_rbsc(rbsc).cost <= ratio * optimum + 1e-9
+    assert applied > 50
+
+
+def test_few_sets_ratio_closed_form():
+    assert srbsc_fix_greedy_few_sets_ratio(3, 40) == pytest.approx(3 * harmonic(40))  # 9 H(40) = 38.5 <= 43
+    assert srbsc_fix_greedy_few_sets_ratio(4, 40) is None                             # 16 H(40) = 68.5 > 44
+    assert srbsc_fix_greedy_few_sets_ratio(1, 1) == pytest.approx(1.0)
+    # for a fixed number of sets the condition holds for every large enough N, and the ratio is logarithmic
+    assert all(srbsc_fix_greedy_few_sets_ratio(10, big_n) is not None for big_n in (1000, 10**4, 10**5))
+    assert srbsc_fix_greedy_few_sets_ratio(10, 10**5) < 2 * math.sqrt(10**5)  # below the smallest possible LP-RBSC ratio
