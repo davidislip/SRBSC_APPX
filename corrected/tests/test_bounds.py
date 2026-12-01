@@ -6,6 +6,7 @@ import pytest
 
 from helpers import make_robust_feasible, random_fix, random_two_stage
 from srbsc import (
+    RBSCInstance,
     SRBSCFix,
     TwoStageSRBSC,
     brute_force_rbsc,
@@ -183,3 +184,35 @@ def test_two_stage_few_sets_ratio():
             assert closed == pytest.approx((n + n_max) * h)
             assert cost <= closed * optimum + 1e-9
     assert conditional > 5
+
+
+def test_condition_of_the_bounded_degree_ratio_is_needed():
+    """With D just above the degree cap, D H(beta) fails while 2 D H(beta) and the general ratio hold.
+
+    35 blues.  Sets {h_(i div 3), b_i} for i < 33 share eleven reds h of weight 1, three
+    sets each; two sets {g} + even blues and {g} + odd blues share the red g (the optimum,
+    cost 1); two sets {s, b_33}, {s', b_34} cost 0.999 each.  D = 3 exceeds the cap
+    sqrt(37 / H(35)) = 2.987, so the reds h are ignored by the greedy step, which then
+    takes the 33 "free" sets and pays for all eleven of them.
+    """
+    weights = [1.0] * 11 + [1.0, 0.999, 0.999]
+    set_reds = [[i // 3] for i in range(33)] + [[11], [11], [12], [13]]
+    set_blues = [[i] for i in range(33)] + [list(range(0, 35, 2)), list(range(1, 35, 2)), [33], [34]]
+    inst = RBSCInstance(weights, 35, set_reds, set_blues)
+    optimum = inst.cost([33, 34])
+    assert optimum == pytest.approx(1.0) and inst.is_cover([33, 34])
+    d, h = max_red_degree(inst), harmonic(35)
+    assert d == 3 and d > math.sqrt(inst.n_sets / h)
+    assert greedy_rbsc_bounded_degree_ratio(inst) is None
+    cost = greedy_rbsc(inst).cost
+    assert cost == pytest.approx(12.998)
+    assert cost > d * h * optimum                     # the sharper bound does not hold here
+    assert cost <= 2 * d * h * optimum and cost <= greedy_rbsc_ratio(inst) * optimum
+
+
+def test_bounded_degree_ratio_is_never_below_one():
+    """With no red element in any set, D is taken as 1 (Lemma C assumes D >= 1), not 0."""
+    inst = RBSCInstance([], 1, [[], []], [[0], [0]])
+    assert max_red_degree(inst) == 0
+    assert greedy_rbsc_bounded_degree_ratio(inst) == pytest.approx(1.0)
+    assert greedy_rbsc(inst).cost == 0.0

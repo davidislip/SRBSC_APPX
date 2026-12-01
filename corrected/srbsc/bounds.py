@@ -63,11 +63,14 @@ def greedy_rbsc_bounded_degree_ratio(instance: RBSCInstance) -> float | None:
     set cover with the sets priced at their full red weight, and its cost is at most
     ``D H(beta)`` times the optimum: the greedy cover weighs at most ``H(beta)`` times
     the optimal cover's sets, which count every red at most ``D`` times.  This is at most
-    half of ``greedy_rbsc_ratio``.  Returns ``None`` when the condition does not hold.
+    half of ``greedy_rbsc_ratio``.  Returns ``None`` when the condition does not hold: the
+    condition is needed, since red elements of degree above the cap are ignored by the
+    greedy step (``2 D H(beta)`` always holds, because the general ratio is below it then).
+    ``D`` is taken to be at least one; with no red element in any set every cover is free.
     """
     if instance.n_blues == 0:
         return None
-    d = max_red_degree(instance)
+    d = max(max_red_degree(instance), 1)
     if d > degree_cap(instance):
         return None
     return d * harmonic(instance.n_blues)
