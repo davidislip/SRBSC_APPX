@@ -26,6 +26,7 @@ __all__ = [
     "max_red_degree",
     "greedy_rbsc_bounded_degree_ratio",
     "srbsc_fix_greedy_few_sets_ratio",
+    "two_stage_greedy_few_sets_ratio",
     "srbsc_fix_lp_ratio",
     "srbsc_fix_greedy_ratio",
     "srbsc_fix_ratios",
@@ -84,6 +85,21 @@ def srbsc_fix_greedy_few_sets_ratio(n: int, N: int) -> float | None:
         return None
     h = harmonic(N)
     return n * h if n * n * h <= n + N else None
+
+
+def two_stage_greedy_few_sets_ratio(n: int, n_max: int, n_hat: int, beta_hat: int) -> float | None:
+    """GREEDY-RBSC on general 2S-SRBSC: (n + n_max) H(beta_hat) if (n + n_max)^2 H(beta_hat) <= n_hat.
+
+    ``n`` first-stage sets, at most ``n_max`` second-stage sets per scenario, and a reduced
+    instance with ``n_hat`` sets and ``beta_hat`` blue elements, in which a red element lies
+    in at most ``n + n_max`` sets.  Returns ``None`` when the condition fails; twice the
+    value holds for every instance.
+    """
+    d = n + n_max
+    if d < 1 or beta_hat < 1:
+        return None
+    h = harmonic(beta_hat)
+    return d * h if d * d * h <= n_hat else None
 
 
 def srbsc_fix_lp_ratio(n: int, N: int, k: int) -> float:

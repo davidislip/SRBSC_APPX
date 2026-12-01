@@ -5,7 +5,14 @@ import random
 import pytest
 
 from helpers import make_robust_feasible, random_fix, random_two_stage
-from srbsc import SRBSCFix, brute_force_rbsc, greedy_rbsc, harmonic, solve_srbsc_fix_enumeration
+from srbsc import (
+    SRBSCFix,
+    TwoStageSRBSC,
+    brute_force_rbsc,
+    greedy_rbsc,
+    harmonic,
+    solve_srbsc_fix_enumeration,
+)
 from srbsc.bounds import (
     greedy_beats_threshold_rule,
     greedy_rbsc_bounded_degree_ratio,
@@ -19,6 +26,7 @@ from srbsc.bounds import (
     srbsc_fix_greedy_ratio,
     srbsc_fix_lp_ratio,
     srbsc_fix_ratios,
+    two_stage_greedy_few_sets_ratio,
 )
 
 
@@ -140,3 +148,38 @@ def test_few_sets_ratio_closed_form():
     # for a fixed number of sets the condition holds for every large enough N, and the ratio is logarithmic
     assert all(srbsc_fix_greedy_few_sets_ratio(10, big_n) is not None for big_n in (1000, 10**4, 10**5))
     assert srbsc_fix_greedy_few_sets_ratio(10, 10**5) < 2 * math.sqrt(10**5)  # below the smallest possible LP-RBSC ratio
+
+
+def test_two_stage_few_sets_ratio():
+    """General 2S-SRBSC: 2 (n + n_max) H(beta) always, (n + n_max) H(beta) under the condition."""
+    rng = random.Random(54)
+    conditional = 0
+    for _ in range(120):
+        s = rng.randint(8, 14)
+        w = [rng.randint(1, 3) for _ in range(s)]
+        probs = [x / sum(w) for x in w]
+        reds, blues, first, recourse = [], [], [[]], []
+        for _ in range(s):
+            b = ["b"] if rng.random() < 0.8 else []
+            r = ["r1", "r2"]
+            reds.append(r)
+            blues.append(b)
+            first[0].append([x for x in r + b if rng.random() < 0.5])
+            recourse.append([b + [x for x in r if rng.random() < 0.5]])   # one recourse set covering the blue
+        inst = TwoStageSRBSC([], [], [[]], probs, reds, blues, first, recourse, sigma=rng.choice([1.0, 2.0]))
+        rbsc = inst.to_rbsc()
+        if rbsc.n_blues == 0:
+            continue
+        n, n_max = inst.n_sets, max(inst.n_recourse)
+        assert max_red_degree(rbsc) <= n + n_max
+        optimum, _ = brute_force_rbsc(rbsc)
+        cost = greedy_rbsc(rbsc).cost
+        h = harmonic(rbsc.n_blues)
+        assert cost <= 2 * (n + n_max) * h * optimum + 1e-9
+        closed = two_stage_greedy_few_sets_ratio(n, n_max, rbsc.n_sets, rbsc.n_blues)
+        assert (closed is not None) == ((n + n_max) ** 2 * h <= rbsc.n_sets)
+        if closed is not None:
+            conditional += 1
+            assert closed == pytest.approx((n + n_max) * h)
+            assert cost <= closed * optimum + 1e-9
+    assert conditional > 5
