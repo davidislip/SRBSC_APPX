@@ -87,12 +87,18 @@ ambiguous steps are read).
   while the median proved ratios of LP-RBSC and GREEDY-RBSC on the Family T instances
   are between 19 and 46.
 * LP-RBSC is the better algorithm for n <= 5, GREEDY-RBSC for n >= 10 (Family T).
-* The proved ratios are upper bounds that are not tight on the reduced instances, so
-  comparing them does not tell which algorithm is better.  `srbsc/bounds.py` also has a
-  tighter GREEDY-RBSC ratio, `n H(N)` when `n^2 H(N) <= n + N` (Proposition B of the
-  chapter): it applies to 33 instances of Family T, on all of which it is below
+* The proved ratios are upper bounds that need not be tight on the reduced instances, so
+  comparing them says which bound is smaller, not which algorithm is better.  The general
+  GREEDY-RBSC ratio is loose when the first-stage sets are few: `srbsc/bounds.py` also
+  has the smaller ratio `n H(N)`, valid when `n^2 H(N) <= n + N` (Proposition B of the
+  chapter).  It applies to 33 instances of Family T, on all of which it is below
   LP-RBSC's ratio, while LP-RBSC returns the better solution on 27 of them and
   GREEDY-RBSC on none.
+* The ratio `n H(N)` cannot be improved by much: `tests/test_bounds.py` has a family of
+  SRBSC-FIX instances on which GREEDY-RBSC costs `n (H(N + n - 1) - H(n - 1))` times the
+  optimum (up to a factor `1 - delta`), which is `n H(N) (1 - o(1))` for a fixed `n`,
+  while LP-RBSC and the threshold rule are optimal.  The same file has an instance
+  showing that the condition of the ratio is needed.
 * The strengthened LP of LP-RBSC equals the optimum on 60% (T) and 86% (A) of instances.
 * GREEDY-RBSC and the threshold rule run in milliseconds; LP-RBSC takes up to 7.6 s
   (median, largest cell); the HiGHS extensive form up to 15.4 s; enumeration of the 2^n
