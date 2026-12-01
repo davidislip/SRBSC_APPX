@@ -4,11 +4,15 @@ Notation for SRBSC-FIX: ``n`` first-stage sets, ``N`` blue element-scenario pair
 ``k`` the largest number of blue pairs in one first-stage set (``epsilon = k / N``).
 ``H`` is the harmonic number.
 
-All of these are upper bounds on the cost ratio of an algorithm, obtained from guarantees
-that hold for every RBSC instance.  They are not tight for the reduced instances, so
-comparing two of them says which bound is smaller, not which algorithm is better.  The
-functions ``greedy_rbsc_bounded_degree_ratio`` and ``srbsc_fix_greedy_few_sets_ratio``
-give a tighter GREEDY-RBSC bound for instances whose red elements lie in few sets.
+All of these are upper bounds on the cost ratio of an algorithm.  Those of LP-RBSC and
+GREEDY-RBSC come from guarantees that hold for every RBSC instance and need not be tight
+for the reduced instances, so comparing two of them says which bound is smaller, not
+which algorithm is better.  (The threshold rule's ratio n is attained.)  For GREEDY-RBSC
+they are not tight when the sets are few: ``greedy_rbsc_bounded_degree_ratio``,
+``srbsc_fix_greedy_few_sets_ratio`` and ``two_stage_greedy_few_sets_ratio`` give a
+smaller bound for instances whose red elements lie in few sets.  For SRBSC-FIX that
+bound, n H(N), is attained up to lower-order terms (``tests/test_bounds.py`` has the
+instances); whether the ratio of LP-RBSC is attained on reduced instances is open.
 """
 from __future__ import annotations
 

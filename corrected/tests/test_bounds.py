@@ -12,7 +12,9 @@ from srbsc import (
     brute_force_rbsc,
     greedy_rbsc,
     harmonic,
+    lp_rbsc,
     solve_srbsc_fix_enumeration,
+    threshold_rule_srbsc_fix,
 )
 from srbsc.bounds import (
     greedy_beats_threshold_rule,
@@ -216,3 +218,40 @@ def test_bounded_degree_ratio_is_never_below_one():
     assert max_red_degree(inst) == 0
     assert greedy_rbsc_bounded_degree_ratio(inst) == pytest.approx(1.0)
     assert greedy_rbsc(inst).cost == 0.0
+
+
+def _tight_family(n: int, big_n: int, delta: float = 1e-3, mu: float = 1.0) -> tuple[SRBSCFix, float]:
+    """n sets sharing one red in scenario 0; scenario k has one blue, in set k mod n only.
+
+    Penalties mu p_k = (1 - delta) n p_0 / (k + n - 1): at every greedy step the penalty set
+    of the last uncovered blue is cheaper per blue than any first-stage set.
+    """
+    rel = [(1 - delta) * n / (mu * (k + n - 1)) for k in range(1, big_n + 1)]
+    p0 = 1.0 / (1.0 + sum(rel))
+    probs = [p0] + [p0 * x for x in rel]
+    reds = [["r"]] + [[] for _ in range(big_n)]
+    blues = [[]] + [["b"] for _ in range(big_n)]
+    sets = [[["r"]] + [(["b"] if k % n == j else []) for k in range(1, big_n + 1)] for j in range(n)]
+    return SRBSCFix(probs, reds, blues, sets, mu), p0
+
+
+@pytest.mark.parametrize("n, big_n", [(1, 50), (2, 120), (3, 200)])
+def test_few_sets_ratio_is_attained(n, big_n):
+    """GREEDY-RBSC pays every penalty: n (1 - delta) (H(N + n - 1) - H(n - 1)) times the optimum.
+
+    LP-RBSC and the threshold rule return the optimum (every first-stage set) on the same instances.
+    """
+    fix, p0 = _tight_family(n, big_n)
+    optimum, opt_sets = solve_srbsc_fix_enumeration(fix)
+    assert optimum == pytest.approx(p0) and opt_sets == list(range(n))
+    bound = srbsc_fix_greedy_few_sets_ratio(n, big_n)
+    assert bound == pytest.approx(n * harmonic(big_n))
+    rbsc = fix.to_rbsc()
+    greedy = greedy_rbsc(rbsc)
+    assert fix.first_stage_of(greedy.selection) == []
+    predicted = n * (1 - 1e-3) * (harmonic(big_n + n - 1) - harmonic(n - 1))
+    assert greedy.cost / optimum == pytest.approx(predicted)
+    assert predicted <= bound and predicted >= 0.7 * bound
+    lp = lp_rbsc(rbsc)
+    assert fix.cost(fix.first_stage_of(lp.selection)) == pytest.approx(optimum)
+    assert threshold_rule_srbsc_fix(fix).cost == pytest.approx(optimum)
