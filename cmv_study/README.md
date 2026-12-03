@@ -20,7 +20,7 @@ Everything is open source: Python, NumPy, SciPy (HiGHS), pandas.  The package `s
 
 | Path | Content |
 |---|---|
-| `cmv_rbsc.py` | the algorithm for weighted RBSC: `cmv_cover` (one guess of the optimum, one exclusion budget) and `cmv_rbsc` (grid of guesses and budgets); `theory_budget`, `theorem_guarantee` |
+| `cmv_rbsc.py` | the algorithm for weighted RBSC: `cmv_cover` (one guess of the optimum, one exclusion budget) and `cmv_rbsc` (grid of guesses and budgets); the two budgets that carry a proved ratio and the ratios themselves (`theory_budget` with `theorem_guarantee`, `shared_budget` with `exclusion_guarantee`) |
 | `cmv_stochastic.py` | `cmv_srbsc_fix` (SRBSC-FIX and RRBSC) and `cmv_two_stage` (general 2S-SRBSC) |
 | `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances |
 | `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum |
