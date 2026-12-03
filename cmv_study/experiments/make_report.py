@@ -168,6 +168,37 @@ def ablation_table():
     return header, rows, d[d["config"] == "reference"].shape[0]
 
 
+def guarantees_table():
+    """Proved ratios for SRBSC-FIX as functions of n (first-stage sets) and N (blue pairs)."""
+    import math
+    import sys
+
+    sys.path[:0] = [str(ROOT), str(ROOT.parent / "corrected")]
+    from cmv_rbsc import _harmonic, theorem_guarantee
+
+    def sci(x: float) -> str:
+        if x < 1e5:
+            return f"{x:,.0f}".replace(",", "\\,")
+        mantissa, exponent = f"{x:.1e}".split("e")
+        return f"${mantissa} \\cdot 10^{{{int(exponent)}}}$"
+
+    header = ["$N$", "$n$", "threshold rule", "GREEDY-RBSC", "LP-RBSC", "CMV, weighted", "smallest"]
+    rows: list[list[str]] = []
+    for big_n in (10**2, 10**4, 10**6, 10**9):
+        h = _harmonic(big_n)
+        for n in (10, 10**3, 10**5):
+            values = {
+                "threshold rule": float(n),
+                "GREEDY-RBSC": min(2 * math.sqrt((n + big_n) * h), 2 * n * h),
+                "LP-RBSC": 2 * math.sqrt(big_n * (1 + 0.1 * n)),  # epsilon = 0.1
+                "CMV": theorem_guarantee(n + big_n, n, big_n),
+            }
+            best = min(values, key=values.get)
+            rows.append([sci(big_n), sci(n)] + [sci(v) for v in values.values()] + [best])
+        rows.append([])
+    return header, rows[:-1]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tex-dir", type=Path, default=None)
@@ -191,6 +222,10 @@ def main() -> None:
                         + ("" if proved else "  Some optima are best known values (time limit)."))
     tables["search"] = search_table()
     notes["search"] = "Random tiny instances with exact optima: mean (largest) cost divided by the optimum."
+    tables["guarantees"] = guarantees_table()
+    notes["guarantees"] = ("Proved ratios for SRBSC-FIX with n first-stage sets and N blue pairs: threshold rule n; GREEDY-RBSC "
+                           "min{2 sqrt((n+N) H(N)), 2 n H(N)}; LP-RBSC 2 sqrt(N (1 + eps n)) with eps = 0.1; CMV with weights: Theorem 3.5 "
+                           "with slack 1 and a guess equal to the optimum.")
     abl = ablation_table()
     if abl is not None:
         tables["ablation"] = abl[:2]
@@ -199,8 +234,9 @@ def main() -> None:
     summary = ["# Pilot results of the CMV study", "",
                f"Instances: {', '.join(f'Family {FAMILY_NAME[f]}: {len(d)}' for f, d in families.items())}.", ""]
     for name, (header, rows) in tables.items():
-        plain = [h.replace("\\%", "%").replace("$", "") for h in header]
-        summary += [f"## {name}", "", notes[name], "", markdown_table(plain, [[c.replace("\\_", "_") for c in r] for r in rows])]
+        plain = [h.replace("\\%", "%").replace("$", "").replace("\\ge", ">=") for h in header]
+        clean = lambda c: c.replace("\\_", "_").replace("\\,", ",").replace("\\cdot", "x").replace("$", "").replace("{", "").replace("}", "")  # noqa: E731
+        summary += [f"## {name}", "", notes[name], "", markdown_table(plain, [[clean(c) for c in r] for r in rows])]
         if args.tex_dir is not None:
             args.tex_dir.mkdir(parents=True, exist_ok=True)
             align = "@{}l" + "r" * (len(header) - 1) + "@{}"

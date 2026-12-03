@@ -210,6 +210,13 @@ def shared_set_count(instance: RBSCInstance, sets=None) -> int:
     return sum(1 for s in sets if any(degree[r] >= 2 for r in instance.set_reds[s]))
 
 
+def _harmonic(k: int) -> float:
+    """H(k); the asymptotic expansion is used beyond a million terms (error below 1e-12)."""
+    if k <= 1_000_000:
+        return harmonic(k)
+    return math.log(k) + 0.5772156649015329 + 1.0 / (2 * k) - 1.0 / (12 * k * k)
+
+
 def theory_budget(n_shared_sets: int, n_scales: int, n_blues: int) -> float:
     """Exclusion budget (in units of the guess) that minimises the bound of the analysis.
 
@@ -223,7 +230,7 @@ def theory_budget(n_shared_sets: int, n_scales: int, n_blues: int) -> float:
     if n_shared_sets <= 0 or n_blues <= 0:
         return 0.0
     half_c = 2.0 / (1.0 - 1.0 / math.e)
-    return (half_c * n_scales**1.5 * math.sqrt(n_shared_sets) * harmonic(n_blues)) ** (2.0 / 3.0)
+    return (half_c * n_scales**1.5 * math.sqrt(n_shared_sets) * _harmonic(n_blues)) ** (2.0 / 3.0)
 
 
 def theorem_guarantee(
@@ -238,7 +245,7 @@ def theorem_guarantee(
     """
     scales = max(1, math.ceil(math.log2(max(n_sets, 1) / light_eps)))
     a = theory_budget(n_shared_sets, scales, n_blues)
-    return (1.0 + eta) * (light_eps + a + max(2.0 * a, 2.0 * scales * harmonic(n_blues) / (1.0 - 1.0 / math.e)))
+    return (1.0 + eta) * (light_eps + a + max(2.0 * a, 2.0 * scales * _harmonic(n_blues) / (1.0 - 1.0 / math.e)))
 
 
 def bin_sets(
