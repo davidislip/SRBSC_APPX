@@ -35,7 +35,8 @@ Differences from the paper (none affects the analysis; see the write-up of the s
   ``light_eps * theta`` plus excluded weight (the paper bins by cardinality, which gives at
   most ``log2 n`` bins and no light sets);
 * the exclusion step removes whole degree classes within a weight budget instead of a fixed
-  number of red elements;
+  number of red elements (with a zero budget it still removes the top classes that weigh
+  nothing);
 * the linear programs are evaluated lazily: their values can only decrease as blue
   elements get covered, so a stale value is an upper bound and only the bundles that can
   still be the best one are re-solved.  The bundle selected in a round is the same as with
@@ -269,9 +270,10 @@ def bin_sets(
                     degree[i] += 1
         excluded = 0.0
         cap = int(degree.max()) if degree.size else 0
-        if per_bin > 0 and cap > 0:
+        if cap > 0:
             by_degree = np.bincount(degree[alive], weights=q[alive], minlength=cap + 1)
-            # smallest d >= 0 such that the reds of degree > d weigh at most the budget of this bin
+            # smallest d >= 0 such that the reds of degree > d weigh at most the budget of this bin;
+            # with a zero budget this still removes the top degree classes that weigh nothing
             d, above = cap, 0.0
             while d > 0 and above + by_degree[d] <= per_bin * (1 + 1e-12):
                 above += by_degree[d]

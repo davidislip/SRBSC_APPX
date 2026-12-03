@@ -22,9 +22,21 @@ from cmv_rbsc import (
 from cmv_stochastic import cmv_srbsc_fix
 
 
-def random_instance(rng: random.Random, weighted: bool = True) -> RBSCInstance:
+def random_instance(rng: random.Random, weighted: bool = True, law: str = "levels") -> RBSCInstance:
+    """A feasible random instance; ``law`` selects the red weights when ``weighted`` is true.
+
+    ``levels``: 0.5, 1, 2 or 3; ``zeros``: as ``levels`` with 40% of the weights set to zero;
+    ``heavy``: log-uniform over six orders of magnitude.
+    """
     m, n_red, k = rng.randint(3, 11), rng.randint(3, 12), rng.randint(2, 9)
-    weights = [rng.choice([0.5, 1.0, 2.0, 3.0]) if weighted else 1.0 for _ in range(n_red)]
+    if not weighted:
+        weights = [1.0] * n_red
+    elif law == "zeros":
+        weights = [0.0 if rng.random() < 0.4 else rng.choice([0.5, 1.0, 2.0, 3.0]) for _ in range(n_red)]
+    elif law == "heavy":
+        weights = [10 ** rng.uniform(-3, 3) for _ in range(n_red)]
+    else:
+        weights = [rng.choice([0.5, 1.0, 2.0, 3.0]) for _ in range(n_red)]
     while True:
         set_reds = [[r for r in range(n_red) if rng.random() < rng.choice([0.15, 0.3, 0.5])] for _ in range(m)]
         set_blues = [[b for b in range(k) if rng.random() < 0.3] for _ in range(m)]
@@ -163,34 +175,47 @@ def test_derandomised_rounding_never_exceeds_the_ratio_of_expectations():
 
 # --------------------------------------------------------------------------- the rounds
 @pytest.mark.parametrize("budget", [0.0, 1.0, 5.0])
-def test_every_round_satisfies_the_inequalities_of_the_analysis(budget):
-    """With the guess equal to the optimum, check the three facts the analysis rests on."""
+@pytest.mark.parametrize("law", ["levels", "zeros", "heavy"])
+def test_every_round_satisfies_the_inequalities_of_the_analysis(budget, law):
+    """With a guess at least the optimum, check the facts the analysis rests on and its conclusion."""
     rng = random.Random(1)
     rounds = 0
-    for trial in range(150):
-        inst = random_instance(rng, weighted=trial % 2 == 0)
+    for trial in range(90):
+        inst = random_instance(rng, weighted=trial % 3 != 0, law=law)
         opt, _ = brute_force_rbsc(inst)
-        if opt <= 0:
+        if opt <= 1e-9:
             continue
-        run = cmv_cover(inst, opt, budget)
+        # the brute-force optimum carries rounding noise of relative size up to about 1e-10
+        theta = opt * (1 + 1e-9) * rng.choice([1.0, 1.0, 1.4, 2.0])
+        run = cmv_cover(inst, theta, budget)
         assert run is not None and inst.is_cover(run.selection)
-        assert run.excluded_weight <= budget * opt + 1e-9
+        assert run.excluded_weight <= budget * theta + 1e-9
+        assert run.light_weight <= theta + 1e-9
         assert run.cost <= run.certified_bound() + 1e-9
+        assert run.passes_test()
         r_low = {b.index: b.r_low for b in run.bins}
         degree = {b.index: b.max_red_degree for b in run.bins}
+        scales = run.n_scales
+        # A-tilde of Lemma 3.4 with the degrees of this run
+        a_tilde = max(
+            (min(2 * degree[t], 2 * math.sqrt(2 * theta * degree[t] / r_low[t])) for t in r_low), default=0.0
+        ) * scales / (1 - 1 / math.e)
         for step in run.steps:
             rounds += 1
-            # (1) some bundle has LP value at least |U| r / (theta L): the back-degree lemma
-            assert step.lp_value / r_low[step.bin_index] >= step.uncovered_before / (opt * run.n_scales) - 1e-9
-            # (2) independent rounding covers at least (1 - 1/e) LP blue elements in expectation
-            assert step.expected_blue >= (1 - 1 / math.e) * step.lp_value - 1e-9
-            # (3) expected red weight: at most 2 r d and at most 2 sqrt(2 theta r d), d the red degree
             r, d = r_low[step.bin_index], degree[step.bin_index]
-            assert step.expected_red <= min(2 * r * d, 2 * math.sqrt(2 * opt * r * d)) + 1e-9
-            # the derandomised round is no worse than the ratio of the expectations
-            assert step.red_weight * step.expected_blue <= step.expected_red * step.new_blues + 1e-9
+            # (1) Lemma 3.2: some bundle has LP value above |U| rho / (theta L)
+            assert step.lp_value / r >= step.uncovered_before / (theta * scales) * (1 - 1e-9)
+            # (2) Lemma 3.3: expected coverage and expected red weight of independent rounding
+            assert step.expected_blue >= (1 - 1 / math.e) * step.lp_value - 1e-9
+            assert step.expected_red <= min(2 * r * d, 2 * math.sqrt(2 * theta * r * d)) * (1 + 1e-9) + 1e-12
+            # (3) the derandomised round is no worse than the ratio of the expectations
+            assert step.red_weight * step.expected_blue <= step.expected_red * step.new_blues * (1 + 1e-9) + 1e-12
+            # (4) Lemma 3.4: red weight of the round at most A-tilde * theta * (new blue) / |U|
+            assert step.red_weight <= a_tilde * theta * step.new_blues / step.uncovered_before * (1 + 1e-9) + 1e-12
+        # (5) inequality (6) of Theorem 3.5 with slack 1
+        assert run.cost <= theta * (budget + 1.0 + a_tilde * harmonic(inst.n_blues)) * (1 + 1e-9)
     # a large budget excludes most red elements, so most sets are light and few rounds remain
-    assert rounds > (100 if budget <= 1.0 else 0)
+    assert rounds > (60 if budget <= 1.0 else 0)
 
 
 def test_lazy_and_eager_evaluation_take_the_same_rounds():
@@ -349,7 +374,7 @@ def test_a_failed_test_certifies_a_guess_below_the_optimum():
     for trial in range(120):
         inst = random_instance(rng, weighted=trial % 2 == 0)
         opt, _ = brute_force_rbsc(inst)
-        if opt <= 0:
+        if opt <= 1e-9:
             continue
         for factor in (1.0, 1.3, 2.0):
             run = cmv_cover(inst, opt * factor, 0.0)
@@ -376,3 +401,119 @@ def test_the_lp_test_can_fail_below_the_optimum():
     # element at bin weight 1/2: key 2 < 3, so the guess is certified to be below the optimum
     assert not run.passes_test()
     assert cmv_cover(inst, float(k), 0.0).passes_test()
+
+
+def test_exclusion_at_zero_budget_removes_the_weightless_red_elements_of_high_degree():
+    """Algorithm 1 with budget 0 still excludes the top degree classes that weigh nothing.
+
+    32 sets P_i, each with one blue element and a private red element of weight 1/32, share a
+    red element h of weight zero; the set Z covers all 700 blue elements at red weight 1, and
+    is the optimum.  If h is not excluded, the bundle through h (all the P_i) is selected first
+    and the cover costs 2.
+    """
+    n_p, k = 32, 700
+    weights = [0.0] + [1.0 / n_p] * n_p + [1.0]
+    set_reds = [[0, 1 + i] for i in range(n_p)] + [[1 + n_p]]
+    set_blues = [[i] for i in range(n_p)] + [list(range(k))]
+    inst = RBSCInstance(weights, k, set_reds, set_blues)
+    bins, light, alive, _ = bin_sets(inst, list(range(n_p + 1)), 1.0, 0.0)
+    assert not alive[0] and alive[1:].all()
+    assert all(b.degree_cap == 1 and b.excluded_weight == 0.0 for b in bins)
+    run = cmv_cover(inst, 1.0, 0.0)
+    assert run.cost == pytest.approx(1.0) and run.selection == [n_p]
+
+
+def test_light_sets_follow_the_slack():
+    rng = random.Random(21)
+    for _ in range(40):
+        inst = random_instance(rng, law="heavy")
+        theta = max(inst.set_weights)
+        kept = [s for s in range(inst.n_sets) if inst.set_blues[s]]
+        for eps in (1.0, 0.25, 0.05):
+            bins, light, alive, n_scales = bin_sets(inst, kept, theta, 0.0, eps)
+            assert n_scales == max(1, math.ceil(math.log2(len(kept) / eps)))
+            weight = sum(sum(inst.weights[i] for i in inst.set_reds[s] if alive[i]) for s in light)
+            assert weight <= eps * theta * (1 + 1e-12)
+            run = cmv_cover(inst, theta, 0.0, light_eps=eps)
+            assert run.n_scales == n_scales and run.light_weight <= eps * theta * (1 + 1e-12)
+
+
+def test_the_grid_of_guesses_and_the_budget_of_the_analysis():
+    """The grid starts at the lower bound, grows by 1 + eta, reaches the upper bound, and brackets the optimum;
+    the budget ``"theory"`` is the one of Theorem 3.5 for the sets kept by the guess."""
+    rng = random.Random(13)
+    positive_budgets = 0
+    for trial in range(80):
+        inst = random_instance(rng, weighted=trial % 2 == 0)
+        opt, _ = brute_force_rbsc(inst)
+        if opt <= 1e-9:
+            continue
+        eta = rng.choice([1.0, 0.5, 0.1])
+        res = cmv_rbsc(inst, eta=eta, budgets=("theory",))
+        assert res.thetas[0] == pytest.approx(res.lower_bound)
+        assert all(b == pytest.approx(a * (1 + eta)) for a, b in zip(res.thetas, res.thetas[1:]))
+        assert res.thetas[-1] >= res.upper_bound * (1 - 1e-9)
+        assert len(res.thetas) == 1 or res.thetas[-2] < res.upper_bound
+        assert any(opt * (1 - 1e-9) <= t <= (1 + eta) * opt * (1 + 1e-9) for t in res.thetas)
+        assert len(res.thetas) <= math.log(res.upper_bound / res.lower_bound, 1 + eta) + 2 + 1e-9
+        assert len(res.runs) == len(res.thetas)
+        for run in res.runs:
+            kept = [s for s in range(inst.n_sets) if inst.set_blues[s] and inst.set_weights[s] <= run.theta * (1 + 1e-12)]
+            expected = theory_budget(shared_set_count(inst, kept), run.n_scales, inst.n_blues)
+            assert run.budget == pytest.approx(expected)
+            positive_budgets += expected > 0
+        both = cmv_rbsc(inst, eta=eta, budgets=("theory", 0.0))
+        assert sorted({r.budget for r in both.runs if r.theta == both.runs[0].theta}) == sorted({both.runs[0].budget, 0.0})
+        assert both.cost <= res.cost + 1e-12
+    assert positive_budgets > 50
+
+
+def test_certified_lower_bound_is_the_largest_failed_guess():
+    """Twelve disjoint unit sets: the optimum is 12 and the low guesses of a fine grid fail the test."""
+    k = 12
+    inst = RBSCInstance([1.0] * k, k, [[b] for b in range(k)], [[b] for b in range(k)])
+    res = cmv_rbsc(inst, eta=0.1, budgets=(0.0,))
+    failed = [r.theta for r in res.runs if not r.passes_test()]
+    assert len(failed) >= 2
+    assert res.certified_lower_bound() == max(failed)
+    assert res.lower_bound < res.certified_lower_bound() <= k
+
+
+def test_a_budget_of_half_the_shared_sets_per_scale_excludes_every_shared_red_element():
+    """Proposition 4.3: with A >= L m_c / 2 no red element of degree two or more survives the first step."""
+    rng = random.Random(17)
+    checked = 0
+    for trial in range(80):
+        inst = random_instance(rng, weighted=trial % 2 == 0, law=rng.choice(["levels", "heavy"]))
+        theta = max(inst.set_weights)
+        kept = [s for s in range(inst.n_sets) if inst.set_blues[s]]
+        m_c = shared_set_count(inst, kept)
+        if m_c == 0:
+            continue
+        scales = max(1, math.ceil(math.log2(len(kept))))
+        bins, light, alive, _ = bin_sets(inst, kept, theta, scales * m_c / 2)
+        degree = np.zeros(inst.n_reds, dtype=int)
+        for s in kept:
+            degree[list(inst.set_reds[s])] += 1
+        assert not np.any(alive & (degree >= 2))
+        checked += 1
+    assert checked > 40
+
+
+def test_rrbsc_and_srbsc_fix_against_the_exact_optimum_and_the_guarantee():
+    """Corollary 4.1 on small instances: at most (1 + eta) G times the optimum, and at most n shared sets."""
+    from helpers import make_robust_feasible, random_fix
+
+    rng = random.Random(23)
+    for trial in range(60):
+        fix = random_fix(rng)
+        if trial % 2:
+            fix = make_robust_feasible(fix, rng)
+        if fix.n_blue_pairs == 0:
+            continue
+        rbsc = fix.to_rbsc()
+        assert shared_set_count(rbsc) <= fix.n_sets
+        opt, _ = solve_srbsc_fix_enumeration(fix)
+        out = cmv_srbsc_fix(fix, eta=0.5, budgets=("theory", 0.0))
+        assert out.cost >= opt - 1e-9
+        assert out.cost <= 1.5 * theorem_guarantee(rbsc.n_sets, fix.n_sets, rbsc.n_blues) * opt + 1e-9
