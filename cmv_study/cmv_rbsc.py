@@ -72,7 +72,9 @@ __all__ = [
     "round_by_conditional_expectations",
     "shared_set_count",
     "theory_budget",
+    "shared_budget",
     "theorem_guarantee",
+    "exclusion_guarantee",
     "blue_lower_bound",
 ]
 
@@ -232,6 +234,29 @@ def theory_budget(n_shared_sets: int, n_scales: int, n_blues: int) -> float:
         return 0.0
     half_c = 2.0 / (1.0 - 1.0 / math.e)
     return (half_c * n_scales**1.5 * math.sqrt(n_shared_sets) * _harmonic(n_blues)) ** (2.0 / 3.0)
+
+
+def shared_budget(n_shared_sets: int, n_scales: int) -> float:
+    """The budget ``L * m_c / 2``, which excludes every red element that lies in two or more sets.
+
+    The red elements of degree at least two weigh at most ``m_c * theta / 2``, so with this
+    budget the first exclusion step removes all of them; every bundle is then a single set
+    and the cover costs at most ``theta * (light_eps + L m_c / 2 + 2 L H(k) / (1 - 1/e))``.
+    """
+    return n_scales * max(n_shared_sets, 0) / 2.0
+
+
+def exclusion_guarantee(
+    n_sets: int, n_shared_sets: int, n_blues: int, light_eps: float = 1.0, eta: float = 0.0
+) -> float:
+    """The ratio proved for the budget ``shared_budget``: ``(1 + eta) (eps + L m_c / 2 + 2 L H(k) / (1 - 1/e))``.
+
+    It is linear in the number of shared sets and smaller than ``theorem_guarantee`` when that
+    number is below about ``36.6 H(k)``.
+    """
+    scales = max(1, math.ceil(math.log2(max(n_sets, 1) / light_eps)))
+    a = shared_budget(n_shared_sets, scales)
+    return (1.0 + eta) * (light_eps + a + 2.0 * scales * _harmonic(n_blues) / (1.0 - 1.0 / math.e))
 
 
 def theorem_guarantee(
@@ -661,7 +686,9 @@ def cmv_rbsc(
     elements, weight of the cheapest set containing the element; the optimum lies between
     ``lb`` and ``ub``, so one guess is within a factor ``1 + eta`` above it.  ``budgets``
     lists exclusion budgets in units of the guess; ``"theory"`` stands for the value that
-    balances the analysis (``theory_budget``), and ``0`` switches the exclusion step off.
+    minimises the bound of the analysis (``theory_budget``), ``"shared"`` for the smallest
+    value that is sure to exclude every red element lying in two sets (``shared_budget``),
+    and ``0`` leaves only weightless red elements to be excluded.
     With ``prune=True`` redundant sets are removed from every cover before its cost is
     compared (this can only lower the cost).  ``objective`` maps a cover to the value by
     which the covers of the grid are ranked; it defaults to the cost of the cover, and it
@@ -693,7 +720,12 @@ def cmv_rbsc(
         kept = [s for s in useful if instance.set_weights[s] <= theta * (1 + 1e-12)]
         n_scales = max(1, math.ceil(math.log2(max(len(kept), 1) / light_eps)))
         for b in budgets:
-            value = theory_budget(shared_set_count(instance, kept), n_scales, instance.n_blues) if b == "theory" else float(b)
+            if b == "theory":
+                value = theory_budget(shared_set_count(instance, kept), n_scales, instance.n_blues)
+            elif b == "shared":
+                value = shared_budget(shared_set_count(instance, kept), n_scales)
+            else:
+                value = float(b)
             run = cmv_cover(
                 instance, theta, value,
                 light_eps=light_eps, greedy_candidates=greedy_candidates, prune_steps=prune_steps,

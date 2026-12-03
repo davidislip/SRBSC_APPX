@@ -15,6 +15,8 @@ from cmv_rbsc import (
     cmv_cover,
     cmv_rbsc,
     round_by_conditional_expectations,
+    exclusion_guarantee,
+    shared_budget,
     shared_set_count,
     theorem_guarantee,
     theory_budget,
@@ -517,3 +519,31 @@ def test_rrbsc_and_srbsc_fix_against_the_exact_optimum_and_the_guarantee():
         out = cmv_srbsc_fix(fix, eta=0.5, budgets=("theory", 0.0))
         assert out.cost >= opt - 1e-9
         assert out.cost <= 1.5 * theorem_guarantee(rbsc.n_sets, fix.n_sets, rbsc.n_blues) * opt + 1e-9
+
+
+def test_the_budget_that_excludes_every_shared_red_element_gives_its_own_guarantee():
+    """With A = L m_c / 2 every bundle is a single set and cost <= theta (eps + A + 2 L H(k) / (1 - 1/e))."""
+    rng = random.Random(29)
+    checked = 0
+    for trial in range(120):
+        inst = random_instance(rng, weighted=trial % 3 != 0, law=rng.choice(["levels", "zeros", "heavy"]))
+        opt, _ = brute_force_rbsc(inst)
+        if opt <= 1e-9:
+            continue
+        theta = opt * (1 + 1e-9) * rng.choice([1.0, 1.5])
+        res = cmv_rbsc(inst, thetas=[theta], budgets=("shared",))
+        run = res.runs[0]
+        kept = [s for s in range(inst.n_sets) if inst.set_blues[s] and inst.set_weights[s] <= theta * (1 + 1e-12)]
+        m_c = shared_set_count(inst, kept)
+        assert run.budget == pytest.approx(shared_budget(m_c, run.n_scales)) == pytest.approx(run.n_scales * m_c / 2)
+        assert all(b.max_red_degree <= 1 for b in run.bins)
+        assert all(len(step.sets) == 1 for step in run.steps)
+        bound = theta * (1.0 + run.budget + 2 * run.n_scales * harmonic(inst.n_blues) / (1 - 1 / math.e))
+        assert run.cost <= bound * (1 + 1e-9)
+        assert run.cost <= 1.5 * (1 + 1e-9) * exclusion_guarantee(len(kept), m_c, inst.n_blues) * opt * (1 + 1e-9)
+        checked += 1
+    assert checked > 80
+    # the two closed forms cross at about 36.6 H(k) shared sets
+    h = harmonic(200)
+    assert exclusion_guarantee(1000, int(30 * h), 200) < theorem_guarantee(1000, int(30 * h), 200)
+    assert exclusion_guarantee(1000, int(45 * h), 200) > theorem_guarantee(1000, int(45 * h), 200)

@@ -118,20 +118,20 @@ Random tiny instances with exact optima: mean (largest) cost divided by the opti
 
 ## guarantees
 
-Proved ratios for SRBSC-FIX with n first-stage sets and N blue pairs: threshold rule n; GREEDY-RBSC min{2 sqrt((n+N) H(N)), 2 n H(N)}; LP-RBSC 2 sqrt(N (1 + eps n)) with eps = 0.1; CMV with weights: Theorem 3.5 with slack 1 and a guess equal to the optimum.
+Proved ratios for SRBSC-FIX with n first-stage sets and N blue pairs: threshold rule n; GREEDY-RBSC min{2 sqrt((n+N) H(N)), 2 n H(N)}; LP-RBSC 2 sqrt(N (1 + eps n)) with eps = 0.1; CMV with weights: the smaller of the ratios of Theorem 3.5 and Proposition 4.3 with slack 1 and a guess equal to the optimum.
 
 | N | n | threshold rule | GREEDY-RBSC | LP-RBSC | CMV, weighted | smallest |
 |---|---|---|---|---|---|---|
-| 100 | 10 | 10 | 48 | 28 | 293 | threshold rule |
+| 100 | 10 | 10 | 48 | 28 | 151 | threshold rule |
 | 100 | 1,000 | 1,000 | 151 | 201 | 2,132 | GREEDY-RBSC |
 | 100 | 1.0 x 10^5 | 1.0 x 10^5 | 1,441 | 2,000 | 15,289 | GREEDY-RBSC |
-| 10,000 | 10 | 10 | 196 | 283 | 893 | threshold rule |
+| 10,000 | 10 | 10 | 196 | 283 | 505 | threshold rule |
 | 10,000 | 1,000 | 1,000 | 656 | 2,010 | 4,143 | GREEDY-RBSC |
 | 10,000 | 1.0 x 10^5 | 1.0 x 10^5 | 2,075 | 20,001 | 23,345 | GREEDY-RBSC |
-| 1.0 x 10^6 | 10 | 10 | 288 | 2,828 | 1,649 | threshold rule |
+| 1.0 x 10^6 | 10 | 10 | 288 | 2,828 | 1,012 | threshold rule |
 | 1.0 x 10^6 | 1,000 | 1,000 | 7,591 | 20,100 | 7,652 | threshold rule |
 | 1.0 x 10^6 | 1.0 x 10^5 | 1.0 x 10^5 | 7,958 | 2.0 x 10^5 | 37,291 | GREEDY-RBSC |
-| 1.0 x 10^9 | 10 | 10 | 426 | 89,443 | 3,212 | threshold rule |
+| 1.0 x 10^9 | 10 | 10 | 426 | 89,443 | 2,173 | threshold rule |
 | 1.0 x 10^9 | 1,000 | 1,000 | 42,601 | 6.4 x 10^5 | 14,906 | threshold rule |
 | 1.0 x 10^9 | 1.0 x 10^5 | 1.0 x 10^5 | 2.9 x 10^5 | 6.3 x 10^6 | 69,182 | CMV |
 

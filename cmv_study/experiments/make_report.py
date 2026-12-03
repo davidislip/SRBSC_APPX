@@ -174,7 +174,7 @@ def guarantees_table():
     import sys
 
     sys.path[:0] = [str(ROOT), str(ROOT.parent / "corrected")]
-    from cmv_rbsc import _harmonic, theorem_guarantee
+    from cmv_rbsc import _harmonic, exclusion_guarantee, theorem_guarantee
 
     def sci(x: float) -> str:
         if x < 1e5:
@@ -191,7 +191,7 @@ def guarantees_table():
                 "threshold rule": float(n),
                 "GREEDY-RBSC": min(2 * math.sqrt((n + big_n) * h), 2 * n * h),
                 "LP-RBSC": 2 * math.sqrt(big_n * (1 + 0.1 * n)),  # epsilon = 0.1
-                "CMV": theorem_guarantee(n + big_n, n, big_n),
+                "CMV": min(theorem_guarantee(n + big_n, n, big_n), exclusion_guarantee(n + big_n, n, big_n)),
             }
             best = min(values, key=values.get)
             rows.append([sci(big_n), sci(n)] + [sci(v) for v in values.values()] + [best])
@@ -224,7 +224,7 @@ def main() -> None:
     notes["search"] = "Random tiny instances with exact optima: mean (largest) cost divided by the optimum."
     tables["guarantees"] = guarantees_table()
     notes["guarantees"] = ("Proved ratios for SRBSC-FIX with n first-stage sets and N blue pairs: threshold rule n; GREEDY-RBSC "
-                           "min{2 sqrt((n+N) H(N)), 2 n H(N)}; LP-RBSC 2 sqrt(N (1 + eps n)) with eps = 0.1; CMV with weights: Theorem 3.5 "
+                           "min{2 sqrt((n+N) H(N)), 2 n H(N)}; LP-RBSC 2 sqrt(N (1 + eps n)) with eps = 0.1; CMV with weights: the smaller of the ratios of Theorem 3.5 and Proposition 4.3 "
                            "with slack 1 and a guess equal to the optimum.")
     abl = ablation_table()
     if abl is not None:
