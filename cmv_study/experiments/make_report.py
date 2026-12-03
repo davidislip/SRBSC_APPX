@@ -18,6 +18,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 TOL = 1e-9
+MARKDOWN_ONLY = {"pilot_covers", "lazy_eager"}  # tables of the summary whose content the write-up gives in its text
 FAMILY_NAME = {"thesis": "T", "algorithm7": "A"}
 METHODS = [  # (column in the pilot files, heading)
     ("lp_cost", "LP-RBSC"),
@@ -165,8 +166,7 @@ def planted_budget_table():
     order = ["cmvgrid_b0", "cmvgrid_b025", "cmvgrid_b1", "cmvgrid_bth"]
     if not set(order) <= set(d["algorithm"]):
         return None
-    header = ["vertices", "$A = 0$", "$A = 1/4$", "$A = 1$", "$A = A^\\star$", "GREEDY-RBSC",
-              "positive better / worse", "grid better / worse"]
+    header = ["vertices", "$A = 0$", "$A = 1/4$", "$A = 1$", "$A = A^\\star$", "positive better / worse", "grid better / worse"]
     rows = []
     keys = ["vertices", "planted", "blues", "seed"]
     wide = d.pivot_table(index=keys, columns="algorithm", values="cost").reset_index()
@@ -174,7 +174,7 @@ def planted_budget_table():
     for v, part in wide.groupby("vertices"):
         r = ratio[ratio["vertices"] == v]
         positive = part[["cmvgrid_b025", "cmvgrid_b1"]].min(axis=1)
-        rows.append([str(v)] + [f"{fmt(r[a].mean(), 2)} ({fmt(r[a].max(), 2)})" for a in order + ["greedy"]]
+        rows.append([str(v)] + [f"{fmt(r[a].mean(), 2)} ({fmt(r[a].max(), 2)})" for a in order]
                     + [f"{int((positive < part['cmvgrid_b0'] - TOL).sum())} / {int((positive > part['cmvgrid_b0'] + TOL).sum())}",
                        f"{int((part['cmvgrid'] < part['greedy'] - TOL).sum())} / {int((part['cmvgrid'] > part['greedy'] + TOL).sum())}"])
     return header, rows
@@ -207,7 +207,7 @@ def ablation_table():
     if not path.exists():
         return None
     d = pd.read_csv(path)
-    header = ["configuration", "median gap (\\%)", "mean gap (\\%)", "max gap (\\%)", "optimal (\\%)", "mean seconds", "mean LPs"]
+    header = ["configuration", "median gap (\\%)", "mean gap (\\%)", "max gap (\\%)", "optimal (\\%)", "seconds", "LPs"]
     rows = []
     order = list(dict.fromkeys(d.sort_values("config", key=lambda s: s != "reference")["config"]))
     for config in order:
@@ -287,7 +287,7 @@ def main() -> None:
     if planted_budget is not None:
         tables["planted_budget"] = planted_budget
         notes["planted_budget"] = ("Planted instances, CMV with guesses spaced by 1.25, by exclusion budget: mean (largest) cost divided by the "
-                                   "optimum, with GREEDY-RBSC for comparison; the number of instances on which the better of the budgets 1/4 and 1 is "
+                                   "optimum; the number of instances on which the better of the budgets 1/4 and 1 is "
                                    "strictly cheaper / more expensive than budget 0, and on which the grid is strictly cheaper / more expensive "
                                    "than GREEDY-RBSC.")
     lazy = lazy_table()
@@ -312,7 +312,7 @@ def main() -> None:
         plain = [h.replace("\\%", "%").replace("$", "").replace("\\ge", ">=").replace("^\\star", "*") for h in header]
         clean = lambda c: c.replace("\\_", "_").replace("\\,", ",").replace("\\cdot", "x").replace("$", "").replace("{", "").replace("}", "")  # noqa: E731
         summary += [f"## {name}", "", notes[name], "", markdown_table(plain, [[clean(c) for c in r] for r in rows])]
-        if args.tex_dir is not None:
+        if args.tex_dir is not None and name not in MARKDOWN_ONLY:
             args.tex_dir.mkdir(parents=True, exist_ok=True)
             align = "@{}l" + "r" * (len(header) - 1) + "@{}"
             if name in ("pilot_summary", "families", "ablation", "search"):

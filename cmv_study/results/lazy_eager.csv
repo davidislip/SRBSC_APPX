@@ -1,0 +1,13 @@
+family,n,scenarios,rep,theta_over_opt,rounds,lazy_lps,eager_lps,same_rounds
+thesis,20,40,0,1.0,5,365,915,True
+thesis,20,40,0,2.0,2,0,0,True
+thesis,20,40,1,1.0,3,254,759,True
+thesis,20,40,1,2.0,1,0,0,True
+thesis,20,40,2,1.0,26,182,4732,True
+thesis,20,40,2,2.0,26,0,0,True
+algorithm7,20,40,0,1.0,12,77,924,True
+algorithm7,20,40,0,2.0,12,0,0,True
+algorithm7,20,40,1,1.0,8,66,528,True
+algorithm7,20,40,1,2.0,8,0,0,True
+algorithm7,20,40,2,1.0,9,46,414,True
+algorithm7,20,40,2,2.0,9,0,0,True

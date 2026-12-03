@@ -6,9 +6,9 @@ Instances: Family T: 200, Family A: 200.
 
 Median (mean) optimality gap in percent of the first-stage cost, by number n of first-stage sets.
 
-| family | n | LP-RBSC | GREEDY-RBSC | threshold | best of the three | CMV, one budget | CMV, grid |
+| family | n | LP-RBSC | GREEDY-RBSC | threshold | best of the three | CMV, coarse | CMV, grid |
 |---|---|---|---|---|---|---|---|
-| T | 3 | 0.0 (-0.0) | 2.8 (6.4) | 2.5 (5.9) | 0.0 (-0.0) | 0.0 (5.3) | 0.0 (0.5) |
+| T | 3 | 0.0 (0.0) | 2.8 (6.4) | 2.5 (5.9) | 0.0 (0.0) | 0.0 (5.3) | 0.0 (0.5) |
 | T | 5 | 0.0 (0.3) | 0.5 (3.6) | 3.8 (6.9) | 0.0 (0.1) | 2.0 (7.8) | 0.0 (0.9) |
 | T | 10 | 0.0 (5.9) | 0.0 (2.1) | 7.8 (11.3) | 0.0 (1.1) | 6.2 (10.6) | 0.0 (1.0) |
 | T | 15 | 8.2 (8.9) | 0.6 (2.7) | 10.9 (15.0) | 0.0 (2.0) | 15.6 (21.9) | 0.0 (2.5) |
@@ -31,46 +31,55 @@ Share of instances solved to optimality, largest gap, and head-to-head counts ag
 | T | GREEDY-RBSC | 45 | 40.8 | 74 | 92 | 34 |
 | T | threshold | 16 | 70.8 | 156 | 42 | 2 |
 | T | best of the three | 74 | 14.8 | 26 | 124 | 50 |
-| T | CMV, one budget | 31 | 94.5 | 120 | 74 | 6 |
+| T | CMV, coarse | 31 | 94.5 | 120 | 74 | 6 |
 | T | CMV, grid | 64 | 13.8 |  |  |  |
-| A | LP-RBSC | 86 | 40.7 | 27 | 135 | 38 |
+| A | LP-RBSC | 87 | 40.7 | 27 | 135 | 38 |
 | A | GREEDY-RBSC | 67 | 33.7 | 44 | 127 | 29 |
 | A | threshold | 38 | 73.3 | 119 | 79 | 2 |
 | A | best of the three | 92 | 8.8 | 9 | 143 | 48 |
-| A | CMV, one budget | 40 | 65.9 | 104 | 91 | 5 |
-| A | CMV, grid | 72 | 22.2 |  |  |  |
+| A | CMV, coarse | 40 | 65.9 | 104 | 91 | 5 |
+| A | CMV, grid | 73 | 22.2 |  |  |  |
 
 ## pilot_time
 
-Median running time in seconds and median number of linear programs solved by CMV.
+Median running time in seconds and median number of linear programs solved by CMV (CMV measured in a pool of 3 worker processes).
 
-| family | n | LP-RBSC | GREEDY-RBSC | CMV, one budget | CMV, grid | LPs (one budget) | LPs (grid) |
+| family | n | LP-RBSC | GREEDY-RBSC | CMV, coarse | CMV, grid | LPs (coarse) | LPs (grid) |
 |---|---|---|---|---|---|---|---|
-| T | 3 | 0.023 | 0.001 | 0.007 | 0.047 | 0 | 8 |
-| T | 5 | 0.026 | 0.001 | 0.010 | 0.102 | 3 | 24 |
-| T | 10 | 0.050 | 0.002 | 0.073 | 0.469 | 35 | 227 |
-| T | 15 | 0.083 | 0.003 | 0.205 | 0.971 | 74 | 434 |
-| T | 20 | 0.196 | 0.005 | 0.360 | 2.179 | 106 | 918 |
-| A | 3 | 0.009 | 0.000 | 0.002 | 0.028 | 0 | 3 |
-| A | 5 | 0.010 | 0.001 | 0.005 | 0.037 | 0 | 9 |
-| A | 10 | 0.017 | 0.001 | 0.010 | 0.160 | 2 | 86 |
-| A | 15 | 0.019 | 0.002 | 0.032 | 0.359 | 14 | 206 |
-| A | 20 | 0.022 | 0.003 | 0.056 | 0.647 | 16 | 280 |
+| T | 3 | 0.023 | 0.001 | 0.008 | 0.054 | 0 | 9 |
+| T | 5 | 0.026 | 0.001 | 0.011 | 0.102 | 3 | 25 |
+| T | 10 | 0.050 | 0.002 | 0.076 | 0.496 | 35 | 227 |
+| T | 15 | 0.083 | 0.003 | 0.193 | 0.937 | 74 | 434 |
+| T | 20 | 0.196 | 0.005 | 0.362 | 2.123 | 106 | 919 |
+| A | 3 | 0.009 | 0.000 | 0.003 | 0.033 | 0 | 3 |
+| A | 5 | 0.010 | 0.001 | 0.005 | 0.044 | 1 | 9 |
+| A | 10 | 0.017 | 0.001 | 0.011 | 0.182 | 2 | 87 |
+| A | 15 | 0.019 | 0.002 | 0.033 | 0.382 | 14 | 206 |
+| A | 20 | 0.022 | 0.003 | 0.050 | 0.556 | 17 | 281 |
 
 ## pilot_budget
 
-CMV with guesses spaced by 1.25: median (mean) gap for each exclusion budget, and how often each budget gives the best cover.
+CMV with guesses spaced by 1.25: median (mean) gap of the smallest first-stage cost of each exclusion budget; the number of instances on which each budget attains the smallest of the four costs (ties count for every budget that attains it; where no set is shared the budget of the analysis is 0); and the number of instances on which the better of the budgets 1/4 and 1 is strictly cheaper / strictly more expensive than budget 0.
 
-| family | budget 0 | budget 1/4 | budget 1 | budget of the analysis | best budget is 0 / 1/4 / 1 / analysis |
+| family | A = 0 | A = 1/4 | A = 1 | A = A* | attain the minimum | positive better / worse |
+|---|---|---|---|---|---|---|
+| T | 0.0 (2.4) | 0.0 (2.2) | 0.0 (3.0) | 11.7 (19.7) | 157 / 166 / 150 / 21 | 43 / 11 |
+| A | 0.0 (2.5) | 0.0 (2.3) | 0.0 (2.8) | 15.5 (20.7) | 169 / 169 / 166 / 42 | 31 / 10 |
+
+## pilot_covers
+
+Number of covers each method builds and chooses from: smallest / median / largest over the instances.
+
+| family | LP-RBSC | threshold rule | GREEDY-RBSC | CMV, coarse | CMV, grid |
 |---|---|---|---|---|---|
-| T | 0.0 (2.4) | 0.0 (2.2) | 0.0 (3.0) | 11.7 (19.7) | 144 / 21 / 35 / 0 |
-| A | 0.0 (2.5) | 0.0 (2.3) | 0.0 (2.8) | 15.5 (20.7) | 166 / 14 / 20 / 0 |
+| T | 1 | 1 | 4 / 11 / 21 | 4 / 6 / 8 | 36 / 64 / 92 |
+| A | 1 | 1 | 3 / 10 / 20 | 1 / 5 / 8 | 4 / 52 / 84 |
 
 ## families
 
 Cost divided by the optimum on the structured SRBSC-FIX families.
 
-| family | n | N | GREEDY-RBSC | LP-RBSC | threshold | CMV, one budget | CMV, grid |
+| family | n | N | GREEDY-RBSC | LP-RBSC | threshold | CMV, coarse | CMV, grid |
 |---|---|---|---|---|---|---|---|
 | greedy-tight | 1 | 50 | 4.49 | 1.00 | 1.00 | 4.49 | 1.00 |
 | greedy-tight | 1 | 400 | 6.56 | 1.00 | 1.00 | 6.56 | 1.00 |
@@ -100,19 +109,38 @@ Cost divided by the optimum on the structured SRBSC-FIX families.
 
 Planted Min k-Union instances: mean (largest) cost divided by the optimum over the seeds.
 
-| vertices | sets | blue | optimum | GREEDY-RBSC | LP-RBSC | threshold | CMV, one budget | CMV, grid |
+| vertices | sets | blue | optimum | GREEDY-RBSC | LP-RBSC | threshold | CMV, coarse | CMV, grid |
 |---|---|---|---|---|---|---|---|---|
 | 40 | 106 | 40 | 7.0 | 1.60 (1.71) | 3.09 (3.29) | 5.63 (5.71) | 1.57 (1.86) | 1.43 (1.57) |
 | 60 | 199 | 80 | 9.2 | 1.55 (1.78) | 3.06 (3.67) | 6.47 (6.67) | 1.74 (1.89) | 1.37 (1.89) |
 | 80 | 279 | 120 | 12.0 | 1.43 (1.58) | 3.38 (3.75) | 6.52 (6.67) | 1.78 (2.00) | 1.38 (1.58) |
 
+## planted_budget
+
+Planted instances, CMV with guesses spaced by 1.25, by exclusion budget: mean (largest) cost divided by the optimum; the number of instances on which the better of the budgets 1/4 and 1 is strictly cheaper / more expensive than budget 0, and on which the grid is strictly cheaper / more expensive than GREEDY-RBSC.
+
+| vertices | A = 0 | A = 1/4 | A = 1 | A = A* | positive better / worse | grid better / worse |
+|---|---|---|---|---|---|---|
+| 40 | 1.49 (1.57) | 1.49 (1.57) | 1.43 (1.57) | 5.63 (5.71) | 1 / 0 | 3 / 0 |
+| 60 | 1.74 (1.89) | 1.63 (1.89) | 1.37 (1.89) | 6.47 (6.67) | 3 / 0 | 3 / 2 |
+| 80 | 1.65 (1.83) | 1.65 (1.83) | 1.38 (1.58) | 6.52 (6.67) | 3 / 0 | 2 / 3 |
+
+## lazy_eager
+
+Lazy against eager evaluation of the linear programs: first three instances of the cell with 20 first-stage sets and 40 scenarios, budget 0, guesses OPT and 2 OPT.
+
+| family | runs | rounds | LPs, lazy | LPs, eager | same rounds |
+|---|---|---|---|---|---|
+| T | 6 | 63 | 801 | 6406 | yes |
+| A | 6 | 58 | 189 | 1866 | yes |
+
 ## search
 
 Random tiny instances with exact optima: mean (largest) cost divided by the optimum.
 
-| problem | instances | GREEDY-RBSC | LP-RBSC | threshold | CMV, one budget | CMV, grid |
+| problem | instances | GREEDY-RBSC | LP-RBSC | threshold | CMV, coarse | CMV, grid |
 |---|---|---|---|---|---|---|
-| SRBSC-FIX | 1500 | 1.004 (1.50) | 1.003 (1.50) | 1.082 (3.00) | 1.010 (1.76) | 1.003 (1.33) |
+| SRBSC-FIX | 1500 | 1.004 (1.50) | 1.003 (1.50) | 1.082 (3.00) | 1.011 (1.76) | 1.003 (1.33) |
 | RRBSC | 1500 | 1.007 (1.64) | 1.003 (1.78) | 1.207 (3.56) | 1.007 (1.50) | 1.004 (1.50) |
 | 2S-SRBSC | 1500 | 1.017 (2.00) | 1.001 (1.57) | 1.092 (3.00) | 1.011 (1.50) | 1.008 (1.50) |
 
@@ -137,7 +165,7 @@ Proved ratios for SRBSC-FIX with n first-stage sets and N blue pairs: threshold 
 
 ## ablation
 
-Ablation on 80 instances of Family T (reference: guesses spaced by 1.25, budget 0, selection by LP value).
+Ablation on 80 instances of Family T (reference: guesses spaced by 1.25, budget 0, selection by LP value); seconds and LPs are means over the instances.
 
 | configuration | median gap (%) | mean gap (%) | max gap (%) | optimal (%) | seconds | LPs |
 |---|---|---|---|---|---|---|
@@ -146,7 +174,7 @@ Ablation on 80 instances of Family T (reference: guesses spaced by 1.25, budget 
 | eta=1.0 | 4.3 | 13.3 | 92.6 | 34 | 0.22 | 56 |
 | greedy-candidates | 6.3 | 9.7 | 46.5 | 28 | 0.69 | 226 |
 | no-step-pruning | 1.2 | 3.5 | 21.3 | 45 | 0.51 | 158 |
-| all-budgets | 0.0 | 1.5 | 11.8 | 62 | 1.31 | 427 |
+| all-budgets | 0.0 | 1.5 | 11.8 | 63 | 1.31 | 427 |
 | all-budgets,select=ratio | 0.0 | 1.7 | 19.4 | 61 | 1.65 | 465 |
 | select=ratio,eta=1 | 4.3 | 11.0 | 74.4 | 34 | 0.26 | 58 |
 | select=ratio | 0.0 | 2.7 | 33.1 | 55 | 0.67 | 171 |
