@@ -172,6 +172,7 @@ class CMVResult:
     lower_bound: float = 0.0
     upper_bound: float = math.inf
     seconds: float = 0.0
+    best_run: CMVRun | None = None  # the run whose cover is returned (the first one with the smallest value)
 
     @property
     def lps_solved(self) -> int:
@@ -752,4 +753,5 @@ def cmv_rbsc(
         lower_bound=lb,
         upper_bound=ub,
         seconds=time.perf_counter() - t0,
+        best_run=best,
     )

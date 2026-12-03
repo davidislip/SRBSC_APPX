@@ -1,18 +1,24 @@
 """Structured and adversarial instances: where the four algorithms differ.
 
-Four small studies, each written to ``results/`` as a CSV file in long format
+Three small studies, each written to ``results/`` as a CSV file in long format
 (one row per instance and algorithm):
 
 ``families``     the SRBSC-FIX family that is tight for GREEDY-RBSC (and its variant with
                  halved penalties) and the instance that is tight for the threshold rule;
-``planted``      unweighted RBSC instances obtained from planted Min k-Union instances by
-                 the reduction of Section 5 of the paper (the source of its hardness result);
+``planted``      unweighted RBSC instances built from planted Min k-Union instances in the
+                 manner of the reduction of Section 5 of the paper (the source of its
+                 hardness result); for the grid configuration of CMV-RBSC the best cost of
+                 every exclusion budget is recorded as well (rows ``cmvgrid_b...``);
 ``search``       many random tiny instances of SRBSC-FIX, RRBSC and general 2S-SRBSC with
                  exact optima: the worst and the mean cost ratio of every algorithm.
 
 Run from the ``cmv_study`` folder::
 
     python experiments/run_structured.py --study families planted search
+
+In all three studies every algorithm returns the cover that is cheapest in the reduced
+instance among the covers it builds, and is charged the objective value of the decision that
+cover encodes, as in the pilot.
 """
 from __future__ import annotations
 
@@ -69,7 +75,7 @@ def fix_algorithms(fix) -> dict[str, tuple[float, float]]:
     th, t = timed(lambda: threshold_rule_srbsc_fix(fix))
     out["threshold"] = (th.cost, t)
     for name, options in CMV_CONFIGS.items():
-        res, t = timed(lambda: cmv_rbsc(rbsc, objective=first_stage_cost, **options))
+        res, t = timed(lambda: cmv_rbsc(rbsc, **options))
         out[name] = (first_stage_cost(res.selection), t)
     return out
 
@@ -109,11 +115,22 @@ def study_planted(seeds: int, time_limit: float) -> pd.DataFrame:
                 "lp": lambda: lp_rbsc(inst).cost,
                 "threshold": lambda: threshold_rule_rbsc(inst).cost,
             }
-            for name, options in CMV_CONFIGS.items():
-                runs[name] = lambda options=options: cmv_rbsc(inst, **options).cost
             for name, fn in runs.items():
                 cost, seconds = timed(fn)
                 rows.append(dict(base, algorithm=name, cost=cost, ratio=cost / opt, seconds=seconds))
+            for name, options in CMV_CONFIGS.items():
+                res, seconds = timed(lambda: cmv_rbsc(inst, **options))
+                rows.append(dict(base, algorithm=name, cost=res.cost, ratio=res.cost / opt, seconds=seconds))
+                if name != "cmvgrid":
+                    continue
+                # cheapest cover of every exclusion budget over the guesses of the grid
+                labels = {0.0: "cmvgrid_b0", 0.25: "cmvgrid_b025", 1.0: "cmvgrid_b1"}
+                by_budget: dict[str, float] = {}
+                for run in res.runs:
+                    label = labels.get(run.budget, "cmvgrid_bth")
+                    by_budget[label] = min(by_budget.get(label, math.inf), run.cost)
+                for label, cost in sorted(by_budget.items()):
+                    rows.append(dict(base, algorithm=label, cost=cost, ratio=cost / opt, seconds=math.nan))
             print(f"planted {n_vertices} vertices seed {seed}: opt {opt}", flush=True)
     return pd.DataFrame(rows)
 
@@ -165,7 +182,7 @@ def main() -> None:
                         default=["families", "planted", "search"])
     parser.add_argument("--seeds", type=int, default=5, help="planted instances per size")
     parser.add_argument("--time-limit", type=float, default=120.0, help="seconds for the exact MILP (planted)")
-    parser.add_argument("--samples", type=int, default=2000, help="random instances per problem (search)")
+    parser.add_argument("--samples", type=int, default=1500, help="random instances per problem (search)")
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

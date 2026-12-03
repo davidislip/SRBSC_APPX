@@ -2,12 +2,14 @@
 
     python experiments/make_report.py --tex-dir "../../phd-thesis/3. rbsc_appx_cmv/tables"
 
-writes ``results/summary.md`` and, when ``--tex-dir`` is given, one ``.tex`` file per table.
-Every number in the write-up of the study comes from these tables.
+writes ``results/summary.md`` (or the file given with ``--summary``) and, when ``--tex-dir``
+is given, one ``.tex`` file per table.  Every number in the write-up of the study comes from
+these tables.  Numbers are rounded half up.
 """
 from __future__ import annotations
 
 import argparse
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +24,7 @@ METHODS = [  # (column in the pilot files, heading)
     ("greedy_cost", "GREEDY-RBSC"),
     ("threshold_cost", "threshold"),
     ("best3_cost", "best of the three"),
-    ("cmv0_cost", "CMV, one budget"),
+    ("cmv0_cost", "CMV, coarse"),
     ("cmvgrid_cost", "CMV, grid"),
 ]
 
@@ -41,7 +43,12 @@ def gaps(d: pd.DataFrame, columns) -> pd.DataFrame:
 
 
 def fmt(x: float, digits: int = 1) -> str:
-    return f"{x:.{digits}f}"
+    """``x`` with ``digits`` decimals, halves rounded up (``round`` and ``format`` round them to even)."""
+    x = float(x)
+    if not np.isfinite(x):
+        return str(x)
+    text = str(Decimal(repr(x)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
+    return text[1:] if text.startswith("-") and float(text) == 0 else text
 
 
 def latex_table(header: list[str], rows: list[list[str]], align: str) -> str:
@@ -87,7 +94,7 @@ def pilot_summary_table(families: dict[str, pd.DataFrame]):
 
 
 def pilot_time_table(families: dict[str, pd.DataFrame]):
-    header = ["family", "$n$", "LP-RBSC", "GREEDY-RBSC", "CMV, one budget", "CMV, grid", "LPs (one budget)", "LPs (grid)"]
+    header = ["family", "$n$", "LP-RBSC", "GREEDY-RBSC", "CMV, coarse", "CMV, grid", "LPs (coarse)", "LPs (grid)"]
     rows: list[list[str]] = []
     for family, d in families.items():
         for n, part in d.groupby("n"):
@@ -99,22 +106,36 @@ def pilot_time_table(families: dict[str, pd.DataFrame]):
 
 
 def budget_table(families: dict[str, pd.DataFrame]):
-    header = ["family", "budget $0$", "budget $1/4$", "budget $1$", "budget of the analysis", "best budget is $0$ / $1/4$ / $1$ / analysis"]
+    header = ["family", "$A = 0$", "$A = 1/4$", "$A = 1$", "$A = A^\\star$", "attain the minimum", "positive better / worse"]
     rows = []
     for family, d in families.items():
         cols = ["cmvgrid_b0_cost", "cmvgrid_b025_cost", "cmvgrid_b1_cost", "cmvgrid_bth_cost"]
         g = gaps(d, cols)
-        best = d["cmvgrid_budget"].round(6)
-        counts = [int((best == 0).sum()), int((best == 0.25).sum()), int((best == 1).sum())]
-        counts.append(len(d) - sum(counts))
-        rows.append([FAMILY_NAME[family]] + [f"{fmt(g[c].median())} ({fmt(g[c].mean())})" for c in cols] + [" / ".join(map(str, counts))])
+        smallest = d[cols].min(axis=1)
+        counts = [int((d[c] <= smallest + TOL).sum()) for c in cols]  # ties count for every budget that attains the minimum
+        positive = d[cols[1:]].min(axis=1)
+        versus = [int((positive < d[cols[0]] - TOL).sum()), int((positive > d[cols[0]] + TOL).sum())]
+        rows.append([FAMILY_NAME[family]] + [f"{fmt(g[c].median())} ({fmt(g[c].mean())})" for c in cols]
+                    + [" / ".join(map(str, counts)), " / ".join(map(str, versus))])
+    return header, rows
+
+
+def covers_table(families: dict[str, pd.DataFrame]):
+    """How many covers each method chooses from (smallest, median, largest number over the instances)."""
+    header = ["family", "LP-RBSC", "threshold rule", "GREEDY-RBSC", "CMV, coarse", "CMV, grid"]
+    rows = []
+    for family, d in families.items():
+        if "greedy_n_covers" not in d:
+            continue
+        spread = lambda c: f"{int(d[c].min())} / {fmt(d[c].median(), 0)} / {int(d[c].max())}"  # noqa: E731
+        rows.append([FAMILY_NAME[family], "1", "1", spread("greedy_n_covers"), spread("cmv0_runs"), spread("cmvgrid_runs")])
     return header, rows
 
 
 def families_table():
     d = pd.read_csv(RESULTS / "structured_families.csv")
     order = ["greedy", "lp", "threshold", "cmv0", "cmvgrid"]
-    header = ["family", "$n$", "$N$", "GREEDY-RBSC", "LP-RBSC", "threshold", "CMV, one budget", "CMV, grid"]
+    header = ["family", "$n$", "$N$", "GREEDY-RBSC", "LP-RBSC", "threshold", "CMV, coarse", "CMV, grid"]
     rows = []
     for (family, scale, n, big_n), part in d.groupby(["family", "scale", "n", "N"], dropna=False, sort=False):
         label = "threshold-tight" if family == "threshold-tight" else ("greedy-tight" if scale == 1 else "halved penalties")
@@ -126,7 +147,7 @@ def families_table():
 def planted_table():
     d = pd.read_csv(RESULTS / "structured_planted.csv")
     order = ["greedy", "lp", "threshold", "cmv0", "cmvgrid"]
-    header = ["vertices", "sets", "blue", "optimum", "GREEDY-RBSC", "LP-RBSC", "threshold", "CMV, one budget", "CMV, grid"]
+    header = ["vertices", "sets", "blue", "optimum", "GREEDY-RBSC", "LP-RBSC", "threshold", "CMV, coarse", "CMV, grid"]
     rows = []
     for (v, planted, blues), part in d.groupby(["vertices", "planted", "blues"]):
         one = part[part["algorithm"] == "greedy"]
@@ -138,10 +159,42 @@ def planted_table():
     return header, rows, proved
 
 
+def planted_budget_table():
+    """The grid configuration on the planted instances, budget by budget (guesses spaced by 1.25)."""
+    d = pd.read_csv(RESULTS / "structured_planted.csv")
+    order = ["cmvgrid_b0", "cmvgrid_b025", "cmvgrid_b1", "cmvgrid_bth"]
+    if not set(order) <= set(d["algorithm"]):
+        return None
+    header = ["vertices", "$A = 0$", "$A = 1/4$", "$A = 1$", "$A = A^\\star$", "GREEDY-RBSC",
+              "positive better / worse", "grid better / worse"]
+    rows = []
+    keys = ["vertices", "planted", "blues", "seed"]
+    wide = d.pivot_table(index=keys, columns="algorithm", values="cost").reset_index()
+    ratio = d.pivot_table(index=keys, columns="algorithm", values="ratio").reset_index()
+    for v, part in wide.groupby("vertices"):
+        r = ratio[ratio["vertices"] == v]
+        positive = part[["cmvgrid_b025", "cmvgrid_b1"]].min(axis=1)
+        rows.append([str(v)] + [f"{fmt(r[a].mean(), 2)} ({fmt(r[a].max(), 2)})" for a in order + ["greedy"]]
+                    + [f"{int((positive < part['cmvgrid_b0'] - TOL).sum())} / {int((positive > part['cmvgrid_b0'] + TOL).sum())}",
+                       f"{int((part['cmvgrid'] < part['greedy'] - TOL).sum())} / {int((part['cmvgrid'] > part['greedy'] + TOL).sum())}"])
+    return header, rows
+
+
+def lazy_table():
+    path = RESULTS / "lazy_eager.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path)
+    header = ["family", "runs", "rounds", "LPs, lazy", "LPs, eager", "same rounds"]
+    rows = [[FAMILY_NAME[f], str(len(part)), str(int(part["rounds"].sum())), str(int(part["lazy_lps"].sum())),
+             str(int(part["eager_lps"].sum())), "yes" if part["same_rounds"].all() else "no"] for f, part in d.groupby("family", sort=False)]
+    return header, rows
+
+
 def search_table():
     d = pd.read_csv(RESULTS / "worst_case_search.csv")
     order = ["greedy", "lp", "threshold", "cmv0", "cmvgrid"]
-    header = ["problem", "instances", "GREEDY-RBSC", "LP-RBSC", "threshold", "CMV, one budget", "CMV, grid"]
+    header = ["problem", "instances", "GREEDY-RBSC", "LP-RBSC", "threshold", "CMV, coarse", "CMV, grid"]
     rows = []
     for problem, part in d.groupby("problem", sort=False):
         agg = part.groupby("algorithm")["ratio"].agg(["mean", "max"])
@@ -154,7 +207,7 @@ def ablation_table():
     if not path.exists():
         return None
     d = pd.read_csv(path)
-    header = ["configuration", "median gap (\\%)", "mean gap (\\%)", "max gap (\\%)", "optimal (\\%)", "seconds", "LPs"]
+    header = ["configuration", "median gap (\\%)", "mean gap (\\%)", "max gap (\\%)", "optimal (\\%)", "mean seconds", "mean LPs"]
     rows = []
     order = list(dict.fromkeys(d.sort_values("config", key=lambda s: s != "reference")["config"]))
     for config in order:
@@ -202,6 +255,7 @@ def guarantees_table():
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tex-dir", type=Path, default=None)
+    parser.add_argument("--summary", type=Path, default=RESULTS / "summary.md", help="where the Markdown summary is written")
     args = parser.parse_args()
     families = {f: load_pilot(f) for f in ("thesis", "algorithm7") if (RESULTS / f"pilot_{f}.csv").exists()}
     tables: dict[str, tuple] = {}
@@ -211,15 +265,36 @@ def main() -> None:
     tables["pilot_summary"] = pilot_summary_table(families)
     notes["pilot_summary"] = "Share of instances solved to optimality, largest gap, and head-to-head counts against CMV with the grid."
     tables["pilot_time"] = pilot_time_table(families)
-    notes["pilot_time"] = "Median running time in seconds and median number of linear programs solved by CMV."
+    workers = sorted({int(w) for d in families.values() if "workers" in d for w in d["workers"].unique()})
+    notes["pilot_time"] = ("Median running time in seconds and median number of linear programs solved by CMV"
+                           + (f" (CMV measured in a pool of {', '.join(map(str, workers))} worker processes)." if workers else "."))
     tables["pilot_budget"] = budget_table(families)
-    notes["pilot_budget"] = "CMV with guesses spaced by 1.25: median (mean) gap for each exclusion budget, and how often each budget gives the best cover."
+    notes["pilot_budget"] = ("CMV with guesses spaced by 1.25: median (mean) gap of the smallest first-stage cost of each exclusion budget; "
+                             "the number of instances on which each budget attains the smallest of the four costs (ties count for every "
+                             "budget that attains it; where no set is shared the budget of the analysis is 0); and the number of instances "
+                             "on which the better of the budgets 1/4 and 1 is strictly cheaper / strictly more expensive than budget 0.")
+    covers = covers_table(families)
+    if covers[1]:
+        tables["pilot_covers"] = covers
+        notes["pilot_covers"] = "Number of covers each method builds and chooses from: smallest / median / largest over the instances."
     tables["families"] = families_table()
     notes["families"] = "Cost divided by the optimum on the structured SRBSC-FIX families."
     h, r, proved = planted_table()
     tables["planted"] = (h, r)
     notes["planted"] = ("Planted Min k-Union instances: mean (largest) cost divided by the optimum over the seeds."
                         + ("" if proved else "  Some optima are best known values (time limit)."))
+    planted_budget = planted_budget_table()
+    if planted_budget is not None:
+        tables["planted_budget"] = planted_budget
+        notes["planted_budget"] = ("Planted instances, CMV with guesses spaced by 1.25, by exclusion budget: mean (largest) cost divided by the "
+                                   "optimum, with GREEDY-RBSC for comparison; the number of instances on which the better of the budgets 1/4 and 1 is "
+                                   "strictly cheaper / more expensive than budget 0, and on which the grid is strictly cheaper / more expensive "
+                                   "than GREEDY-RBSC.")
+    lazy = lazy_table()
+    if lazy is not None:
+        tables["lazy_eager"] = lazy
+        notes["lazy_eager"] = ("Lazy against eager evaluation of the linear programs: first three instances of the cell with 20 first-stage "
+                               "sets and 40 scenarios, budget 0, guesses OPT and 2 OPT.")
     tables["search"] = search_table()
     notes["search"] = "Random tiny instances with exact optima: mean (largest) cost divided by the optimum."
     tables["guarantees"] = guarantees_table()
@@ -229,12 +304,12 @@ def main() -> None:
     abl = ablation_table()
     if abl is not None:
         tables["ablation"] = abl[:2]
-        notes["ablation"] = f"Ablation on {abl[2]} instances of Family T (reference: guesses spaced by 1.25, budget 0, selection by LP value)."
+        notes["ablation"] = f"Ablation on {abl[2]} instances of Family T (reference: guesses spaced by 1.25, budget 0, selection by LP value); seconds and LPs are means over the instances."
 
     summary = ["# Pilot results of the CMV study", "",
                f"Instances: {', '.join(f'Family {FAMILY_NAME[f]}: {len(d)}' for f, d in families.items())}.", ""]
     for name, (header, rows) in tables.items():
-        plain = [h.replace("\\%", "%").replace("$", "").replace("\\ge", ">=") for h in header]
+        plain = [h.replace("\\%", "%").replace("$", "").replace("\\ge", ">=").replace("^\\star", "*") for h in header]
         clean = lambda c: c.replace("\\_", "_").replace("\\,", ",").replace("\\cdot", "x").replace("$", "").replace("{", "").replace("}", "")  # noqa: E731
         summary += [f"## {name}", "", notes[name], "", markdown_table(plain, [[clean(c) for c in r] for r in rows])]
         if args.tex_dir is not None:
@@ -243,7 +318,8 @@ def main() -> None:
             if name in ("pilot_summary", "families", "ablation", "search"):
                 align = "@{}l" + ("l" if name == "pilot_summary" else "r") + "r" * (len(header) - 2) + "@{}"
             (args.tex_dir / f"{name}.tex").write_text(latex_table(header, rows, align))
-    (RESULTS / "summary.md").write_text("\n".join(summary))
+    args.summary.parent.mkdir(parents=True, exist_ok=True)
+    args.summary.write_text("\n".join(summary))
     print("\n".join(summary))
 
 

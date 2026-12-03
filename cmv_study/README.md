@@ -24,7 +24,7 @@ Everything is open source: Python, NumPy, SciPy (HiGHS), pandas.  The package `s
 | `cmv_stochastic.py` | `cmv_srbsc_fix` (SRBSC-FIX and RRBSC) and `cmv_two_stage` (general 2S-SRBSC) |
 | `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances |
 | `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum |
-| `experiments/` | `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `make_report.py` |
+| `experiments/` | `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `make_report.py` |
 | `results/` | result files of the pilot and `summary.md` |
 
 ## The algorithm in one paragraph
@@ -47,12 +47,17 @@ once.
 python -m venv .venv && . .venv/bin/activate
 pip install -r ../corrected/requirements.txt
 python -m pytest                                    # the test suite, a few seconds
-python experiments/run_pilot.py --family thesis --reps 10 --out results/pilot_thesis.csv
-python experiments/run_pilot.py --family algorithm7 --reps 10 --out results/pilot_algorithm7.csv
+python experiments/run_pilot.py --family thesis --reps 10 --workers 3 --out results/pilot_thesis.csv
+python experiments/run_pilot.py --family algorithm7 --reps 10 --workers 3 --out results/pilot_algorithm7.csv
 python experiments/run_structured.py                # families, planted instances, random search
 python experiments/run_ablation.py --family thesis --reps 4 --out results/ablation_thesis.csv
+python experiments/lazy_check.py                    # lazy against eager evaluation of the linear programs
 python experiments/make_report.py --tex-dir "<thesis repo>/3. rbsc_appx_cmv/tables"
 ```
+
+The costs in the result files are deterministic and are reproduced exactly by these commands; the
+running times are not.  `make_report.py` writes `results/summary.md`; give `--summary <file>` to
+write the summary elsewhere, for instance to compare it with the one in the repository.
 
 The pilot regenerates the SRBSC-FIX instances of the chapter from the same seeds and reads
 the exact optimum and the costs of the three existing algorithms from
@@ -66,15 +71,17 @@ four cores.
 * With the exclusion budget of the worst-case analysis the algorithm is degenerate on
   instances of this size: the budget covers every red element that lies in two sets.  The
   guarantee is asymptotic; in practice the budget has to be small or zero.
-* One pass (guesses a factor 2 apart, no exclusion) is worse than GREEDY-RBSC.  The best
-  cover over a finer grid of guesses and small budgets has median optimality gap 0 for
-  every number of first-stage sets on both instance families, and is better than each of
-  LP-RBSC and GREEDY-RBSC more often than worse on Family T.  It does not beat the best of
-  the three existing algorithms per instance, and it takes seconds where GREEDY-RBSC takes
-  milliseconds.
-* The spacing of the guesses is the parameter that matters most.
-* On the family that is tight for GREEDY-RBSC the algorithm is optimal for three or more
-  first-stage sets; with a single set and halved penalties it pays every penalty, a loss
-  of about `H(N) / 2`, which matches a lower bound proved in the write-up.
-* On instances built from planted Min k-Union instances it is the best of the four
-  algorithms.
+* With guesses a factor 2 apart and no exclusion (4 to 8 covers per instance) the
+  algorithm is worse than GREEDY-RBSC on average.  The best cover over a finer grid of
+  guesses and small budgets (several dozen covers) has median optimality gap 0 for every
+  number of first-stage sets on both instance families, except 0.1% for 20 sets on Family
+  A, and is better than each of LP-RBSC and GREEDY-RBSC more often than worse on Family T.
+  It does not beat the best of the three existing algorithms per instance, and it takes
+  tenths of a second to about ten seconds where GREEDY-RBSC takes milliseconds.
+* Apart from large budgets, the spacing of the guesses is the parameter that matters most.
+* On the family that is tight for GREEDY-RBSC the grid version is optimal for every number
+  of first-stage sets tested; with a single set and halved penalties it pays every
+  penalty, a loss of about `H(N) / 2`, which matches a lower bound proved in the write-up.
+* On instances built from planted Min k-Union instances it has the lowest mean ratio of
+  the four algorithms (GREEDY-RBSC is cheaper on 5 of the 15 instances), and a positive
+  exclusion budget helps.

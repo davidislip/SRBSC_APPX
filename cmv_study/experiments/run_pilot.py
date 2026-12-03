@@ -5,7 +5,8 @@ optimum and the costs of LP-RBSC, GREEDY-RBSC and the threshold rule are read fr
 chapter's result files and only CMV-RBSC is run here.  For every instance the script records
 three configurations of CMV-RBSC:
 
-``cmv0``     no exclusion step (budget 0), guesses spaced by a factor 2;
+``cmv0``     no exclusion step (budget 0), guesses spaced by a factor 2 (a coarse grid:
+             one cover per guess, 4 to 8 covers on these instances);
 ``cmvth``    the exclusion budget of the analysis (``theory_budget``), guesses spaced by 2;
 ``cmvgrid``  the best cover over budgets {0, 1/4, 1, theory} and guesses spaced by 1.25.
 
@@ -15,7 +16,9 @@ first-stage cost of the cover that is cheapest in the reduced instance (the prot
 the chapter for GREEDY-RBSC, which also keeps the cheapest of several covers), and
 ``<config>_fs_cost`` is the smallest first-stage cost over these covers.  For comparison
 ``greedy_fs_cost`` is the smallest first-stage cost over the covers GREEDY-RBSC builds for
-its thresholds.  Run from the ``cmv_study`` folder::
+its thresholds, and ``greedy_n_covers`` their number.  The running times of CMV-RBSC are
+measured in a pool of ``--workers`` processes (recorded in the column ``workers``), like
+those of LP-RBSC and GREEDY-RBSC in the chapter's runs.  Run from the ``cmv_study`` folder::
 
     python experiments/run_pilot.py --family thesis --reps 10 --out results/pilot_thesis.csv
 """
@@ -23,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import multiprocessing as mp
+import os
 import sys
 import time
 from pathlib import Path
@@ -75,6 +79,7 @@ def run_one(task: dict) -> dict:
     cap = degree_cap(rbsc)
     greedy_covers = [low_deg(rbsc, float(x), cap) for x in sorted(set(float(w) for w in rbsc.weight_levels))]
     rec["greedy_fs_cost"] = min(fix.cost(fix.first_stage_of(c)) for c in greedy_covers if c is not None)
+    rec["greedy_n_covers"] = sum(c is not None for c in greedy_covers)
     for name, options in CONFIGS.items():
         t0 = time.perf_counter()
         res = cmv_rbsc(rbsc, **options)
@@ -83,7 +88,7 @@ def run_one(task: dict) -> dict:
         first = fix.first_stage_of(res.selection)
         cost = fix.cost(first)
         assert opt - TOL <= cost <= res.cost + TOL, (name, opt, cost, res.cost)
-        best = min(res.runs, key=lambda r: (r.cost, r.theta, r.budget))
+        best = res.best_run  # the run whose cover is returned; the columns below describe it
         rec[f"{name}_cost"] = cost
         rec[f"{name}_fs_cost"] = min(fix.cost(fix.first_stage_of(r.selection)) for r in res.runs)
         rec[f"{name}_cover_cost"] = res.cost
@@ -120,7 +125,8 @@ def main() -> None:
     parser.add_argument("--reps", type=int, default=10, help="instances per cell, the first ones of the chapter")
     parser.add_argument("--sets", type=int, nargs="+", default=chapter.SET_SIZES)
     parser.add_argument("--scenarios", type=int, nargs="+", default=chapter.SCENARIO_SIZES)
-    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                        help="worker processes (default: one fewer than the cores, as in the chapter's runs)")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -135,9 +141,10 @@ def main() -> None:
             if i % 20 == 0 or i == len(tasks):
                 print(f"{i}/{len(tasks)} instances, {time.perf_counter() - t0:.0f} s", flush=True)
     out = pd.DataFrame(records).sort_values(["n", "scenarios", "rep"]).reset_index(drop=True)
+    out["workers"] = args.workers
     args.out.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(args.out, index=False)
-    print(f"wrote {args.out} ({len(out)} instances)")
+    print(f"wrote {args.out} ({len(out)} instances, {args.workers} worker processes)")
 
 
 if __name__ == "__main__":

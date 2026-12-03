@@ -4,7 +4,7 @@ For a subset of the instances of the pilot (the first ``--reps`` of every cell) 
 runs one configuration per row of ``CONFIGS`` and records the first-stage cost of the cover
 that is cheapest in the reduced instance, the running time and the number of LPs solved.
 The configurations vary one ingredient at a time around the reference
-``eta = 0.25, budget = 0, selection by LP value``:
+``eta = 0.25, budget = 0, selection by LP value`` (three further rows combine two changes):
 
 * the spacing ``1 + eta`` of the guesses of the optimum;
 * the exclusion budget (in units of the guess), including the value of the analysis;
@@ -14,12 +14,13 @@ The configurations vary one ingredient at a time around the reference
 
 Run from the ``cmv_study`` folder::
 
-    python experiments/run_ablation.py --family thesis --reps 5 --out results/ablation_thesis.csv
+    python experiments/run_ablation.py --family thesis --reps 4 --out results/ablation_thesis.csv
 """
 from __future__ import annotations
 
 import argparse
 import multiprocessing as mp
+import os
 import sys
 import time
 from pathlib import Path
@@ -72,10 +73,10 @@ def run_one(task: dict) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--family", choices=sorted(CHAPTER_RESULTS), default="thesis")
-    parser.add_argument("--reps", type=int, default=5)
+    parser.add_argument("--reps", type=int, default=4)
     parser.add_argument("--sets", type=int, nargs="+", default=chapter.SET_SIZES)
     parser.add_argument("--scenarios", type=int, nargs="+", default=chapter.SCENARIO_SIZES)
-    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     frame = pd.read_csv(CORRECTED / "results" / CHAPTER_RESULTS[args.family], float_precision="round_trip")
