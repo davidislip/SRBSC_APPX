@@ -1,4 +1,4 @@
-# Pilot results of the CMV study
+# Results of the CMV study
 
 Instances: Family T: 200, Family A: 200.
 
@@ -150,16 +150,16 @@ Proved ratios for SRBSC-FIX with n first-stage sets and N blue pairs: threshold 
 
 | N | n | threshold rule | GREEDY-RBSC | LP-RBSC | CMV, weighted | smallest |
 |---|---|---|---|---|---|---|
-| 100 | 10 | 10 | 48 | 28 | 151 | threshold rule |
+| 100 | 10 | 10 | 48 | 28 | 46 | threshold rule |
 | 100 | 1,000 | 1,000 | 151 | 201 | 2,132 | GREEDY-RBSC |
 | 100 | 1.0 x 10^5 | 1.0 x 10^5 | 1,441 | 2,000 | 15,289 | GREEDY-RBSC |
-| 10,000 | 10 | 10 | 196 | 283 | 505 | threshold rule |
+| 10,000 | 10 | 10 | 196 | 283 | 91 | threshold rule |
 | 10,000 | 1,000 | 1,000 | 656 | 2,010 | 4,143 | GREEDY-RBSC |
 | 10,000 | 1.0 x 10^5 | 1.0 x 10^5 | 2,075 | 20,001 | 23,345 | GREEDY-RBSC |
-| 1.0 x 10^6 | 10 | 10 | 288 | 2,828 | 1,012 | threshold rule |
+| 1.0 x 10^6 | 10 | 10 | 288 | 2,828 | 130 | threshold rule |
 | 1.0 x 10^6 | 1,000 | 1,000 | 7,591 | 20,100 | 7,652 | threshold rule |
 | 1.0 x 10^6 | 1.0 x 10^5 | 1.0 x 10^5 | 7,958 | 2.0 x 10^5 | 37,291 | GREEDY-RBSC |
-| 1.0 x 10^9 | 10 | 10 | 426 | 89,443 | 2,173 | threshold rule |
+| 1.0 x 10^9 | 10 | 10 | 426 | 89,443 | 194 | threshold rule |
 | 1.0 x 10^9 | 1,000 | 1,000 | 42,601 | 6.4 x 10^5 | 14,906 | threshold rule |
 | 1.0 x 10^9 | 1.0 x 10^5 | 1.0 x 10^5 | 2.9 x 10^5 | 6.3 x 10^6 | 69,182 | CMV |
 
@@ -186,3 +186,81 @@ Ablation on 80 instances of Family T (reference: guesses spaced by 1.25, budget 
 | GREEDY-RBSC | 1.0 | 3.2 | 29.6 | 46 |  |  |
 | LP-RBSC | 0.0 | 6.9 | 55.4 | 61 |  |  |
 | threshold rule | 7.6 | 11.4 | 70.8 | 18 |  |  |
+
+## two_stage_families
+
+Two-stage families with one first-stage set: cost divided by the optimum.  Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 offered as well.
+
+| family | scenarios | n_{\max} | sets | k | GREEDY | LP | threshold | A* | A = 0 | grid | two-level | two-level, +0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| decoy | 25 | 4 | 93 | 51 | 1.00 | 1.00 | 1.00 | 14.89 | 1.00 | 1.00 | 1.00 | 1.00 |
+| decoy | 50 | 4 | 161 | 101 | 1.00 | 1.00 | 1.00 | 20.89 | 1.00 | 1.00 | 1.00 | 1.00 |
+| decoy | 100 | 4 | 283 | 201 | 1.00 | 1.00 | 1.00 | 28.22 | 1.00 | 1.00 | 1.00 | 1.00 |
+| decoy | 200 | 4 | 511 | 401 | 1.00 | 1.00 | 1.00 | 37.56 | 1.00 | 1.00 | 1.00 | 1.00 |
+| decoy | 400 | 4 | 951 | 801 | 1.00 | 1.00 | 1.00 | 50.89 | 1.00 | 1.00 | 1.00 | 1.00 |
+| hub | 16 | 6 | 97 | 129 | 1.00 | 1.00 | 2.33 | 2.33 | 1.89 | 1.00 | 1.00 | 1.00 |
+| hub | 32 | 6 | 193 | 257 | 1.00 | 1.00 | 2.41 | 2.41 | 1.94 | 1.00 | 1.00 | 1.00 |
+| hub | 64 | 6 | 385 | 513 | 1.00 | 1.00 | 2.45 | 1.00 | 1.97 | 1.00 | 1.00 | 1.00 |
+| hub | 28 | 10 | 281 | 449 | 1.00 | 1.00 | 3.67 | 3.67 | 3.22 | 1.00 | 1.00 | 1.00 |
+| hub | 56 | 10 | 561 | 897 | 1.00 | 1.00 | 3.82 | 3.82 | 3.35 | 1.00 | 1.00 | 1.00 |
+| hub | 112 | 10 | 1121 | 1793 | 1.00 | 1.00 | 3.91 | 1.00 | 3.42 | 1.00 | 1.00 | 1.00 |
+| hub | 52 | 18 | 937 | 1665 | 1.00 | 1.00 | 6.33 | 6.33 | 5.89 | 1.00 | 1.00 | 1.00 |
+| hub | 104 | 18 | 1873 | 3329 | 1.00 | 1.00 | 6.65 | 6.65 | 6.18 | 1.00 | 1.00 | 1.00 |
+| hub | 208 | 18 | 3745 | 6657 | 1.00 | 1.00 | 6.82 | 1.00 | 6.33 | 1.00 | 1.00 | 1.00 |
+| combined | 68 | 10 | 321 | 305 | 1.00 | 1.00 | 2.37 | 22.46 | 2.14 | 1.00 | 1.00 | 1.00 |
+| combined | 91 | 18 | 557 | 663 | 1.00 | 1.00 | 3.74 | 30.69 | 3.51 | 1.00 | 1.00 | 1.00 |
+| combined | 113 | 26 | 853 | 1147 | 1.00 | 1.00 | 5.11 | 38.46 | 4.89 | 1.00 | 1.00 | 1.00 |
+
+## two_stage_scenarios
+
+Random 2S-SRBSC instances with 4 first-stage sets and 5 second-stage sets per scenario, 10 instances per row: mean (largest) cost divided by the optimum.  Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 offered as well.
+
+| scenarios | sets | k | GREEDY | LP | threshold | A* | A = 0 | grid | two-level | two-level, +0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 14 | 14 | 1.019 (1.13) | 1.000 (1.00) | 1.315 (1.58) | 1.499 (1.87) | 1.046 (1.15) | 1.013 (1.07) | 1.129 (1.29) | 1.043 (1.23) |
+| 5 | 29 | 32 | 1.031 (1.08) | 1.013 (1.13) | 1.184 (1.26) | 1.248 (1.48) | 1.043 (1.09) | 1.025 (1.09) | 1.102 (1.24) | 1.030 (1.12) |
+| 10 | 54 | 62 | 1.045 (1.10) | 1.000 (1.00) | 1.137 (1.26) | 1.243 (1.43) | 1.033 (1.12) | 1.026 (1.07) | 1.073 (1.13) | 1.054 (1.11) |
+| 20 | 104 | 122 | 1.052 (1.09) | 1.005 (1.05) | 1.123 (1.21) | 1.204 (1.29) | 1.052 (1.11) | 1.042 (1.10) | 1.089 (1.18) | 1.052 (1.12) |
+| 40 | 204 | 242 | 1.064 (1.11) | 1.000 (1.00) | 1.100 (1.18) | 1.220 (1.46) | 1.062 (1.09) | 1.052 (1.07) | 1.116 (1.28) | 1.066 (1.11) |
+| 80 | 404 | 482 | 1.067 (1.10) | 1.001 (1.01) | 1.115 (1.16) | 1.213 (1.25) | 1.060 (1.10) | 1.057 (1.10) | 1.087 (1.13) | 1.071 (1.10) |
+
+## fix_families
+
+SRBSC-FIX families of Section 4.6: first-stage cost divided by the optimum.  Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 offered as well.  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  -- : not run (size).
+
+| family | n | N | GREEDY | LP | threshold | A* | A = 0 | grid | wide | two-level | two-level, +0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| decoy | 71 | 71 | 1.00 | 1.00 | 1.00 | 25.77 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
+| decoy | 127 | 127 | 1.00 | 1.00 | 1.00 | 33.78 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
+| decoy | 297 | 297 | 1.00 | 1.00 | 1.00 | 48.80 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
+| decoy | 745 | 745 | 1.00 | 1.00 | 1.00 | 72.82 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
+| rows-columns | 5 | 28 | 1.50 | 1.00 | 2.50 | 1.50 | 1.50 | 1.50 | -- | 1.50 | 1.50 |
+| rows-columns | 6 | 60 | 2.00 | 1.00 | 3.00 | 2.00 | 2.00 | 2.00 | -- | 2.00 | 2.00 |
+| rows-columns | 8 | 252 | 3.00 | 1.00 | 4.00 | 3.00 | 3.00 | 3.00 | -- | 3.00 | 3.00 |
+| rows-columns | 10 | 1020 | 4.00 | 1.00 | 5.00 | 4.00 | 4.00 | 4.00 | -- | 4.00 | 4.00 |
+| rows-columns | 12 | 4092 | 5.00 | 1.00 | 6.00 | 5.00 | 5.00 | 5.00 | -- | 5.00 | 5.00 |
+| gadgets | 29 | 228 | 1.00 | 1.00 | 1.19 | 1.19 | 1.08 | 1.08 | 1.08 | 1.19 | 1.00 |
+| gadgets | 55 | 594 | 1.00 | 1.00 | 1.51 | 1.51 | 1.23 | 1.23 | 1.23 | 1.51 | 1.00 |
+| gadgets | 133 | 1684 | 1.00 | 1.00 | 1.88 | 1.88 | 1.41 | 1.41 | 1.41 | 1.88 | 1.00 |
+| gadgets | 196 | 3000 | 1.00 | 1.00 | 2.17 | 2.17 | 1.56 | 1.56 | 1.56 | 2.17 | 1.00 |
+| gadgets | 361 | 6168 | 1.00 | 1.00 | 2.57 | 2.57 | 1.75 | 1.75 | -- | 2.57 | -- |
+| gadgets | 761 | 16248 | -- | -- | 3.25 | 3.25 | 2.09 | 2.09 | -- | 3.25 | -- |
+
+## two_level_guarantees
+
+Proved ratios for 2S-SRBSC with n = n_max = M first- and second-stage sets, M blue elements per scenario and every set shared: Corollary 4.1(c) (Algorithm 1 on the reduced instance, guess equal to the optimum), Corollary 5.4 (two-level algorithm, eta -> 0), and the threshold rule's max{n, n_max}.
+
+| M | scenarios | sets | k | one-level, G | two-level, R_2 | threshold rule | smallest |
+|---|---|---|---|---|---|---|---|
+| 100 | 100 | 10,100 | 10,000 | 8,954 | 8,264 | 100 | threshold rule |
+| 100 | 10,000 | 1.0 x 10^6 | 1.0 x 10^6 | 76,516 | 12,152 | 100 | threshold rule |
+| 100 | 1.0 x 10^6 | 1.0 x 10^8 | 1.0 x 10^8 | 5.8 x 10^5 | 16,040 | 100 | threshold rule |
+| 10,000 | 100 | 1.0 x 10^6 | 1.0 x 10^6 | 76,768 | 1.1 x 10^5 | 10,000 | threshold rule |
+| 10,000 | 10,000 | 1.0 x 10^8 | 1.0 x 10^8 | 5.8 x 10^5 | 1.5 x 10^5 | 10,000 | threshold rule |
+| 10,000 | 1.0 x 10^6 | 1.0 x 10^10 | 1.0 x 10^10 | 3.9 x 10^6 | 1.8 x 10^5 | 10,000 | threshold rule |
+| 1.0 x 10^6 | 100 | 1.0 x 10^8 | 1.0 x 10^8 | 5.8 x 10^5 | 9.8 x 10^5 | 1.0 x 10^6 | one-level |
+| 1.0 x 10^6 | 10,000 | 1.0 x 10^10 | 1.0 x 10^10 | 3.9 x 10^6 | 1.2 x 10^6 | 1.0 x 10^6 | threshold rule |
+| 1.0 x 10^6 | 1.0 x 10^6 | 1.0 x 10^12 | 1.0 x 10^12 | 2.4 x 10^7 | 1.5 x 10^6 | 1.0 x 10^6 | threshold rule |
+| 1.0 x 10^8 | 100 | 1.0 x 10^10 | 1.0 x 10^10 | 3.9 x 10^6 | 7.7 x 10^6 | 1.0 x 10^8 | one-level |
+| 1.0 x 10^8 | 10,000 | 1.0 x 10^12 | 1.0 x 10^12 | 2.4 x 10^7 | 9.1 x 10^6 | 1.0 x 10^8 | two-level |
+| 1.0 x 10^8 | 1.0 x 10^6 | 1.0 x 10^14 | 1.0 x 10^14 | 1.4 x 10^8 | 1.1 x 10^7 | 1.0 x 10^8 | two-level |
