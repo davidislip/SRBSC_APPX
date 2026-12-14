@@ -155,6 +155,8 @@ def replay(inst, blocks, opt, opt_sets, eta, budgets, grid, prefer_first):
                     assert alpha <= 2.0 * (eps + 3.0 * c.budget) * (1 + 1e-9)
                 if c.n_shared == 0 and c.budget == 0.0:
                     assert alpha <= 2.0 * (eps + 2.0 * c.n_scales / CE) * (1 + 1e-9)
+                    # Remark 5.4(v): without shared sets the rounds take single sets and lambda = 1
+                    assert c.density <= 2.0 * (eps + 2.0) * c.theta / u_star * (1 + 1e-9)
         # inequality (5.2): some block is at most f times as expensive per element as the optimum
         assert min(ratios) <= overlap * opt / len(u_all) * (1 + 1e-9)
         # the step is at least as good as every candidate

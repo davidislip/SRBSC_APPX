@@ -522,7 +522,7 @@ def test_rrbsc_and_srbsc_fix_against_the_exact_optimum_and_the_guarantee():
 
 
 def test_the_budget_that_excludes_every_shared_red_element_gives_its_own_guarantee():
-    """With A = L m_c / 2 every bundle is a single set and cost <= theta (eps + A + 2 L H(k) / (1 - 1/e))."""
+    """With A = L m_c / 2 every bundle is a single set and cost <= theta (eps + A + 2 H(k))."""
     rng = random.Random(29)
     checked = 0
     for trial in range(120):
@@ -538,12 +538,103 @@ def test_the_budget_that_excludes_every_shared_red_element_gives_its_own_guarant
         assert run.budget == pytest.approx(shared_budget(m_c, run.n_scales)) == pytest.approx(run.n_scales * m_c / 2)
         assert all(b.max_red_degree <= 1 for b in run.bins)
         assert all(len(step.sets) == 1 for step in run.steps)
-        bound = theta * (1.0 + run.budget + 2 * run.n_scales * harmonic(inst.n_blues) / (1 - 1 / math.e))
+        bound = theta * (1.0 + run.budget + 2 * harmonic(inst.n_blues))
         assert run.cost <= bound * (1 + 1e-9)
         assert run.cost <= 1.5 * (1 + 1e-9) * exclusion_guarantee(len(kept), m_c, inst.n_blues) * opt * (1 + 1e-9)
         checked += 1
     assert checked > 80
-    # the two closed forms cross at about 36.6 H(k) shared sets
-    h = harmonic(200)
-    assert exclusion_guarantee(1000, int(30 * h), 200) < theorem_guarantee(1000, int(30 * h), 200)
-    assert exclusion_guarantee(1000, int(45 * h), 200) > theorem_guarantee(1000, int(45 * h), 200)
+    # the closed form is below that of Theorem 3.5 up to 40 H(k) shared sets, whatever the number of bins,
+    # and above it from 46.5 H(k) shared sets on
+    for n_sets in (2, 8, 1000, 10 ** 6):
+        for k in (2, 200, 10 ** 5):
+            h = harmonic(k)
+            for m_c in {1, 2, int(h), int(10 * h), int(40 * h)}:
+                assert exclusion_guarantee(n_sets, m_c, k) < theorem_guarantee(n_sets, m_c, k)
+            assert exclusion_guarantee(n_sets, math.ceil(46.5 * h), k) > theorem_guarantee(n_sets, math.ceil(46.5 * h), k)
+
+
+@pytest.mark.parametrize("budget", [0.0, 0.1, 1.0, "shared"])
+@pytest.mark.parametrize("law", ["levels", "zeros", "heavy"])
+def test_rounds_satisfy_the_sharper_bounds_of_section_3_3(budget, law):
+    """Lemmas 3.9 and 3.10 and Proposition 3.11: lambda in place of L, and 2 in place of 2 / (1 - 1/e) for single sets."""
+    rng = random.Random(31)
+    rounds = single = 0
+    for trial in range(150):
+        inst = random_instance(rng, weighted=trial % 3 != 0, law=law)
+        opt, opt_sets = brute_force_rbsc(inst)
+        if opt <= 1e-9:
+            continue
+        theta = opt * (1 + 1e-9) * rng.choice([1.0, 1.0, 1.4, 2.0])
+        kept = [s for s in range(inst.n_sets) if inst.set_blues[s] and inst.set_weights[s] <= theta * (1 + 1e-12)]
+        scales = max(1, math.ceil(math.log2(len(kept))))
+        value = shared_budget(shared_set_count(inst, kept), scales) if budget == "shared" else budget
+        run = cmv_cover(inst, theta, value)
+        assert run is not None and run.n_scales == scales
+        q = inst.weights
+        # lambda: the largest number of bins in which one red element of positive weight is present
+        # and lies in a set of the optimal cover that was placed in that bin
+        count: dict[int, int] = {}
+        for b in run.bins:
+            members = set(b.sets) & set(opt_sets)
+            for i in {i for s in members for i in inst.set_reds[s] if b.alive[i] and q[i] > 0}:
+                count[i] = count.get(i, 0) + 1
+        lam = max(1, max(count.values(), default=1))
+        in_opt: dict[int, int] = {}
+        for s in opt_sets:
+            for i in inst.set_reds[s]:
+                if q[i] > 0:
+                    in_opt[i] = in_opt.get(i, 0) + 1
+        assert lam <= max(1, min(scales, max(in_opt.values(), default=1)))
+        r_low = {b.index: b.r_low for b in run.bins}
+        g = {}
+        for b in run.bins:
+            if b.sets:
+                d = b.max_red_degree
+                g[b.index] = 2.0 if d <= 1 else min(2 * d, 2 * math.sqrt(2 * theta * d / b.r_low)) / (1 - 1 / math.e)
+        for step in run.steps:
+            rounds += 1
+            t = step.bin_index
+            assert step.lp_value / r_low[t] >= step.uncovered_before / (lam * theta) * (1 - 1e-9)
+            assert step.red_weight <= lam * g[t] * theta * step.new_blues / step.uncovered_before * (1 + 1e-9) + 1e-12
+            if g[t] == 2.0:
+                single += 1
+                assert len(step.sets) == 1 and step.red_weight <= 2 * r_low[t] * (1 + 1e-12)
+        k = inst.n_blues
+        assert run.cost <= theta * (value + 1.0 + lam * max(g.values(), default=0.0) * harmonic(k)) * (1 + 1e-9) + 1e-12
+        degree = np.zeros(inst.n_reds, dtype=int)
+        for s in kept:
+            degree[list(inst.set_reds[s])] += 1
+        top = int(max((degree[i] for i in range(inst.n_reds) if q[i] > 0), default=0))
+        if budget == "shared" or top <= 1:
+            # (a) no red element of positive weight in two sets, or every such element excluded
+            assert lam == 1 and all(v == 2.0 for v in g.values())
+            assert run.cost <= theta * (value + 1.0 + 2 * harmonic(k)) * (1 + 1e-9) + 1e-12
+        if budget == 0.0 and top >= 1:
+            # (b) budget 0: degrees at most the largest degree of a red element of positive weight
+            assert all(b.max_red_degree <= top for b in run.bins)
+            assert run.cost <= theta * (1.0 + 2 / (1 - 1 / math.e) * min(scales, top) * top * harmonic(k)) * (1 + 1e-9) + 1e-12
+    # with a positive budget many sets lose all their weight and are selected without a round
+    assert rounds > (100 if budget == 0.0 else 0) and (budget != "shared" or single == rounds)
+
+
+def test_without_shared_sets_the_ratio_is_twice_the_harmonic_number():
+    """Proposition 3.11(a) on weighted set cover instances: cost <= theta (eps + 2 H(k)) for budget 0."""
+    rng = random.Random(37)
+    worst = 0.0
+    for _ in range(150):
+        m, k = rng.randint(3, 10), rng.randint(2, 9)
+        weights = [10 ** rng.uniform(-2, 2) if rng.random() < 0.5 else rng.choice([0.5, 1.0, 2.0]) for _ in range(m)]
+        while True:
+            set_blues = [[b for b in range(k) if rng.random() < 0.35] for _ in range(m)]
+            inst = RBSCInstance(weights, k, [[s] for s in range(m)], set_blues)
+            if inst.is_feasible():
+                break
+        assert shared_set_count(inst) == 0
+        opt, _ = brute_force_rbsc(inst)
+        theta = opt * (1 + 1e-9) * rng.choice([1.0, 1.3, 2.0])
+        run = cmv_cover(inst, theta, 0.0)
+        assert run.cost <= theta * (1.0 + 2 * harmonic(k)) * (1 + 1e-9)
+        worst = max(worst, run.cost / opt)
+        res = cmv_rbsc(inst, eta=0.5, budgets=("theory",))
+        assert res.cost <= 1.5 * (1.0 + 2 * harmonic(k)) * opt * (1 + 1e-9)
+    assert worst > 1.0

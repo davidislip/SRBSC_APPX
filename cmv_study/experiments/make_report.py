@@ -1,4 +1,4 @@
-"""Turn the result files of the pilot into a summary (Markdown) and LaTeX tables.
+"""Turn the result files of the experiments into a summary (Markdown) and LaTeX tables.
 
     python experiments/make_report.py --tex-dir "../../phd-thesis/3. rbsc_appx_cmv/tables"
 
@@ -252,6 +252,104 @@ def guarantees_table():
     return header, rows[:-1]
 
 
+BLOCK_ORDER = ["greedy", "lp", "threshold", "cmv_th", "cmv0", "cmvgrid", "two", "two0"]
+BLOCK_HEADER = ["GREEDY", "LP", "threshold", "$A^\\star$", "$A = 0$", "grid", "two-level", "two-level, $+0$"]
+
+
+def ratio_cell(ratio: pd.Series, name: str, digits: int = 2) -> str:
+    return fmt(ratio[name], digits) if name in ratio.index and np.isfinite(ratio[name]) else "--"
+
+
+def two_stage_families_table():
+    """Cost divided by the optimum on the two-stage families (one first-stage set)."""
+    path = RESULTS / "two_stage_families.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path)
+    header = ["family", "scenarios", "$n_{\\max}$", "sets", "$k$"] + BLOCK_HEADER
+    rows: list[list[str]] = []
+    last = None
+    for (family, scenarios, sets), part in d.groupby(["family", "scenarios", "sets"], sort=False):
+        if last is not None and family != last:
+            rows.append([])
+        last = family
+        one = part.iloc[0]
+        n_max = 4 if family == "decoy" else int(one["d"]) + 2
+        ratio = part.set_index("algorithm")["ratio"]
+        rows.append([family, str(int(scenarios)), str(n_max), str(int(sets)), str(int(one["blues"]))]
+                    + [ratio_cell(ratio, a) for a in BLOCK_ORDER])
+    return header, rows
+
+
+def two_stage_scenarios_table():
+    """Random 2S-SRBSC instances with more and more scenarios: mean (largest) cost divided by the optimum."""
+    path = RESULTS / "two_stage_scenarios.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path)
+    header = ["scenarios", "sets", "$k$"] + BLOCK_HEADER
+    rows = []
+    for scenarios, part in d.groupby("scenarios"):
+        one = part[part["algorithm"] == "greedy"]
+        agg = part.groupby("algorithm")["ratio"].agg(["mean", "max"])
+        rows.append([str(int(scenarios)), fmt(one["sets"].mean(), 0), fmt(one["blues"].mean(), 0)]
+                    + [f"{fmt(agg.loc[a, 'mean'], 3)} ({fmt(agg.loc[a, 'max'], 2)})" for a in BLOCK_ORDER])
+    proved = bool(d["opt_proved"].all())
+    instances = int(d.groupby("scenarios")["seed"].nunique().iloc[0])
+    return header, rows, proved, instances
+
+
+def fix_families_table():
+    """Cost divided by the optimum on the SRBSC-FIX families of Section 4.6."""
+    path = RESULTS / "fix_families.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path)
+    order = BLOCK_ORDER[:6] + ["cmvwide"] + BLOCK_ORDER[6:]
+    header = ["family", "$n$", "$N$"] + BLOCK_HEADER[:6] + ["wide"] + BLOCK_HEADER[6:]
+    rows: list[list[str]] = []
+    last = None
+    for (family, size), part in d.groupby(["family", "size"], sort=False):
+        if last is not None and family != last:
+            rows.append([])
+        last = family
+        one = part.iloc[0]
+        ratio = part.set_index("algorithm")["ratio"]
+        rows.append([family, str(int(one["n"])), str(int(one["N"]))] + [ratio_cell(ratio, a) for a in order])
+    return header, rows, bool(d["opt_proved"].all())
+
+
+def two_level_guarantees_table():
+    """Corollary 4.1(c) against Corollary 5.4 for n = n_max = M and M blue elements per scenario."""
+    import math
+    import sys
+
+    sys.path[:0] = [str(ROOT), str(ROOT.parent / "corrected")]
+    from cmv_rbsc import theorem_guarantee
+    from cmv_two_level import two_level_ratio
+
+    def sci(x: float) -> str:
+        if x < 1e5:
+            return f"{x:,.0f}".replace(",", "\\,")
+        mantissa, exponent = f"{x:.1e}".split("e")
+        return f"${mantissa} \\cdot 10^{{{int(exponent)}}}$"
+
+    header = ["$M$", "scenarios", "sets", "$k$", "one-level, $G$", "two-level, $R_2$", "threshold rule", "smallest"]
+    rows: list[list[str]] = []
+    for size in (10**2, 10**4, 10**6, 10**8):
+        for scenarios in (10**2, 10**4, 10**6):
+            sets, blues = size * (scenarios + 1), size * scenarios
+            values = {
+                "one-level": theorem_guarantee(sets, sets, blues),
+                "two-level": two_level_ratio(size, size, blues),
+                "threshold rule": float(size),
+            }
+            rows.append([sci(size), sci(scenarios), sci(sets), sci(blues)] + [sci(v) for v in values.values()]
+                        + [min(values, key=values.get)])
+        rows.append([])
+    return header, rows[:-1]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tex-dir", type=Path, default=None)
@@ -306,7 +404,32 @@ def main() -> None:
         tables["ablation"] = abl[:2]
         notes["ablation"] = f"Ablation on {abl[2]} instances of Family T (reference: guesses spaced by 1.25, budget 0, selection by LP value); seconds and LPs are means over the instances."
 
-    summary = ["# Pilot results of the CMV study", "",
+    block_note = ("Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of "
+                  "Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of "
+                  "Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 "
+                  "offered as well.")
+    two_families = two_stage_families_table()
+    if two_families is not None:
+        tables["two_stage_families"] = two_families
+        notes["two_stage_families"] = ("Two-stage families with one first-stage set: cost divided by the optimum.  " + block_note)
+    two_scenarios = two_stage_scenarios_table()
+    if two_scenarios is not None:
+        tables["two_stage_scenarios"] = two_scenarios[:2]
+        notes["two_stage_scenarios"] = (f"Random 2S-SRBSC instances with 4 first-stage sets and 5 second-stage sets per scenario, "
+                                        f"{two_scenarios[3]} instances per row: mean (largest) cost divided by the optimum.  " + block_note
+                                        + ("" if two_scenarios[2] else "  Some optima are best known values (time limit)."))
+    fix_families = fix_families_table()
+    if fix_families is not None:
+        tables["fix_families"] = fix_families[:2]
+        notes["fix_families"] = ("SRBSC-FIX families of Section 4.6: first-stage cost divided by the optimum.  " + block_note
+                                 + "  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  "
+                                 "-- : not run (size)." + ("" if fix_families[2] else "  Some optima are best known values (time limit)."))
+    tables["two_level_guarantees"] = two_level_guarantees_table()
+    notes["two_level_guarantees"] = ("Proved ratios for 2S-SRBSC with n = n_max = M first- and second-stage sets, M blue elements per "
+                                     "scenario and every set shared: Corollary 4.1(c) (Algorithm 1 on the reduced instance, guess equal to "
+                                     "the optimum), Corollary 5.4 (two-level algorithm, eta -> 0), and the threshold rule's max{n, n_max}.")
+
+    summary = ["# Results of the CMV study", "",
                f"Instances: {', '.join(f'Family {FAMILY_NAME[f]}: {len(d)}' for f, d in families.items())}.", ""]
     for name, (header, rows) in tables.items():
         plain = [h.replace("\\%", "%").replace("$", "").replace("\\ge", ">=").replace("^\\star", "*") for h in header]
@@ -315,7 +438,7 @@ def main() -> None:
         if args.tex_dir is not None and name not in MARKDOWN_ONLY:
             args.tex_dir.mkdir(parents=True, exist_ok=True)
             align = "@{}l" + "r" * (len(header) - 1) + "@{}"
-            if name in ("pilot_summary", "families", "ablation", "search"):
+            if name in ("pilot_summary", "families", "ablation", "search", "two_stage_families", "fix_families"):
                 align = "@{}l" + ("l" if name == "pilot_summary" else "r") + "r" * (len(header) - 2) + "@{}"
             (args.tex_dir / f"{name}.tex").write_text(latex_table(header, rows, align))
     args.summary.parent.mkdir(parents=True, exist_ok=True)

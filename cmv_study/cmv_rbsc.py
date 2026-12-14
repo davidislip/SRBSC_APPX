@@ -241,8 +241,10 @@ def shared_budget(n_shared_sets: int, n_scales: int) -> float:
     """The budget ``L * m_c / 2``, which excludes every red element that lies in two or more sets.
 
     The red elements of degree at least two weigh at most ``m_c * theta / 2``, so with this
-    budget the first exclusion step removes all of them; every bundle is then a single set
-    and the cover costs at most ``theta * (light_eps + L m_c / 2 + 2 L H(k) / (1 - 1/e))``.
+    budget the first exclusion step removes all of them; every bundle is then a single set,
+    every remaining red element lies in one set, and the cover costs at most
+    ``theta * (light_eps + L m_c / 2 + 2 H(k))`` (Proposition 4.3 of the write-up, with the
+    round bound of Section 3.3).
     """
     return n_scales * max(n_shared_sets, 0) / 2.0
 
@@ -250,14 +252,14 @@ def shared_budget(n_shared_sets: int, n_scales: int) -> float:
 def exclusion_guarantee(
     n_sets: int, n_shared_sets: int, n_blues: int, light_eps: float = 1.0, eta: float = 0.0
 ) -> float:
-    """The ratio proved for the budget ``shared_budget``: ``(1 + eta) (eps + L m_c / 2 + 2 L H(k) / (1 - 1/e))``.
+    """The ratio proved for the budget ``shared_budget``: ``(1 + eta) (eps + L m_c / 2 + 2 H(k))``.
 
     It is linear in the number of shared sets and smaller than ``theorem_guarantee`` when that
-    number is below about ``36.6 H(k)``.
+    number is at most ``40 H(k)`` (for many bins the two cross near ``46 H(k)``).
     """
     scales = max(1, math.ceil(math.log2(max(n_sets, 1) / light_eps)))
     a = shared_budget(n_shared_sets, scales)
-    return (1.0 + eta) * (light_eps + a + 2.0 * scales * _harmonic(n_blues) / (1.0 - 1.0 / math.e))
+    return (1.0 + eta) * (light_eps + a + 2.0 * _harmonic(n_blues))
 
 
 def theorem_guarantee(
