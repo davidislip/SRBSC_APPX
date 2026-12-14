@@ -50,8 +50,9 @@ first-stage sets and the second-stage sets of each scenario; for SRBSC-FIX the f
 sets and one block per penalty set).  A step runs Algorithm 1 inside every block for a grid of
 guesses of what that block should cost, keeps for each run the initial part with the smallest
 cost per newly covered blue element, and adds the best of these to the cover.  Its ratio is
-of order `max{n, n_max}^(1/3)` up to two logarithmic factors, whatever the number of scenarios
-(Theorem 5.3, Corollary 5.5).
+of order `max{n, n_max}^(1/3)` up to two logarithmic factors; the number of scenarios enters
+only through the logarithm of the number of blue element-scenario pairs (Theorem 5.3,
+Corollary 5.5).
 
 ## Reproducing
 
