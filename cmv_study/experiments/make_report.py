@@ -300,13 +300,13 @@ def two_stage_scenarios_table():
 
 
 def fix_families_table():
-    """Cost divided by the optimum on the SRBSC-FIX families of Section 4.6."""
+    """Cost divided by the optimum on the SRBSC-FIX families of Section 4.5."""
     path = RESULTS / "fix_families.csv"
     if not path.exists():
         return None
     d = pd.read_csv(path)
-    order = BLOCK_ORDER[:6] + ["cmvwide"] + BLOCK_ORDER[6:]
-    header = ["family", "$n$", "$N$"] + BLOCK_HEADER[:6] + ["wide"] + BLOCK_HEADER[6:]
+    order = BLOCK_ORDER[:6] + ["cmvwide", "cmvsingle"] + BLOCK_ORDER[6:]
+    header = ["family", "$n$", "$N$"] + BLOCK_HEADER[:6] + ["wide", "single"] + BLOCK_HEADER[6:]
     rows: list[list[str]] = []
     last = None
     for (family, size), part in d.groupby(["family", "size"], sort=False):
@@ -320,7 +320,7 @@ def fix_families_table():
 
 
 def two_level_guarantees_table():
-    """Corollary 4.1(c) against Corollary 5.4 for n = n_max = M and M blue elements per scenario."""
+    """Corollary 4.1(c) against Corollary 5.5 for n = n_max = M and M blue elements per scenario."""
     import math
     import sys
 
@@ -421,13 +421,14 @@ def main() -> None:
     fix_families = fix_families_table()
     if fix_families is not None:
         tables["fix_families"] = fix_families[:2]
-        notes["fix_families"] = ("SRBSC-FIX families of Section 4.6: first-stage cost divided by the optimum.  " + block_note
+        notes["fix_families"] = ("SRBSC-FIX families of Section 4.5: first-stage cost divided by the optimum.  " + block_note
                                  + "  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  "
+                                 "single: Algorithm 1 with budget 0 and single sets as candidates of a round.  "
                                  "-- : not run (size)." + ("" if fix_families[2] else "  Some optima are best known values (time limit)."))
     tables["two_level_guarantees"] = two_level_guarantees_table()
     notes["two_level_guarantees"] = ("Proved ratios for 2S-SRBSC with n = n_max = M first- and second-stage sets, M blue elements per "
                                      "scenario and every set shared: Corollary 4.1(c) (Algorithm 1 on the reduced instance, guess equal to "
-                                     "the optimum), Corollary 5.4 (two-level algorithm, eta -> 0), and the threshold rule's max{n, n_max}.")
+                                     "the optimum), Corollary 5.5 (two-level algorithm, eta -> 0), and the threshold rule's max{n, n_max}.")
 
     summary = ["# Results of the CMV study", "",
                f"Instances: {', '.join(f'Family {FAMILY_NAME[f]}: {len(d)}' for f, d in families.items())}.", ""]

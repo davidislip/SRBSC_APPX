@@ -394,7 +394,7 @@ def two_level(
 def two_level_ratio(
     max_block: int, max_shared: int, n_blues: int, overlap: int = 2, eta: float = 0.0, light_eps: float = 1.0
 ) -> float:
-    """``2 f (1 + eta) H(k) (eps + L_M max(3 c0 M_c^(1/3), 2 / (1 - 1/e)))`` (Corollary 5.4 for ``f = 2``).
+    """``2 f (1 + eta) H(k) (eps + L_M max(3 c0 M_c^(1/3), 2 / (1 - 1/e)))`` (Corollary 5.5 for ``f = 2``).
 
     ``max_block`` is the largest number of sets of a block and ``max_shared`` the largest
     number of sets of one block that share a red element of positive weight with another set

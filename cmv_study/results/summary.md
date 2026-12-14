@@ -226,29 +226,29 @@ Random 2S-SRBSC instances with 4 first-stage sets and 5 second-stage sets per sc
 
 ## fix_families
 
-SRBSC-FIX families of Section 4.6: first-stage cost divided by the optimum.  Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 offered as well.  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  -- : not run (size).
+SRBSC-FIX families of Section 4.5: first-stage cost divided by the optimum.  Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 offered as well.  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  single: Algorithm 1 with budget 0 and single sets as candidates of a round.  -- : not run (size).
 
-| family | n | N | GREEDY | LP | threshold | A* | A = 0 | grid | wide | two-level | two-level, +0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| decoy | 71 | 71 | 1.00 | 1.00 | 1.00 | 25.77 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
-| decoy | 127 | 127 | 1.00 | 1.00 | 1.00 | 33.78 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
-| decoy | 297 | 297 | 1.00 | 1.00 | 1.00 | 48.80 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
-| decoy | 745 | 745 | 1.00 | 1.00 | 1.00 | 72.82 | 1.00 | 1.00 | -- | 1.00 | 1.00 |
-| rows-columns | 5 | 28 | 1.50 | 1.00 | 2.50 | 1.50 | 1.50 | 1.50 | -- | 1.50 | 1.50 |
-| rows-columns | 6 | 60 | 2.00 | 1.00 | 3.00 | 2.00 | 2.00 | 2.00 | -- | 2.00 | 2.00 |
-| rows-columns | 8 | 252 | 3.00 | 1.00 | 4.00 | 3.00 | 3.00 | 3.00 | -- | 3.00 | 3.00 |
-| rows-columns | 10 | 1020 | 4.00 | 1.00 | 5.00 | 4.00 | 4.00 | 4.00 | -- | 4.00 | 4.00 |
-| rows-columns | 12 | 4092 | 5.00 | 1.00 | 6.00 | 5.00 | 5.00 | 5.00 | -- | 5.00 | 5.00 |
-| gadgets | 29 | 228 | 1.00 | 1.00 | 1.19 | 1.19 | 1.08 | 1.08 | 1.08 | 1.19 | 1.00 |
-| gadgets | 55 | 594 | 1.00 | 1.00 | 1.51 | 1.51 | 1.23 | 1.23 | 1.23 | 1.51 | 1.00 |
-| gadgets | 133 | 1684 | 1.00 | 1.00 | 1.88 | 1.88 | 1.41 | 1.41 | 1.41 | 1.88 | 1.00 |
-| gadgets | 196 | 3000 | 1.00 | 1.00 | 2.17 | 2.17 | 1.56 | 1.56 | 1.56 | 2.17 | 1.00 |
-| gadgets | 361 | 6168 | 1.00 | 1.00 | 2.57 | 2.57 | 1.75 | 1.75 | -- | 2.57 | -- |
-| gadgets | 761 | 16248 | -- | -- | 3.25 | 3.25 | 2.09 | 2.09 | -- | 3.25 | -- |
+| family | n | N | GREEDY | LP | threshold | A* | A = 0 | grid | wide | single | two-level | two-level, +0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| decoy | 71 | 71 | 1.00 | 1.00 | 1.00 | 25.77 | 1.00 | 1.00 | -- | -- | 1.00 | 1.00 |
+| decoy | 127 | 127 | 1.00 | 1.00 | 1.00 | 33.78 | 1.00 | 1.00 | -- | -- | 1.00 | 1.00 |
+| decoy | 297 | 297 | 1.00 | 1.00 | 1.00 | 48.80 | 1.00 | 1.00 | -- | -- | 1.00 | 1.00 |
+| decoy | 745 | 745 | 1.00 | 1.00 | 1.00 | 72.82 | 1.00 | 1.00 | -- | -- | 1.00 | 1.00 |
+| rows-columns | 5 | 28 | 1.50 | 1.00 | 2.50 | 1.50 | 1.50 | 1.50 | -- | -- | 1.50 | 1.50 |
+| rows-columns | 6 | 60 | 2.00 | 1.00 | 3.00 | 2.00 | 2.00 | 2.00 | -- | -- | 2.00 | 2.00 |
+| rows-columns | 8 | 252 | 3.00 | 1.00 | 4.00 | 3.00 | 3.00 | 3.00 | -- | -- | 3.00 | 3.00 |
+| rows-columns | 10 | 1020 | 4.00 | 1.00 | 5.00 | 4.00 | 4.00 | 4.00 | -- | -- | 4.00 | 4.00 |
+| rows-columns | 12 | 4092 | 5.00 | 1.00 | 6.00 | 5.00 | 5.00 | 5.00 | -- | -- | 5.00 | 5.00 |
+| gadgets | 29 | 228 | 1.00 | 1.00 | 1.19 | 1.19 | 1.08 | 1.08 | 1.08 | 1.00 | 1.19 | 1.00 |
+| gadgets | 55 | 594 | 1.00 | 1.00 | 1.51 | 1.51 | 1.23 | 1.23 | 1.23 | 1.00 | 1.51 | 1.00 |
+| gadgets | 133 | 1684 | 1.00 | 1.00 | 1.88 | 1.88 | 1.41 | 1.41 | 1.41 | 1.00 | 1.88 | 1.00 |
+| gadgets | 196 | 3000 | 1.00 | 1.00 | 2.17 | 2.17 | 1.56 | 1.56 | 1.56 | 1.00 | 2.17 | 1.00 |
+| gadgets | 361 | 6168 | 1.00 | 1.00 | 2.57 | 2.57 | 1.75 | 1.75 | -- | -- | 2.57 | -- |
+| gadgets | 761 | 16248 | -- | -- | 3.25 | 3.25 | 2.09 | 2.09 | -- | -- | 3.25 | -- |
 
 ## two_level_guarantees
 
-Proved ratios for 2S-SRBSC with n = n_max = M first- and second-stage sets, M blue elements per scenario and every set shared: Corollary 4.1(c) (Algorithm 1 on the reduced instance, guess equal to the optimum), Corollary 5.4 (two-level algorithm, eta -> 0), and the threshold rule's max{n, n_max}.
+Proved ratios for 2S-SRBSC with n = n_max = M first- and second-stage sets, M blue elements per scenario and every set shared: Corollary 4.1(c) (Algorithm 1 on the reduced instance, guess equal to the optimum), Corollary 5.5 (two-level algorithm, eta -> 0), and the threshold rule's max{n, n_max}.
 
 | M | scenarios | sets | k | one-level, G | two-level, R_2 | threshold rule | smallest |
 |---|---|---|---|---|---|---|---|

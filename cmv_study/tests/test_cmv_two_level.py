@@ -1,4 +1,4 @@
-"""Tests of the two-level algorithm (Section 5 of the write-up) and of the families of Sections 4.6 and 5.5.
+"""Tests of the two-level algorithm (Section 5 of the write-up) and of the families of Sections 4.5 and 5.5.
 
 The inequalities of the analysis are replayed on instances with a known optimum: the grid of
 guesses, the lemma on partial covers, the density lemma, the averaging over the blocks and the
@@ -315,7 +315,7 @@ def test_two_stage_wrapper_and_closed_form():
         assert cost <= result.cost + 1e-9
         opt = brute_force_two_stage(ts)[0]
         size = max(len(block) for block in blocks)
-        # Corollary 5.4 with M_c <= M, and the instance-wise form of Theorem 5.3
+        # Corollary 5.5 with M_c <= M, and the instance-wise form of Theorem 5.3
         assert two_level_guarantee(inst, blocks) <= two_level_ratio(size, size, inst.n_blues) * (1 + 1e-12)
         assert cost <= two_level_ratio(size, size, inst.n_blues, eta=1.0) * opt * (1 + 1e-9) + 1e-12
     assert two_level_ratio(100, 100, 10 ** 4) == pytest.approx(
@@ -341,9 +341,9 @@ def test_extra_candidates_never_break_the_guarantee_and_single_blocks_need_no_ru
         two_level(inst, [[0], [0]])
 
 
-# --------------------------------------------------------------------------- Proposition 5.6 (known block costs)
+# --------------------------------------------------------------------------- Proposition 5.7 (known block costs)
 def _one_pass_with_block_costs(inst, blocks, thetas, budget, eps=1.0):
-    """The algorithm of Proposition 5.6; returns the cover's cost and the quantities its proof bounds."""
+    """The algorithm of Proposition 5.7; returns the cover's cost and the quantities its proof bounds."""
     q, k = inst.weights, inst.n_blues
     uncovered = np.ones(k, dtype=bool)
     selection: list[int] = []
@@ -477,7 +477,7 @@ def test_decoy_family(K, s):
     assert cmv_rbsc(inst, eta=1.0, budgets=(0.0,)).cost == pytest.approx(optimum)
     assert two_level(inst, blocks).cost == pytest.approx(optimum)
     assert two_level(inst, blocks, grid="weights").cost == pytest.approx(optimum)
-    # Proposition 5.7 asks for a budget of at least P s per bin: just below it the decoys are not excluded
+    # Proposition 5.9 asks for a budget of at least P s per bin: just below it the decoys are not excluded
     scales = max(1, math.ceil(math.log2(inst.n_sets)))
     below = cmv_rbsc(inst, budgets=(0.99 * P * s * scales / s,), thetas=[float(s)])
     assert below.cost < lower
@@ -518,7 +518,7 @@ def test_combined_family_defeats_both_budgets_but_not_the_two_level_algorithm():
     assert threshold_rule_two_stage(ts)[0] >= optimum - 1e-9
 
 
-# --------------------------------------------------------------------------- the families of Section 4.6
+# --------------------------------------------------------------------------- the families of Section 4.5
 def test_decoy_family_for_srbsc_fix():
     fix, P, lower = decoy_srbsc_fix(20, 3)
     inst = fix.to_rbsc()
@@ -560,8 +560,14 @@ def test_aggregation_and_exclusion_gadgets_cost_every_guess_and_budget(n1):
     for eta, budgets in ((1.0, ("theory", 0.0)), (0.25, (0.0, 0.25, 1.0, "theory")),
                          (0.5, (0.05, 0.5, 2.0, 5.0, 20.0, 100.0))):
         res = cmv_rbsc(inst, eta=eta, budgets=budgets)
-        assert res.runs and all(run.cost >= info["lower"] - 1e-9 for run in res.runs)
+        # Proposition 4.6 is about the decision that a cover encodes, which costs at most as much as the cover
+        assert res.runs and all(
+            fix.cost(fix.first_stage_of(run.selection)) >= info["lower"] - 1e-9 for run in res.runs
+        )
     assert cmv_rbsc(inst, eta=1.0).cost == pytest.approx(info["lower"])
+    # the proposition does not cover the option that lets a round take a single set: with it the run is optimal
+    single = cmv_rbsc(inst, eta=1.0, budgets=(0.0,), greedy_candidates=True)
+    assert fix.cost(fix.first_stage_of(single.selection)) == pytest.approx(info["optimum"])
     # the two-level algorithm with its own budget alone takes every set in one step ...
     alone = two_level_srbsc_fix(fix)
     assert alone.cover_cost == pytest.approx(info["optimum"] + info["extra1"] + info["extra2"])

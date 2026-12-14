@@ -237,7 +237,7 @@ class _FixBuilder:
 
 
 def decoy_srbsc_fix(F: int, s: int):
-    """SRBSC-FIX version of the decoy family: the budget of Theorem 3.5 loses about ``c0 n^(1/3) H(N)^(2/3)``.
+    """SRBSC-FIX version of the decoy family (Proposition 4.4): the budget of Theorem 3.5 loses about ``c0 n^(1/3) H(N)^(2/3)``.
 
     Scenario ``a`` (almost all the probability) holds the red elements that matter, scenario
     ``b`` the blue elements with cheap penalties, scenario ``c`` the red elements of the filler
@@ -273,7 +273,7 @@ def decoy_srbsc_fix(F: int, s: int):
 
 
 def rows_and_columns(p: int, mu: float = 4.0) -> SRBSCFix:
-    """The classical instance on which the greedy algorithm for set cover loses a logarithm, as SRBSC-FIX.
+    """The classical instance on which the greedy algorithm for set cover loses a logarithm, as SRBSC-FIX (Proposition 4.5).
 
     One scenario.  Two *row* sets with ``2^(p+1) - 2`` blue elements each and ``p`` *column*
     sets, column ``i`` holding ``2^i`` blue elements of each row; every set has one red element
@@ -311,7 +311,7 @@ def aggregation_exclusion(n1: int):
     In the optimum the pin is selected and all other blue elements are paid by penalties.
     If the exclusion step removes the shared elements of the exclusion gadgets, all their sets
     are selected; if it does not, nothing is excluded and every aggregation gadget is selected
-    whole (Proposition 4.5 of the write-up).
+    whole (Proposition 4.6 of the write-up).
 
     Returns ``(instance, info)`` with ``info`` holding the optimum and the two extra costs.
     """

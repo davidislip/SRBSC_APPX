@@ -8,10 +8,13 @@ implements the approximation algorithm for red-blue set cover (RBSC) of
 
 extended to red elements with weights, applies it to the three stochastic problems of the
 chapter through their reductions to weighted RBSC, and compares it with the algorithms the
-chapter uses (LP-RBSC, GREEDY-RBSC, the threshold rule).  The mathematics (what the paper
-proves, the weighted extension with proofs, what it gives for SRBSC-FIX, RRBSC and general
-2S-SRBSC, and the plan of experiments) is written up in the thesis repository, folder
-`3. rbsc_appx_cmv/` (`cmv_study.pdf`).
+chapter uses (LP-RBSC, GREEDY-RBSC, the threshold rule).  It also implements a second
+algorithm for general 2S-SRBSC, which runs the first inside one block of the reduced instance
+at a time.  The mathematics (what the paper proves, the weighted extension with proofs, what
+it gives for SRBSC-FIX, RRBSC and general 2S-SRBSC, the two-level algorithm, the instance
+families on which the algorithms lose, and the experiments) is written up in the thesis
+repository, folder `3. rbsc_appx_cmv/` (`cmv_study.pdf`); section and statement numbers below
+are those of that write-up.
 
 Everything is open source: Python, NumPy, SciPy (HiGHS), pandas.  The package `srbsc` of
 `../corrected/` provides instances, reductions, exact solvers and the three existing algorithms.
@@ -22,10 +25,11 @@ Everything is open source: Python, NumPy, SciPy (HiGHS), pandas.  The package `s
 |---|---|
 | `cmv_rbsc.py` | the algorithm for weighted RBSC: `cmv_cover` (one guess of the optimum, one exclusion budget) and `cmv_rbsc` (grid of guesses and budgets); the two budgets that carry a proved ratio and the ratios themselves (`theory_budget` with `theorem_guarantee`, `shared_budget` with `exclusion_guarantee`) |
 | `cmv_stochastic.py` | `cmv_srbsc_fix` (SRBSC-FIX and RRBSC) and `cmv_two_stage` (general 2S-SRBSC) |
-| `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances |
-| `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum |
-| `experiments/` | `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `make_report.py` |
-| `results/` | result files of the pilot and `summary.md` |
+| `cmv_two_level.py` | the two-level algorithm of Section 5: `density_oracle` (Algorithm 2: Algorithm 1 inside one block, for a guess of that block's cost, keeping an initial part of the run), `two_level` (Algorithm 3: greedy over blocks and guesses), `two_level_two_stage`, `two_level_srbsc_fix`, and the proved ratio (`two_level_guarantee`) |
+| `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances; the SRBSC-FIX families of Section 4.5 (`decoy_srbsc_fix`, `rows_and_columns`, `aggregation_exclusion`); the two-stage families of Section 5.5 (`decoy_two_stage`, `hub_two_stage`, `combined_two_stage`) |
+| `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum; replays of the proofs of the lower bounds on small members of the families |
+| `experiments/` | `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `run_two_stage.py`, `make_report.py` |
+| `results/` | result files and `summary.md` |
 
 ## The algorithm in one paragraph
 
@@ -41,6 +45,14 @@ budgets and returns the cheapest cover.  A bundle with a single set is a greedy 
 gain over GREEDY-RBSC is that a bundle of several sets pays for the red elements they share
 once.
 
+The two-level algorithm treats the reduced instance as a union of blocks (for 2S-SRBSC the
+first-stage sets and the second-stage sets of each scenario; for SRBSC-FIX the first-stage
+sets and one block per penalty set).  A step runs Algorithm 1 inside every block for a grid of
+guesses of what that block should cost, keeps for each run the initial part with the smallest
+cost per newly covered blue element, and adds the best of these to the cover.  Its ratio is
+of order `max{n, n_max}^(1/3)` up to two logarithmic factors, whatever the number of scenarios
+(Theorem 5.3, Corollary 5.5).
+
 ## Reproducing
 
 ```bash
@@ -52,6 +64,7 @@ python experiments/run_pilot.py --family algorithm7 --reps 10 --workers 3 --out 
 python experiments/run_structured.py                # families, planted instances, random search
 python experiments/run_ablation.py --family thesis --reps 4 --out results/ablation_thesis.csv
 python experiments/lazy_check.py                    # lazy against eager evaluation of the linear programs
+python experiments/run_two_stage.py --study families scenarios fix   # Section 7.3 of the write-up
 python experiments/make_report.py --tex-dir "<thesis repo>/3. rbsc_appx_cmv/tables"
 ```
 
@@ -61,8 +74,9 @@ write the summary elsewhere, for instance to compare it with the one in the repo
 
 The pilot regenerates the SRBSC-FIX instances of the chapter from the same seeds and reads
 the exact optimum and the costs of the three existing algorithms from
-`../corrected/results/`; only CMV is run.  All of the above takes about twenty minutes on
-four cores.
+`../corrected/results/`; only CMV is run.  The pilot, the structured studies and the ablation
+take about twenty minutes on four cores; `run_two_stage.py` takes about another twenty, most
+of it on the largest instances of the gadget family.
 
 ## What the pilot shows
 
@@ -85,3 +99,28 @@ four cores.
 * On instances built from planted Min k-Union instances it has the lowest mean ratio of
   the four algorithms (GREEDY-RBSC is cheaper on 5 of the 15 instances), and a positive
   exclusion budget helps.
+
+## What the block-structure experiments show
+
+`run_two_stage.py` writes `results/two_stage_families.csv`, `two_stage_scenarios.csv` and
+`fix_families.csv`; the tables are in `results/summary.md`.  In short:
+
+* The lower bounds of the write-up occur at small sizes and are as large as proved.  With the
+  budget of the analysis, Algorithm 1 returns 15 to 51 times the optimum on the two-stage
+  family `decoy_two_stage` (one first-stage set, four second-stage sets per scenario, 25 to
+  400 scenarios) and 26 to 73 times the optimum on `decoy_srbsc_fix`; every other
+  configuration is optimal there.  With budget 0 it loses a factor that grows with the size
+  of a block on `hub_two_stage`.  On `aggregation_exclusion` (Proposition 4.6) the cheapest
+  cover over the grids of guesses and budgets tried has first-stage cost exactly the proved
+  lower bound, 1.08 to 2.09 times the optimum for 29 to 761 first-stage sets.
+* The two-level algorithm, with budget 0 offered next to its own, is optimal on every
+  instance of these families on which it was run, except on `rows_and_columns`, the classical
+  bad instance for greedy set cover, where every algorithm except LP-RBSC loses `p/2` or
+  more.  With its own budget alone it can return a whole block (Section 5.6).
+* GREEDY-RBSC and LP-RBSC are optimal on almost all of these instances: they are hard for
+  Algorithm 1 as specified, not hard instances.
+* On random two-stage instances with 4 first-stage sets, 5 second-stage sets per scenario and
+  2 to 80 scenarios, the two-level algorithm with budget 0 offered is no better than
+  Algorithm 1 with a grid of budgets (mean ratios 1.03 to 1.07 against 1.01 to 1.06) and
+  slower (3 seconds against 0.4 at 80 scenarios); LP-RBSC is optimal on 56 of the 60
+  instances.

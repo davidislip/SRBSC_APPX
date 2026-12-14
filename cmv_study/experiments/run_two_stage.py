@@ -9,7 +9,7 @@ instance and algorithm):
 ``scenarios``  random 2S-SRBSC instances with fixed numbers of first-stage sets and of
                second-stage sets per scenario and a growing number of scenarios, with the
                exact optimum of the reduced instance (MILP);
-``fix``        the SRBSC-FIX families of Section 4.6: the decoy family, rows and columns,
+``fix``        the SRBSC-FIX families of Section 4.5: the decoy family, rows and columns,
                and the aggregation and exclusion gadgets.
 
 Run from the ``cmv_study`` folder::
@@ -26,6 +26,11 @@ decision it encodes):
 ``cmvgrid``   Algorithm 1 with budgets 0, 1/4, 1 and that of Theorem 3.5, guesses ``lb 1.25^i``;
 ``two``       the two-level algorithm (Algorithm 3) with the budget of Algorithm 2;
 ``two0``      the same with budget 0 offered as a second candidate for every guess.
+
+On the gadget family two further configurations of Algorithm 1 are run for small sizes:
+``cmvwide`` (guesses ``lb 1.5^i`` and fourteen budgets; the cheapest cover of all runs) and
+``cmvsingle`` (budget 0, guesses ``lb 2^i``, with the option that lets a round take a single
+set when its ratio beats that of the rounded bundle; Proposition 4.6 does not cover it).
 """
 from __future__ import annotations
 
@@ -242,6 +247,9 @@ def study_fix(max_gadget: int, wide_gadget: int, two_limit: int) -> pd.DataFrame
             # every guess of a finer grid and fourteen budgets: the cheapest cover of all the runs
             res, t = timed(lambda: cmv_rbsc(rbsc, eta=0.5, budgets=WIDE_BUDGETS, objective=charge))
             results["cmvwide"] = (min(charge(run.selection) for run in res.runs), t)
+            res, t = timed(lambda: cmv_rbsc(rbsc, eta=1.0, budgets=(0.0,), greedy_candidates=True,
+                                            objective=charge, keep_runs=False))
+            results["cmvsingle"] = (charge(res.selection), t)
         for name, (cost, seconds) in results.items():
             rows.append(dict(base, algorithm=name, cost=cost, ratio=cost / opt, seconds=seconds))
         print(family, params, f"n={fix.n_sets} N={fix.n_blue_pairs}",
