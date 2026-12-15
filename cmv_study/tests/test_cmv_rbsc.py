@@ -555,8 +555,13 @@ def test_the_budget_that_excludes_every_shared_red_element_gives_its_own_guarant
 
 @pytest.mark.parametrize("budget", [0.0, 0.1, 1.0, "shared"])
 @pytest.mark.parametrize("law", ["levels", "zeros", "heavy"])
-def test_rounds_satisfy_the_sharper_bounds_of_section_3_3(budget, law):
-    """Lemmas 3.9 and 3.10 and Proposition 3.11: lambda in place of L, and 2 in place of 2 / (1 - 1/e) for single sets."""
+@pytest.mark.parametrize("eps,prune", [(1.0, True), (0.5, False), (0.2, True)])
+def test_rounds_satisfy_the_sharper_bounds_of_section_3_3(budget, law, eps, prune):
+    """Lemmas 3.9 and 3.10 and Proposition 3.11: lambda in place of L, and 2 in place of 2 / (1 - 1/e) for single sets.
+
+    ``eps`` is the slack of the light sets; ``prune`` switches the pruning of a round's family, which is
+    not part of Algorithm 1, on and off.
+    """
     rng = random.Random(31)
     rounds = single = 0
     for trial in range(150):
@@ -566,9 +571,9 @@ def test_rounds_satisfy_the_sharper_bounds_of_section_3_3(budget, law):
             continue
         theta = opt * (1 + 1e-9) * rng.choice([1.0, 1.0, 1.4, 2.0])
         kept = [s for s in range(inst.n_sets) if inst.set_blues[s] and inst.set_weights[s] <= theta * (1 + 1e-12)]
-        scales = max(1, math.ceil(math.log2(len(kept))))
+        scales = max(1, math.ceil(math.log2(len(kept) / eps)))
         value = shared_budget(shared_set_count(inst, kept), scales) if budget == "shared" else budget
-        run = cmv_cover(inst, theta, value)
+        run = cmv_cover(inst, theta, value, light_eps=eps, prune_steps=prune)
         assert run is not None and run.n_scales == scales
         q = inst.weights
         # lambda: the largest number of bins in which one red element of positive weight is present
@@ -600,7 +605,7 @@ def test_rounds_satisfy_the_sharper_bounds_of_section_3_3(budget, law):
                 single += 1
                 assert len(step.sets) == 1 and step.red_weight <= 2 * r_low[t] * (1 + 1e-12)
         k = inst.n_blues
-        assert run.cost <= theta * (value + 1.0 + lam * max(g.values(), default=0.0) * harmonic(k)) * (1 + 1e-9) + 1e-12
+        assert run.cost <= theta * (value + eps + lam * max(g.values(), default=0.0) * harmonic(k)) * (1 + 1e-9) + 1e-12
         degree = np.zeros(inst.n_reds, dtype=int)
         for s in kept:
             degree[list(inst.set_reds[s])] += 1
@@ -608,11 +613,11 @@ def test_rounds_satisfy_the_sharper_bounds_of_section_3_3(budget, law):
         if budget == "shared" or top <= 1:
             # (a) no red element of positive weight in two sets, or every such element excluded
             assert lam == 1 and all(v == 2.0 for v in g.values())
-            assert run.cost <= theta * (value + 1.0 + 2 * harmonic(k)) * (1 + 1e-9) + 1e-12
+            assert run.cost <= theta * (value + eps + 2 * harmonic(k)) * (1 + 1e-9) + 1e-12
         if budget == 0.0 and top >= 1:
             # (b) budget 0: degrees at most the largest degree of a red element of positive weight
             assert all(b.max_red_degree <= top for b in run.bins)
-            assert run.cost <= theta * (1.0 + 2 / (1 - 1 / math.e) * min(scales, top) * top * harmonic(k)) * (1 + 1e-9) + 1e-12
+            assert run.cost <= theta * (eps + 2 / (1 - 1 / math.e) * min(scales, top) * top * harmonic(k)) * (1 + 1e-9) + 1e-12
     # with a positive budget many sets lose all their weight and are selected without a round
     assert rounds > (100 if budget == 0.0 else 0) and (budget != "shared" or single == rounds)
 

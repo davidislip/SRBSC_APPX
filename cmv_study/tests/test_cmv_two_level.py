@@ -89,17 +89,17 @@ def _take_free_sets(inst, uncovered, residual) -> None:
             uncovered[list(inst.set_blues[s])] = False
 
 
-def replay(inst, blocks, opt, opt_sets, eta, budgets, grid, prefer_first):
+def replay(inst, blocks, opt, opt_sets, eta, budgets, grid, prefer_first, eps=1.0):
     """Run the two-level algorithm and check every inequality of the proof of Theorem 5.3 along the run.
 
     Returns the cost.  ``opt_sets`` is an optimal cover; an uncovered blue element is assigned to
     a block of the optimal cover that contains it (to the first block first if ``prefer_first``).
+    ``eps`` is the slack of the light sets.
     """
     k = inst.n_blues
-    eps = 1.0
     overlap = block_overlap(inst, blocks)
     block_of = {s: g for g, block in enumerate(blocks) for s in block}
-    res = two_level(inst, blocks, eta=eta, budgets=budgets, grid=grid, keep_candidates=True)
+    res = two_level(inst, blocks, eta=eta, budgets=budgets, grid=grid, light_eps=eps, keep_candidates=True)
     assert inst.is_cover(res.selection)
     assert res.cost == pytest.approx(inst.cost(res.selection))
     assert sum(step.chosen.cost for step in res.steps) == pytest.approx(res.cost, abs=1e-9)
@@ -134,19 +134,25 @@ def replay(inst, blocks, opt, opt_sets, eta, budgets, grid, prefer_first):
                 if not c.step_sets and not c.light_sets:  # a block with a single live set
                     assert len(c.sets) == 1 and c.density <= theta_ref / u_star * (1 + 1e-9)
                     continue
-                # Lemma 5.1 along the call: while fewer than ceil(u*/2) elements are covered
+                # Lemma 5.1 with J_ref = ref, in every round of the call that starts with U_ref non-empty:
+                # the largest key exceeds |U_ref| / (Theta L), and the family selected satisfies (5.1)
+                ref_blues = {b for s in ref for b in inst.set_blues[s] if uncovered[b]}
+                assert u_g <= ref_blues
                 covered: set[int] = set()
                 for s in c.light_sets:
                     covered.update(b for b in inst.set_blues[s] if uncovered[b])
                 target = math.ceil(u_star / 2)
-                for key, sets in zip(c.step_keys, c.step_sets):
-                    if len(covered) >= target:
-                        break
-                    u_ref = len(u_g - covered)
-                    assert key > u_ref / (c.theta * c.n_scales) * (1 - 1e-9)
+                assert len(c.step_sets) == len(c.step_keys) == len(c.step_red_weights) == len(c.step_new_blues)
+                for r, (key, sets) in enumerate(zip(c.step_keys, c.step_sets)):
+                    u_ref = len(ref_blues - covered)
+                    if u_ref:
+                        assert key > u_ref / (c.theta * c.n_scales) * (1 - 1e-9)
+                        assert c.step_red_weights[r] <= c.a_tilde * c.theta * c.step_new_blues[r] / u_ref * (1 + 1e-9) + 1e-12
+                    before = len(covered)
                     for s in sets:
                         covered.update(b for b in inst.set_blues[s] if uncovered[b])
-                assert len(covered) >= target
+                    assert len(covered) - before == c.step_new_blues[r] >= 1
+                assert len(u_g & covered) >= target
                 # Lemma 5.2
                 alpha = 2.0 * (c.budget + eps + c.a_tilde)
                 assert c.density <= alpha * c.theta / u_star * (1 + 1e-9)
@@ -167,7 +173,7 @@ def replay(inst, blocks, opt, opt_sets, eta, budgets, grid, prefer_first):
     _take_free_sets(inst, uncovered, residual)
     assert not uncovered.any()
     if "theory" in budgets:
-        assert res.cost <= two_level_guarantee(inst, blocks, eta) * opt * (1 + 1e-9) + 1e-12
+        assert res.cost <= two_level_guarantee(inst, blocks, eta, eps) * opt * (1 + 1e-9) + 1e-12
         if worst_alpha > 0:
             assert res.cost <= overlap * (1 + eta) * worst_alpha * harmonic(k) * opt * (1 + 1e-9) + 1e-12
     return res.cost
@@ -257,15 +263,17 @@ def test_oracle_returns_a_prefix_of_the_run_with_its_exact_density():
 
 
 # --------------------------------------------------------------------------- Theorem 5.3
-@pytest.mark.parametrize("eta,budgets,grid", [
-    (1.0, ("theory",), "geometric"),
-    (1.0, ("theory",), "weights"),
-    (0.5, ("theory",), "geometric"),
-    (1.0, ("theory", 0.0), "geometric"),
-    (0.25, (0.0, 0.5), "weights"),
+@pytest.mark.parametrize("eta,budgets,grid,eps", [
+    (1.0, ("theory",), "geometric", 1.0),
+    (1.0, ("theory",), "weights", 1.0),
+    (0.5, ("theory",), "geometric", 1.0),
+    (1.0, ("theory", 0.0), "geometric", 1.0),
+    (0.25, (0.0, 0.5), "weights", 1.0),
+    (1.0, ("theory", 0.0), "geometric", 0.25),
+    (0.5, ("theory",), "weights", 0.5),
 ])
-def test_every_step_of_the_proof_on_random_two_stage_instances(eta, budgets, grid):
-    rng = random.Random(int(100 * eta) + len(budgets))
+def test_every_step_of_the_proof_on_random_two_stage_instances(eta, budgets, grid, eps):
+    rng = random.Random(int(100 * eta) + len(budgets) + int(1000 * (1.0 - eps)))
     done, optimal = 0, 0
     while done < 120:
         ts = small_two_stage(rng) if done % 3 else random_two_stage(rng)
@@ -275,7 +283,7 @@ def test_every_step_of_the_proof_on_random_two_stage_instances(eta, budgets, gri
         opt, first, second = brute_force_two_stage(ts)
         opt_sets = list(first) + [blocks[xi + 1][i] for xi, chosen in enumerate(second) for i in chosen]
         assert inst.is_cover(opt_sets) and inst.cost(opt_sets) == pytest.approx(opt)
-        cost = replay(inst, blocks, opt, opt_sets, eta, budgets, grid, prefer_first=bool(done % 2))
+        cost = replay(inst, blocks, opt, opt_sets, eta, budgets, grid, prefer_first=bool(done % 2), eps=eps)
         assert cost >= opt - 1e-9
         optimal += cost <= opt + 1e-9
         done += 1
@@ -526,9 +534,11 @@ def test_decoy_family_for_srbsc_fix():
     assert n == 1 + 2 * P + 40
     assert P == math.floor(C0 * (n - 1) ** (1.0 / 3.0) * harmonic(inst.n_blues) ** (2.0 / 3.0) - 0.01)
     optimum = milp_rbsc(inst)[0]
-    res = cmv_rbsc(inst, eta=1.0, budgets=("theory",))
-    assert all(run.cost >= lower - 1e-9 for run in res.runs)
-    assert res.cost / optimum > 0.9 * (P + 1)
+    decoys = set(range(1, 2 * P + 1))
+    for eta, prune in ((1.0, True), (0.25, True), (1.0, False)):  # the pruning of a round is not part of Algorithm 1
+        res = cmv_rbsc(inst, eta=eta, budgets=("theory",), prune_steps=prune)
+        assert res.runs and all(decoys <= set(run.selection) and run.cost >= lower - 1e-9 for run in res.runs)
+        assert res.cost / optimum > 0.9 * (P + 1)
     assert cmv_rbsc(inst, eta=1.0, budgets=(0.0,)).cost <= 1.02 * optimum
     assert two_level_srbsc_fix(fix).cover_cost <= 1.02 * optimum
     assert threshold_rule_srbsc_fix(fix).cost <= 1.02 * optimum
@@ -542,8 +552,9 @@ def test_rows_and_columns_cost_every_budget_the_classical_logarithm(p):
     assert shared_set_count(inst) == 0
     assert solve_srbsc_fix_enumeration(fix)[0] == pytest.approx(2.0) if p <= 4 else True
     assert milp_rbsc(inst)[0] == pytest.approx(2.0)
-    for eta, budgets in ((1.0, ("theory", 0.0)), (0.25, (0.0, 0.25, 1.0, "theory")), (0.5, (3.0, 30.0))):
-        res = cmv_rbsc(inst, eta=eta, budgets=budgets)
+    for eta, budgets, prune in ((1.0, ("theory", 0.0), True), (0.25, (0.0, 0.25, 1.0, "theory"), True),
+                                (0.5, (3.0, 30.0), True), (1.0, ("theory", 0.0), False), (0.5, (0.3, 3.0), False)):
+        res = cmv_rbsc(inst, eta=eta, budgets=budgets, prune_steps=prune)
         assert res.cost == pytest.approx(float(p))
         assert all(run.cost >= p - 1e-9 for run in res.runs)
     assert two_level_srbsc_fix(fix).cost == pytest.approx(float(p))
@@ -557,9 +568,10 @@ def test_aggregation_and_exclusion_gadgets_cost_every_guess_and_budget(n1):
     inst = fix.to_rbsc()
     assert milp_rbsc(inst)[0] == pytest.approx(info["optimum"])
     assert info["lower"] == info["optimum"] + min(info["extra1"], info["extra2"])
-    for eta, budgets in ((1.0, ("theory", 0.0)), (0.25, (0.0, 0.25, 1.0, "theory")),
-                         (0.5, (0.05, 0.5, 2.0, 5.0, 20.0, 100.0))):
-        res = cmv_rbsc(inst, eta=eta, budgets=budgets)
+    for eta, budgets, prune in ((1.0, ("theory", 0.0), True), (0.25, (0.0, 0.25, 1.0, "theory"), True),
+                                (0.5, (0.05, 0.5, 2.0, 5.0, 20.0, 100.0), True),
+                                (1.0, ("theory", 0.0, 0.5, 5.0), False)):
+        res = cmv_rbsc(inst, eta=eta, budgets=budgets, prune_steps=prune)
         # Proposition 4.6 is about the decision that a cover encodes, which costs at most as much as the cover
         assert res.runs and all(
             fix.cost(fix.first_stage_of(run.selection)) >= info["lower"] - 1e-9 for run in res.runs

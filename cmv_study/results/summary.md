@@ -226,7 +226,7 @@ Random 2S-SRBSC instances with 4 first-stage sets and 5 second-stage sets per sc
 
 ## fix_families
 
-SRBSC-FIX families of Section 4.5: first-stage cost divided by the optimum.  Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 offered as well.  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  single: Algorithm 1 with budget 0 and single sets as candidates of a round.  -- : not run (size).
+SRBSC-FIX families of Section 4.5: first-stage cost divided by the optimum.  Columns: GREEDY-RBSC, LP-RBSC, the threshold rule; Algorithm 1 on the whole reduced instance with the budget of Theorem 3.5 only, with budget 0 only (guesses spaced by 2), and with the grid of budgets 0, 1/4, 1 and that of Theorem 3.5 (guesses spaced by 1.25); the two-level algorithm with the budget of Algorithm 2, and with budget 0 offered as well.  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  single: Algorithm 1 with budget 0 and single sets as candidates of a round.  -- : not run (size).  Optima: mixed-integer programming, except rows-columns 10, gadgets 12, gadgets 16 (closed form of Section 4.5; the MILP was not run).
 
 | family | n | N | GREEDY | LP | threshold | A* | A = 0 | grid | wide | single | two-level | two-level, +0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

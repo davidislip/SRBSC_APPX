@@ -316,7 +316,18 @@ def fix_families_table():
         one = part.iloc[0]
         ratio = part.set_index("algorithm")["ratio"]
         rows.append([family, str(int(one["n"])), str(int(one["N"]))] + [ratio_cell(ratio, a) for a in order])
-    return header, rows, bool(d["opt_proved"].all())
+    # where the optimum comes from: the MILP (proved, or best known at the time limit) or the closed form
+    one = d.drop_duplicates(["family", "size"])
+    source = one["opt_source"] if "opt_source" in one else pd.Series("milp", index=one.index)
+    mask = source == "closed form"
+    closed = [f"{family} {int(size)}" for family, size in zip(one.loc[mask, "family"], one.loc[mask, "size"])]
+    note = "  Optima: mixed-integer programming"
+    if closed:
+        note += ", except " + ", ".join(closed) + " (closed form of Section 4.5; the MILP was not run)"
+    note += "."
+    if not bool(one.loc[source == "milp", "opt_proved"].all()):
+        note += "  Some of the MILP optima are best known values (time limit)."
+    return header, rows, note
 
 
 def two_level_guarantees_table():
@@ -424,7 +435,7 @@ def main() -> None:
         notes["fix_families"] = ("SRBSC-FIX families of Section 4.5: first-stage cost divided by the optimum.  " + block_note
                                  + "  wide: the cheapest cover over fourteen budgets and guesses spaced by 1.5.  "
                                  "single: Algorithm 1 with budget 0 and single sets as candidates of a round.  "
-                                 "-- : not run (size)." + ("" if fix_families[2] else "  Some optima are best known values (time limit)."))
+                                 "-- : not run (size)." + fix_families[2])
     tables["two_level_guarantees"] = two_level_guarantees_table()
     notes["two_level_guarantees"] = ("Proved ratios for 2S-SRBSC with n = n_max = M first- and second-stage sets, M blue elements per "
                                      "scenario and every set shared: Corollary 4.1(c) (Algorithm 1 on the reduced instance, guess equal to "

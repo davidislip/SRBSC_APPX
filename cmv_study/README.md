@@ -59,7 +59,7 @@ Corollary 5.5).
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r ../corrected/requirements.txt
-python -m pytest                                    # the test suite, a few seconds
+python -m pytest                                    # the test suite, about a minute
 python experiments/run_pilot.py --family thesis --reps 10 --workers 3 --out results/pilot_thesis.csv
 python experiments/run_pilot.py --family algorithm7 --reps 10 --workers 3 --out results/pilot_algorithm7.csv
 python experiments/run_structured.py                # families, planted instances, random search
@@ -72,6 +72,18 @@ python experiments/make_report.py --tex-dir "<thesis repo>/3. rbsc_appx_cmv/tabl
 The costs in the result files are deterministic and are reproduced exactly by these commands; the
 running times are not.  `make_report.py` writes `results/summary.md`; give `--summary <file>` to
 write the summary elsewhere, for instance to compare it with the one in the repository.
+
+The pseudo-code of the write-up leaves ties open (which bundle a round takes, which family a
+step of the two-level algorithm takes), and the cost of a cover depends on how they are broken.
+The implementation's rule is fixed: the bundle of smallest index; the shortest initial part of
+a run; the first candidate in the order of the blocks, then of the guesses, then of the budgets
+(Section 6 of the write-up).  Another admissible rule can return another cost.
+
+In `results/fix_families.csv` the column `opt_source` says where the optimum of an instance
+comes from: `milp` (then `opt_proved` says whether the solver proved it) or `closed form` (the
+value derived in Section 4.5, used where the mixed-integer program is not run).  In
+`two_stage_families.csv` the optimum is always the closed form, and `opt_verified` says whether
+the mixed-integer program confirmed it.
 
 The pilot regenerates the SRBSC-FIX instances of the chapter from the same seeds and reads
 the exact optimum and the costs of the three existing algorithms from
@@ -124,4 +136,14 @@ of it on the largest instances of the gadget family.
   2 to 80 scenarios, the two-level algorithm with budget 0 offered is no better than
   Algorithm 1 with a grid of budgets (mean ratios 1.03 to 1.07 against 1.01 to 1.06) and
   slower (3 seconds against 0.4 at 80 scenarios); LP-RBSC is optimal on 56 of the 60
-  instances.
+  instances.  With its own budget alone the two-level algorithm solves no linear program on
+  these instances (the budget leaves every set of a block light) and has mean ratios 1.07 to
+  1.13.
+
+## How this was checked
+
+The record of the reviews of the write-up and of this code, with what each found, is in the
+thesis repository, `3. rbsc_appx_cmv/README.md`.  In short: the code and the write-up were
+written by an AI assistant; automated referees re-derived the proofs, wrote their own
+implementations of the algorithms from the pseudo-code and compared them with this one; no
+person has read the proofs.

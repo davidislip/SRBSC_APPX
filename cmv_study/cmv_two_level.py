@@ -144,6 +144,10 @@ class DensityCandidate:
     light_sets: list[int] = field(default_factory=list)
     step_sets: list[list[int]] = field(default_factory=list)
     step_keys: list[float] = field(default_factory=list)
+    step_red_weights: list[float] = field(default_factory=list)
+    """Per round: the weight, over the red elements alive in the round's bin, of the family it selected."""
+    step_new_blues: list[int] = field(default_factory=list)
+    """Per round: the number of blue elements it covered for the first time."""
     prefix_costs: list[float] = field(default_factory=list)
     prefix_covered: list[int] = field(default_factory=list)
 
@@ -245,6 +249,8 @@ class _BlockView:
             light_sets=[to_global[p] for p in run.light_sets],
             step_sets=[[to_global[p] for p in step.sets] for step in run.steps],
             step_keys=[step.best_key for step in run.steps],
+            step_red_weights=[step.red_weight for step in run.steps],
+            step_new_blues=[step.new_blues for step in run.steps],
             prefix_costs=prefix_costs, prefix_covered=prefix_covered,
         )
 

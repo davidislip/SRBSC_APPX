@@ -16,10 +16,11 @@ Run from the ``cmv_study`` folder::
 
     python experiments/run_two_stage.py --study families scenarios fix
 
-Algorithms (all on the reduced instance; a cover is charged the objective value of the
-decision it encodes):
+Algorithms (all but the threshold rule on the reduced instance; a cover is charged the
+objective value of the decision it encodes):
 
-``greedy``, ``lp``, ``threshold``  the chapter's three algorithms;
+``greedy``, ``lp``                 GREEDY-RBSC and LP-RBSC of the chapter, on the reduced instance;
+``threshold``                      the chapter's threshold rule, on the stochastic instance;
 ``cmv_th``    Algorithm 1 with the budget of Theorem 3.5 only (the configuration that carries
               the guarantee of Corollary 4.1), guesses ``lb 2^i``;
 ``cmv0``      Algorithm 1 with budget 0, guesses ``lb 2^i``;
@@ -231,15 +232,17 @@ def study_fix(max_gadget: int, wide_gadget: int, two_limit: int) -> pd.DataFrame
         instances.append(("gadgets", dict(size=n1, P=math.nan), fix, info["optimum"], info["lower"]))
     for family, params, fix, opt, lower in instances:
         rbsc, blocks = fix.to_rbsc(), srbsc_fix_blocks(fix)
-        proved = True
+        # opt_proved: the MILP ran and proved its value optimal.  Where it is not run (large instances)
+        # the optimum is the closed form of Section 4.5 of the write-up: opt_source says which.
+        proved, source = False, "closed form"
         if opt is None or rbsc.n_sets <= 4000:
             (exact, _, info), _ = timed(lambda: milp_rbsc(rbsc, time_limit=300.0))
-            proved = bool(info.get("status") == 0)
+            proved, source = bool(info.get("status") == 0), "milp"
             assert opt is None or abs(exact - opt) <= 1e-6 * max(1.0, opt), (family, params, exact, opt)
             opt = exact
         charge = lambda cover: fix.cost(fix.first_stage_of(cover))  # noqa: E731
         base = dict(family=family, **params, n=fix.n_sets, N=fix.n_blue_pairs, shared=shared_set_count(rbsc),
-                    opt=opt, opt_proved=proved, lower=lower)
+                    opt=opt, opt_proved=proved, opt_source=source, lower=lower)
         skip = ("greedy", "lp") if rbsc.n_sets > 10000 else ()  # minutes each on the largest gadget instance
         results = run_algorithms(rbsc, blocks, charge, lambda: threshold_rule_srbsc_fix(fix).cost,
                                  skip=skip, two_limit=two_limit)
