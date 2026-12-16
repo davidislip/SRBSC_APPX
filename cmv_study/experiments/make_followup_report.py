@@ -324,8 +324,8 @@ def s1_tables():
         cost = wide(part, ["scenarios", "n", "rep"])
         for other in ("greedy", "lp"):
             by = cost.groupby(level=["scenarios", "n"]).apply(lambda x: versus(x["cmvgrid"], x[other]))
-            facts.append(f"{S1_FAMILY[family]} {problem}: grid better/equal/worse than {other} by (scenarios, n): "
-                         + "; ".join(f"{k}: {v}" for k, v in by.items()))
+            facts.append(f"{S1_FAMILY[family]} {problem}: grid better/equal/worse than {other}: all {versus(cost['cmvgrid'], cost[other])}; "
+                         f"by (scenarios, n): " + "; ".join(f"{k}: {v}" for k, v in by.items()))
         one = part[part["algorithm"] == "greedy"]
         facts.append(f"{S1_FAMILY[family]} {problem}: source of the optimum: {one['opt_source'].fillna('').replace('', 'none').value_counts().to_dict()}; "
                      f"reduced instance, mean sets / red / blue elements by n at 20 scenarios: "
@@ -335,6 +335,26 @@ def s1_tables():
         facts.append(f"{S1_FAMILY[family]} {problem}: LP-RBSC attains its own lower bound (cost <= value) on "
                      f"{int((lp['cost'] <= lp['lp_value'] * (1 + 1e-7)).sum())} of {len(lp)}; rows of its linear program by n at 20 scenarios: "
                      + "; ".join(f"{n}: {fmt(x['lp_rows'].mean(), 0)}" for n, x in lp[lp["scenarios"] == 20].groupby("n")))
+        # the configuration of the theorem: is its budget still large enough to exclude every shared red element?
+        th = part[part["algorithm"] == "cmv_th"]
+        facts.append(f"{S1_FAMILY[family]} {problem}: A* solves no linear program on {int((th['lps'] == 0).sum())} of {len(th)} instances "
+                     f"(mean {fmt(th['lps'].mean(), 1)}, largest {fmt(th['lps'].max(), 0)}), makes no round on "
+                     f"{int((th['rounds'] == 0).sum())}, and returns the cover of a run with budget 0 on "
+                     f"{int((th['best_budget'] == 0).sum())}")
+        # the rounds and the time of the grid configuration
+        grid = part[part["algorithm"] == "cmvgrid"]
+        seconds = part.pivot_table(index=["scenarios", "n", "rep"], columns="algorithm", values="seconds", aggfunc="first")
+        at20 = seconds[seconds.index.get_level_values("scenarios") == 20]
+        facts.append(
+            f"{S1_FAMILY[family]} {problem}, grid at 20 scenarios by n: share of the rounds that select two sets or more: "
+            + "; ".join(f"{n}: {fmt(100 * x['multi_set_rounds'].sum() / max(x['rounds'].sum(), 1), 1)}%"
+                        for n, x in grid[grid["scenarios"] == 20].groupby("n"))
+            + "; median of seconds of the grid / seconds of LP-RBSC: "
+            + "; ".join(f"{n}: {fmt((x['cmvgrid'] / x['lp']).median(), 1)}" for n, x in at20.groupby(level="n"))
+            + "; of the grid / GREEDY-RBSC: "
+            + "; ".join(f"{n}: {fmt((x['cmvgrid'] / x['greedy']).median(), 0)}" for n, x in at20.groupby(level="n"))
+            + f"; largest seconds of the grid {fmt(seconds['cmvgrid'].max(), 0)}, of LP-RBSC {fmt(seconds['lp'].max(), 0)}, "
+              f"of GREEDY-RBSC {fmt(seconds['greedy'].max(), 1)}")
     return (header, ruled), (header2, rule(rows2)), (header3, rule(rows3)), facts
 
 
