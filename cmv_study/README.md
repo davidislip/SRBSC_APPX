@@ -26,10 +26,10 @@ Everything is open source: Python, NumPy, SciPy (HiGHS), pandas.  The package `s
 | `cmv_rbsc.py` | the algorithm for weighted RBSC: `cmv_cover` (one guess of the optimum, one exclusion budget) and `cmv_rbsc` (grid of guesses and budgets); the two budgets that carry a proved ratio and the ratios themselves (`theory_budget` with `theorem_guarantee`, `shared_budget` with `exclusion_guarantee`) |
 | `cmv_stochastic.py` | `cmv_srbsc_fix` (SRBSC-FIX and RRBSC) and `cmv_two_stage` (general 2S-SRBSC) |
 | `cmv_two_level.py` | the two-level algorithm of Section 5: `density_oracle` (Algorithm 2: Algorithm 1 inside one block, for a guess of that block's cost, keeping an initial part of the run), `two_level` (Algorithm 3: greedy over blocks and guesses), `two_level_two_stage`, `two_level_srbsc_fix`, and the proved ratio (`two_level_guarantee`) |
-| `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances; the SRBSC-FIX families of Section 4.5 (`decoy_srbsc_fix`, `rows_and_columns`, `aggregation_exclusion`); the two-stage families of Section 5.5 (`decoy_two_stage`, `hub_two_stage`, `combined_two_stage`) |
-| `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum; replays of the proofs of the lower bounds on small members of the families |
-| `experiments/` | `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `run_two_stage.py`, `make_report.py` |
-| `results/` | result files and `summary.md` |
+| `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances; the SRBSC-FIX families of Section 4.5 (`decoy_srbsc_fix`, `rows_and_columns`, `aggregation_exclusion`); the two-stage families of Section 5.5 (`decoy_two_stage`, `hub_two_stage`, `combined_two_stage`); the random families of the follow-up studies (`sparse_srbsc_fix`, `planted_srbsc_fix`, `random_two_stage_family`) |
+| `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum; replays of the proofs of the lower bounds on small members of the families; tests of the generators and helpers of the follow-up studies |
+| `experiments/` | Section 7: `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `run_two_stage.py`, `make_report.py`.  Section 8 (follow-up studies): `run_s1_many_sets.py`, `run_s2_planted.py`, `run_s4_robust.py`, `run_s5_two_stage.py`, `run_s6_guesses.py`, `run_s7_in_situ.py`, `run_s8_penalties.py`, `run_s9_anytime.py`, their shared helpers `followup_common.py`, and `make_followup_report.py` |
+| `results/` | result files, `summary.md` (Section 7) and `summary_followup.md` (Section 8) |
 
 ## The algorithm in one paragraph
 
