@@ -101,6 +101,77 @@ Facts:
 * A* on Family A, equal (200 instances): 0 linear programs; 393 runs with a positive budget, of which 393 make no round and return every set that the guess keeps; 10 runs with budget 0, of which 10 have bundles of one set only; the returned cover comes from a run with budget 0 on 10 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 200
 * A* on Family A, skewed (200 instances): 0 linear programs; 386 runs with a positive budget, of which 386 make no round and return every set that the guess keeps; 11 runs with budget 0, of which 11 have bundles of one set only; the returned cover comes from a run with budget 0 on 11 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 200
 
+## s6_lists
+
+S6, lists of guesses with budget 0: mean number of guesses that give a cover, number of instances on which none does, median (mean) gap of the cover that is cheapest in the reduced instance, number of instances on which the list attains the best objective value of the finest grid, mean number of linear programs and mean seconds.
+
+| family | guesses | number | no cover | gap (%) | as good as the fine grid | LPs | seconds |
+|---|---|---|---|---|---|---|---|
+| T | factor 2 | 6.0 | 0 | 6.3 (13.5) | 78 of 200 | 56 | 0.312 |
+| T | factor 1.5 | 9.3 | 0 | 0.4 (3.2) | 137 of 200 | 82 | 0.365 |
+| T | factor 1.25 | 15.8 | 0 | 0.0 (2.4) | 162 of 200 | 154 | 0.674 |
+| T | factor 1.1 | 34.8 | 0 | 0.0 (1.8) | 180 of 200 | 354 | 1.510 |
+| T | factor 1.05 | 66.6 | 0 | 0.0 (1.5) | 200 of 200 | 694 | 3.020 |
+| T | set weights | 10.7 | 0 | 0.0 (2.2) | 156 of 200 | 592 | 2.555 |
+| T | LP value | 4.0 | 0 | 1.3 (4.2) | 126 of 200 | 83 | 0.433 |
+| T | costs of the three | 2.7 | 0 | 2.3 (5.6) | 112 of 200 | 62 | 0.340 |
+| T | LP value and costs | 6.6 | 0 | 1.2 (3.7) | 136 of 200 | 146 | 0.773 |
+| T | the optimum | 1.0 | 0 | 5.7 (9.6) | 86 of 200 | 59 | 0.299 |
+| A | factor 2 | 5.1 | 0 | 5.0 (10.6) | 94 of 200 | 11 | 0.034 |
+| A | factor 1.5 | 7.7 | 0 | 0.0 (3.3) | 151 of 200 | 28 | 0.077 |
+| A | factor 1.25 | 12.7 | 0 | 0.0 (2.5) | 164 of 200 | 50 | 0.134 |
+| A | factor 1.1 | 27.9 | 0 | 0.0 (2.0) | 186 of 200 | 117 | 0.310 |
+| A | factor 1.05 | 53.1 | 0 | 0.0 (1.4) | 200 of 200 | 219 | 0.577 |
+| A | set weights | 8.6 | 0 | 0.0 (1.6) | 186 of 200 | 133 | 0.334 |
+| A | LP value | 4.0 | 0 | 0.0 (4.5) | 137 of 200 | 24 | 0.072 |
+| A | costs of the three | 2.2 | 0 | 0.0 (6.1) | 122 of 200 | 20 | 0.056 |
+| A | LP value and costs | 6.1 | 0 | 0.0 (4.1) | 145 of 200 | 44 | 0.127 |
+| A | the optimum | 1.0 | 0 | 1.8 (7.5) | 109 of 200 | 13 | 0.032 |
+
+Facts:
+
+* With budget 0 the cover that is cheapest in the reduced instance has the smallest objective value on every instance and list: the two ways of ranking the covers coincide.
+* Family T (200 instances): the single guess OPT attains the best value of the fine grid on 86 and is cheaper on 1; a best guess lies below OPT on 122; guesses of the fine grid: median 67, median ratio of the largest to the smallest 25.0; median of lb / OPT 0.10, of ub / OPT 2.30, of LP value / OPT 1.00
+* Family A (200 instances): the single guess OPT attains the best value of the fine grid on 109 and is cheaper on 1; a best guess lies below OPT on 140; guesses of the fine grid: median 54, median ratio of the largest to the smallest 13.3; median of lb / OPT 0.13, of ub / OPT 1.53, of LP value / OPT 1.00
+* Family T, fine grid: distinct objective values along the grid: median 7.5; the value rises 4 times and falls 6 times as the guess grows (medians); largest / smallest value along the grid: median 2.24; guesses within 10% of OPT (4.2 per instance, 200 instances): mean gap of the best 4.5, of the worst 30.9; mean gap of the best guess of the grid 1.49
+* Family T, fine grid: guesses below 0.5 OPT are 47% of the grid; without them the best value is lost on 0 instances (mean loss 0.00%); guesses below 0.7 OPT are 57% of the grid; without them the best value is lost on 7 instances (mean loss 0.27%)
+* Family A, fine grid: distinct objective values along the grid: median 5.0; the value rises 3 times and falls 4 times as the guess grows (medians); largest / smallest value along the grid: median 1.50; guesses within 10% of OPT (3.9 per instance, 200 instances): mean gap of the best 5.2, of the worst 20.2; mean gap of the best guess of the grid 1.45
+* Family A, fine grid: guesses below 0.5 OPT are 48% of the grid; without them the best value is lost on 5 instances (mean loss 0.09%); guesses below 0.7 OPT are 61% of the grid; without them the best value is lost on 22 instances (mean loss 0.67%)
+
+## s6_curve
+
+S6, fine grid of guesses (factor 1.05, budget 0): median (quartiles) of the lowest and of the highest guess that gives the best objective value of the grid, divided by the optimum; share of the guesses that give the best value, and a value within 1% of it; number of instances on which every best guess is more than one step of the grid below the optimum, and above it.
+
+| family | n | instances | lowest / OPT | highest / OPT | best (%) | within 1% (%) | all below | all above |
+|---|---|---|---|---|---|---|---|---|
+| T | 3 | 40 | 1.01 (0.89--1.03) | 2.02 (1.36--2.24) | 19 | 20 | 2 | 1 |
+| T | 5 | 40 | 0.98 (0.88--1.03) | 1.93 (1.21--2.32) | 14 | 16 | 0 | 5 |
+| T | 10 | 40 | 0.87 (0.72--1.03) | 1.71 (1.07--2.25) | 19 | 20 | 6 | 9 |
+| T | 15 | 40 | 0.82 (0.65--0.97) | 1.45 (0.84--2.20) | 14 | 15 | 14 | 6 |
+| T | 20 | 40 | 0.77 (0.66--1.07) | 1.18 (0.87--2.30) | 12 | 13 | 15 | 10 |
+| T | all | 200 | 0.91 (0.72--1.03) | 1.67 (1.05--2.28) | 15 | 17 | 37 | 31 |
+| A | 3 | 40 | 0.97 (0.81--1.02) | 1.31 (1.06--1.90) | 30 | 31 | 4 | 0 |
+| A | 5 | 40 | 0.83 (0.48--1.02) | 1.08 (1.00--1.67) | 32 | 34 | 7 | 2 |
+| A | 10 | 40 | 0.72 (0.51--0.92) | 1.09 (0.93--1.47) | 28 | 30 | 11 | 1 |
+| A | 15 | 40 | 0.76 (0.59--0.96) | 1.00 (0.82--1.41) | 27 | 28 | 18 | 4 |
+| A | 20 | 40 | 0.64 (0.50--0.90) | 1.02 (0.75--1.40) | 23 | 25 | 13 | 4 |
+| A | all | 200 | 0.78 (0.55--1.01) | 1.07 (0.93--1.62) | 28 | 29 | 53 | 11 |
+
+## s6_profile
+
+S6, fine grid of guesses (factor 1.05, budget 0): the gap by band of guess / OPT.  instances: instances with a guess in the band that gives a cover; a guess: mean over these instances of the mean gap (%) of the guesses in the band; best guess: mean of the smallest gap in the band.
+
+| guess / OPT | T: instances | a guess | best guess | A: instances | a guess | best guess |
+|---|---|---|---|---|---|---|
+| below 0.35 | 185 | 134.4 | 121.1 | 163 | 58.1 | 49.0 |
+| 0.35--0.5 | 194 | 106.2 | 86.8 | 183 | 49.1 | 42.7 |
+| 0.5--0.7 | 197 | 59.7 | 34.3 | 190 | 31.6 | 21.4 |
+| 0.7--0.9 | 199 | 30.3 | 19.7 | 192 | 19.5 | 12.0 |
+| 0.9--1.1 | 200 | 17.2 | 4.5 | 200 | 12.7 | 5.2 |
+| 1.1--1.4 | 200 | 14.3 | 7.2 | 161 | 13.0 | 7.9 |
+| 1.4--2 | 198 | 13.2 | 6.1 | 119 | 15.9 | 9.4 |
+| above 2 | 150 | 13.6 | 7.7 | 62 | 14.2 | 8.2 |
+
 ## s7_in_situ
 
 S7, Algorithm 1 with the guess equal to the optimum: medians over the instances.  cost and bound are divided by the optimum; progress: largest w u / (Theta b) of a round; the last columns are the geometric means over the rounds of the factors by which the inequalities of the analysis are slack (LP/L: the factor of the linear program divided by the number of scales).  A dash: fewer than half of the runs have a round with red weight.

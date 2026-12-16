@@ -468,8 +468,8 @@ def s6_tables():
                      "on every instance and list: the two ways of ranking the covers coincide.")
     curve = d[d["kind"] == "curve"].copy()
     curve["x"] = curve["theta"] / curve["opt"]
-    header2 = ["family", "$n$", "instances", "lowest best guess / OPT", "highest best guess / OPT", "best (\\%)",
-               "within 1\\% (\\%)", "below OPT", "above OPT"]
+    header2 = ["family", "$n$", "instances", "lowest / OPT", "highest / OPT", "best (\\%)", "within 1\\% (\\%)",
+               "all below", "all above"]
     rows2, stats = [], []
     for key, part in curve.groupby(index, sort=False):
         best = part["fs_cost"].min()
@@ -498,7 +498,48 @@ def s6_tables():
             f"median of lb / OPT {fmt((d[d['kind'] == 'list'].groupby(index)['lb'].first() / d[d['kind'] == 'list'].groupby(index)['opt'].first()).loc[family].median(), 2)}, "
             f"of ub / OPT {fmt((d[d['kind'] == 'list'].groupby(index)['ub'].first() / d[d['kind'] == 'list'].groupby(index)['opt'].first()).loc[family].median(), 2)}, "
             f"of LP value / OPT {fmt((d[d['kind'] == 'list'].groupby(index)['lp_value'].first() / d[d['kind'] == 'list'].groupby(index)['opt'].first()).loc[family].median(), 2)}")
-    return (header, rows[:-1]), (header2, rows2[:-1]), facts
+    # the objective value as a function of the guess: bands of guess / OPT
+    curve["gap"] = 100.0 * (curve["fs_cost"] / curve["opt"] - 1.0)
+    edges = [0.0, 0.35, 0.5, 0.7, 0.9, 1.1, 1.4, 2.0, np.inf]
+    labels = ["below $0.35$", "$0.35$--$0.5$", "$0.5$--$0.7$", "$0.7$--$0.9$", "$0.9$--$1.1$", "$1.1$--$1.4$", "$1.4$--$2$",
+              "above $2$"]
+    curve["band"] = pd.cut(curve["x"], edges, labels=labels)
+    header3 = ["guess / OPT"]
+    columns = []
+    for family, fam in curve.groupby("family", sort=False):
+        per = fam.groupby(index + ["band"], observed=True)["gap"].agg(["mean", "min"]).reset_index()
+        by = per.groupby("band", observed=False).agg(instances=("mean", "size"), typical=("mean", "mean"), best=("min", "mean"))
+        header3 += [f"{FAMILY_NAME[family]}: instances", "a guess", "best guess"]
+        columns.append([[str(int(by.loc[b, "instances"])), fmt(by.loc[b, "typical"], 1), fmt(by.loc[b, "best"], 1)] for b in labels])
+
+        def shape(p):
+            v = p.sort_values("theta")["fs_cost"].to_numpy()
+            dv, tol = np.diff(v), 1e-9 * max(v.max(), 1.0)
+            return pd.Series(dict(distinct=len(np.unique(np.round(v / v.min(), 9))), up=int((dv > tol).sum()),
+                                  down=int((dv < -tol).sum()), spread=v.max() / v.min()))
+
+        shapes = fam.groupby(index).apply(shape)
+        near = fam[(fam["x"] >= 0.9) & (fam["x"] <= 1.1)].groupby(index)["gap"].agg(["min", "max", "size"])
+        facts.append(
+            f"Family {FAMILY_NAME[family]}, fine grid: distinct objective values along the grid: median {fmt(shapes['distinct'].median(), 1)}; "
+            f"the value rises {fmt(shapes['up'].median(), 0)} times and falls {fmt(shapes['down'].median(), 0)} times as the guess "
+            f"grows (medians); largest / smallest value along the grid: median {fmt(shapes['spread'].median(), 2)}; guesses within "
+            f"10% of OPT ({fmt(near['size'].mean(), 1)} per instance, {len(near)} instances): mean gap of the best {fmt(near['min'].mean(), 1)}, "
+            f"of the worst {fmt(near['max'].mean(), 1)}; mean gap of the best guess of the grid {fmt(fam.groupby(index)['gap'].min().mean(), 2)}")
+        # what the lower part of the range contributes
+        parts = []
+        for cut in (0.5, 0.7):
+            lost, share, loss = 0, [], []
+            for _, p in fam.groupby(index):
+                best, upper = p["fs_cost"].min(), p[p["x"] >= cut]["fs_cost"].min()
+                lost += int(not upper <= best * (1 + TOL))
+                share.append((p["x"] < cut).mean())
+                loss.append(100.0 * (upper / best - 1.0))
+            parts.append(f"guesses below {cut} OPT are {fmt(100 * np.mean(share), 0)}% of the grid; without them the best value is "
+                         f"lost on {lost} instances (mean loss {fmt(np.mean(loss), 2)}%)")
+        facts.append(f"Family {FAMILY_NAME[family]}, fine grid: " + "; ".join(parts))
+    rows3 = [[label] + [cell for column in columns for cell in column[i]] for i, label in enumerate(labels)]
+    return (header, rows[:-1]), (header2, rows2[:-1]), facts, (header3, rows3)
 
 
 # --------------------------------------------------------------------------- S7: the analysis in situ
@@ -714,6 +755,9 @@ def main() -> None:
             "guess that gives the best objective value of the grid, divided by the optimum; share of the guesses that give the best "
             "value, and a value within 1% of it; number of instances on which every best guess is more than one step of the grid "
             "below the optimum, and above it.", 2)
+        add("s6_profile", s6[3], "S6, fine grid of guesses (factor 1.05, budget 0): the gap by band of guess / OPT.  instances: "
+            "instances with a guess in the band that gives a cover; a guess: mean over these instances of the mean gap (%) of the "
+            "guesses in the band; best guess: mean of the smallest gap in the band.")
     s7 = s7_table()
     if s7 is not None:
         add("s7_in_situ", s7[:2], "S7, Algorithm 1 with the guess equal to the optimum: medians over the instances.  cost and bound are "
