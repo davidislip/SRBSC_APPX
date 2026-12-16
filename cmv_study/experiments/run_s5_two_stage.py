@@ -7,8 +7,9 @@ and a second-stage set containing a red element of its scenario with probability
 three values of ``sigma`` are the same apart from ``sigma``.  The algorithms and the protocol
 are those of ``run_two_stage.py`` (Section 7.3 of the write-up): all but the threshold rule run
 on the reduced instance, and a cover is charged the objective value of the decision it
-encodes.  The exact solver is the mixed-integer program of the reduced instance with a time
-limit.
+encodes.  One configuration is added, ``cmvgrid0``: the guesses of the grid with budget 0
+alone, so that the comparison with ``cmvgrid`` shows what the positive budgets add.  The
+exact solver is the mixed-integer program of the reduced instance with a time limit.
 
 Run from the ``cmv_study`` folder::
 
@@ -24,6 +25,7 @@ from followup_common import DEFAULT_WORKERS, ROOT, TOL, run_tasks, timed
 from run_two_stage import run_algorithms
 from srbsc import milp_rbsc, threshold_rule_two_stage
 
+from cmv_rbsc import cmv_rbsc
 from cmv_two_level import two_stage_blocks
 from families import random_two_stage_family
 
@@ -45,6 +47,9 @@ def run_one(task: dict) -> list[dict]:
         proved = info["status"] == 0
         charge = lambda cover: ts.cost(*ts.split_cover(cover))  # noqa: E731
         results = run_algorithms(rbsc, blocks, charge, lambda: threshold_rule_two_stage(ts)[0])
+        # the guesses of the grid with budget 0 alone: what the positive budgets of the grid add
+        res, t = timed(lambda: cmv_rbsc(rbsc, objective=charge, keep_runs=False, eta=0.25, budgets=(0.0,)))
+        results["cmvgrid0"] = (charge(res.selection), t)
         best = min([value] + [cost for cost, _ in results.values()])
         assert not proved or best >= value - TOL * max(1.0, value), (task, sigma, best, value)
         base = dict(n=n, n_xi=n_xi, sigma=sigma, red_share=share, scenarios=N_SCENARIOS, seed=seed, sets=rbsc.n_sets,

@@ -91,6 +91,13 @@ def s3_gap_table(full):
         facts.append(f"Family {FAMILY_NAME[family]}: seconds of the grid, median by n: " + ", ".join(
             f"{int(n)}: {fmt(t, 2)}" for n, t in d.groupby("n")["time_cmvgrid"].median().items())
             + f"; largest {fmt(d['time_cmvgrid'].max(), 1)}; total {fmt(d['time_cmvgrid'].sum() / 60, 1)} minutes.")
+        positive = d[["cmvgrid_b025_cost", "cmvgrid_b1_cost"]].min(axis=1)
+        counts = {int(n): versus(positive[d["n"] == n], d.loc[d["n"] == n, "cmvgrid_b0_cost"]) for n in sorted(d["n"].unique())}
+        facts.append(f"Family {FAMILY_NAME[family]}: better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0 "
+                     f"(best objective value over the guesses): all {versus(positive, d['cmvgrid_b0_cost'])}; by n: "
+                     + "; ".join(f"{n}: {v}" for n, v in counts.items())
+                     + f"; covers of the grid: median {fmt(d['cmvgrid_runs'].median(), 0)}, range {int(d['cmvgrid_runs'].min())} to "
+                     f"{int(d['cmvgrid_runs'].max())}; linear programs at n = 20: median {fmt(d.loc[d['n'] == 20, 'cmvgrid_lps'].median(), 0)}")
     return header, rows[:-1], facts
 
 
@@ -354,10 +361,19 @@ def s5_table():
         rows.append(["all", "all", "", "", "", f"$\\sigma = {fmt(sigma, 0)}$"] + [fmt(w[a].mean(), 3) for a in S5_ORDER])
     cost = wide(d, index)
     w = wide(d, index, "ratio")
-    for a, b in (("two0", "cmvgrid"), ("two0", "greedy"), ("two0", "cmv0"), ("two", "cmv_th"), ("cmvgrid", "greedy"),
-                 ("cmvgrid", "lp"), ("two0", "threshold")):
+    pairs = [("two0", "cmvgrid"), ("two0", "greedy"), ("two0", "cmv0"), ("two", "cmv_th"), ("cmvgrid", "greedy"),
+             ("cmvgrid", "lp"), ("two0", "threshold"), ("cmvgrid", "threshold"), ("greedy", "threshold"), ("lp", "threshold")]
+    if "cmvgrid0" in cost:  # the grid against its guesses with budget 0 alone: what the positive budgets add
+        pairs.append(("cmvgrid", "cmvgrid0"))
+    for a, b in pairs:
         by = cost.groupby(level="n_xi").apply(lambda x: versus(x[a], x[b]))
         facts.append(f"{a} better/equal/worse than {b}: all {versus(cost[a], cost[b])}; by n_xi: " + "; ".join(f"{k}: {v}" for k, v in by.items()))
+    if "cmvgrid0" in cost:
+        by = w.groupby(level=["n_xi", "red_share"])[["cmvgrid0", "cmvgrid"]].mean()
+        facts.append("mean ratio of the grid with budget 0 alone / of the grid, by (n_xi, share): " + "; ".join(
+            f"{k}: {fmt(r['cmvgrid0'], 3)} / {fmt(r['cmvgrid'], 3)}" for k, r in by.iterrows()))
+    by = w.groupby(level="n")[S5_ORDER].mean()
+    facts.append("mean ratio by n: " + "; ".join(f"{k}: " + ", ".join(f"{a} {fmt(r[a], 3)}" for a in S5_ORDER) for k, r in by.iterrows()))
     seconds = wide(d, index, "seconds")
     facts.append("mean seconds by n_xi: " + "; ".join(
         f"{k}: " + ", ".join(f"{a} {fmt(x[a].mean(), 2)}" for a in S5_ORDER) for k, x in seconds.groupby(level="n_xi")))
