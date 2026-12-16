@@ -17,6 +17,9 @@ __all__ = [
     "decoy_srbsc_fix",
     "rows_and_columns",
     "aggregation_exclusion",
+    "sparse_srbsc_fix",
+    "planted_srbsc_fix",
+    "random_two_stage_family",
 ]
 
 _C0 = (2.0 / (1.0 - 1.0 / math.e)) ** (2.0 / 3.0)
@@ -339,3 +342,142 @@ def aggregation_exclusion(n1: int):
     info = dict(n1=n1, k1=k1, k2=k2, pin_weight=pin_weight, optimum=float(optimum), extra1=float(extra1),
                 extra2=float(extra2), lower=float(optimum + min(extra1, extra2)))
     return builder.build(), info
+
+
+# --------------------------------------------------------------------------- families of the follow-up studies
+def sparse_srbsc_fix(
+    rng: random.Random,
+    n_sets: int,
+    n_scenarios: int,
+    *,
+    elements_per_set: float = 0.5,
+    max_size: int = 6,
+    p_max: float = 0.2,
+    p_drop: float = 0.1,
+    penalty_multiplier: float = 2.0,
+) -> SRBSCFix:
+    """A sparse random SRBSC-FIX family whose ground set grows with the number of first-stage sets (study S1).
+
+    ``round(elements_per_set * n_sets)`` elements.  Element ``e`` is blue in a scenario with
+    probability ``p_e``, drawn once uniformly from ``[0, p_max]``, and red otherwise.  A base
+    set has between 2 and ``max_size`` elements drawn without replacement, and its realisation
+    in a scenario keeps every element with probability ``1 - p_drop``.  The scenarios are
+    equally likely and the penalty is ``penalty_multiplier`` times the average number of red
+    elements of a set in a scenario, as in the families of the chapter.  With the default
+    values an element lies in about eight base sets, whatever ``n_sets``.
+    """
+    n_elem = max(max_size, round(elements_per_set * n_sets))
+    p_blue = [rng.uniform(0.0, p_max) for _ in range(n_elem)]
+    blues = [[e for e in range(n_elem) if rng.random() < p_blue[e]] for _ in range(n_scenarios)]
+    reds = [sorted(set(range(n_elem)) - set(b)) for b in blues]
+    base = [rng.sample(range(n_elem), rng.randint(2, max_size)) for _ in range(n_sets)]
+    sets = [[[e for e in members if rng.random() >= p_drop] for _ in range(n_scenarios)] for members in base]
+    red_sets = [set(r) for r in reds]
+    counts = [len(red_sets[xi].intersection(sets[j][xi])) for j in range(n_sets) for xi in range(n_scenarios)]
+    penalty = penalty_multiplier * sum(counts) / len(counts)
+    return SRBSCFix([1.0 / n_scenarios] * n_scenarios, reds, blues, sets, penalty)
+
+
+def planted_srbsc_fix(
+    rng: random.Random,
+    n_vertices: int,
+    edge_prob: float,
+    planted: int,
+    n_blues: int,
+    *,
+    n_scenarios: int = 1,
+    keep: float = 1.0,
+    skew: float = 0.0,
+    penalty_factor: float | None = None,
+    ell: int | None = None,
+):
+    """Planted Min k-Union instances as stochastic instances (study S2).
+
+    The graph, the planted clique and the blue elements of an edge are those of
+    ``planted_min_union`` (same draws for the same ``rng``).  The first-stage sets are the
+    edges.  Every vertex is a red element of every scenario; in a scenario an edge contains
+    each of its two endpoints with probability ``keep``, independently.  Blue element ``b``
+    belongs to one scenario, drawn uniformly, and an edge that has ``b`` contains it there.
+    The scenario probabilities are proportional to ``u^skew + 0.001`` for uniform ``u``
+    (equal for ``skew = 0``).  With one scenario and ``keep = 1`` the instance is the
+    unweighted RBSC instance of ``planted_min_union``, as an RRBSC instance.
+
+    ``penalty_factor = None`` gives the robust problem (every blue element must be covered).
+    Otherwise the penalty is ``mu = penalty_factor * C / B``, where ``C`` is the red mass of
+    the planted solution and ``B`` the probability mass of the blue elements: paying every
+    penalty then costs ``penalty_factor`` times the planted solution.
+
+    Returns ``(instance, planted_edges, planted_cost)``; the planted cost is the objective
+    value of the clique edges, which cover every blue element.
+    """
+    rbsc, in_clique = planted_min_union(rng, n_vertices, edge_prob, planted, n_blues, ell)
+    edges = [tuple(members) for members in rbsc.set_reds]
+    if n_scenarios == 1 or skew == 0:
+        probs = [1.0 / n_scenarios] * n_scenarios
+    else:
+        raw = [rng.random() ** skew + 1e-3 for _ in range(n_scenarios)]
+        probs = [x / sum(raw) for x in raw]
+    home = [rng.randrange(n_scenarios) for _ in range(n_blues)]
+    reds = [[("v", v) for v in range(n_vertices)] for _ in range(n_scenarios)]
+    blues = [[("b", b) for b in range(n_blues) if home[b] == xi] for xi in range(n_scenarios)]
+    sets = []
+    for e, (u, v) in enumerate(edges):
+        per_scenario = []
+        for xi in range(n_scenarios):
+            members = [("v", w) for w in (u, v) if keep >= 1.0 or rng.random() < keep]
+            members += [("b", b) for b in rbsc.set_blues[e] if home[b] == xi]
+            per_scenario.append(members)
+        sets.append(per_scenario)
+    robust = SRBSCFix(probs, reds, blues, sets, math.inf)
+    planted_cost = robust.cost(in_clique)
+    if penalty_factor is None:
+        return robust, in_clique, planted_cost
+    blue_mass = sum(probs[home[b]] for b in range(n_blues))
+    return robust.with_penalty(penalty_factor * planted_cost / blue_mass), in_clique, planted_cost
+
+
+def random_two_stage_family(
+    rng: random.Random,
+    n: int,
+    n_xi: int,
+    n_scenarios: int,
+    sigma: float,
+    *,
+    red_share: float = 0.3,
+    first_share: float = 0.12,
+) -> TwoStageSRBSC:
+    """Random 2S-SRBSC instances with ``n`` first-stage and ``n_xi`` second-stage sets per scenario (study S5).
+
+    The first stage has 3 red and 2 blue elements, each in a first-stage set with probability
+    0.4.  A scenario has ``max(8, round(1.2 n_xi))`` red and ``max(6, n_xi)`` blue elements; a
+    first-stage set contains each of them with probability ``first_share``; a second-stage set
+    contains a red element with probability ``red_share`` and a blue element with probability
+    0.3.  A blue element that no set contains is put into one set drawn at random (a
+    first-stage set for a first-stage element, a second-stage set of its scenario otherwise).
+    The scenario probabilities are proportional to ``u + 0.001`` for uniform ``u``.  For
+    ``n = 4``, ``n_xi = 5`` and ``red_share = 0.3`` the distribution of a scenario is that of
+    the random instances of Section 7.3, apart from the scenario probabilities and ``sigma``.
+    """
+    reds0 = [f"r{i}" for i in range(3)]
+    blues0 = [f"b{i}" for i in range(2)]
+    sets0 = [set(e for e in reds0 + blues0 if rng.random() < 0.4) for _ in range(n)]
+    for b in blues0:
+        if not any(b in s for s in sets0):
+            sets0[rng.randrange(n)].add(b)
+    n_red, n_blue = max(8, round(1.2 * n_xi)), max(6, n_xi)
+    reds, blues, sets, recourse = [], [], [[] for _ in range(n)], []
+    for _ in range(n_scenarios):
+        r = [f"r{i}" for i in range(n_red)]
+        b = [f"b{i}" for i in range(n_blue)]
+        first = [set(e for e in r + b if rng.random() < first_share) for _ in range(n)]
+        rec = [set(e for e in r if rng.random() < red_share) | set(e for e in b if rng.random() < 0.3)
+               for _ in range(n_xi)]
+        for e in b:
+            if not any(e in s for s in first + rec):
+                rec[rng.randrange(n_xi)].add(e)
+        reds.append(r), blues.append(b), recourse.append(rec)
+        for j in range(n):
+            sets[j].append(first[j])
+    raw = [rng.random() + 1e-3 for _ in range(n_scenarios)]
+    probs = [x / sum(raw) for x in raw]
+    return TwoStageSRBSC(reds0, blues0, sets0, probs, reds, blues, sets, recourse, sigma=float(sigma))
