@@ -15,6 +15,7 @@ from families import planted_min_union, planted_srbsc_fix, random_two_stage_fami
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import followup_common as common  # noqa: E402
+import inspect_theory_budget as inspection  # noqa: E402
 import run_s7_in_situ as in_situ  # noqa: E402
 
 
@@ -177,3 +178,23 @@ def test_factors_of_the_analysis_multiply_to_the_slack_of_the_progress_bound(bud
         if rec["rounds_with_factors"]:
             product = math.prod(rec[f] for f in ("f_derand", "f_cover", "f_red", "f_lp", "f_degree"))
             assert product >= 1.0  # geometric means of factors that are at least one
+
+
+def test_inspection_of_the_budget_of_the_theorem():
+    """The record of ``inspect_theory_budget`` on a penalty instance and on its robust version."""
+    fix = common.chapter_instance("thesis", 10, 10, 0)
+    rec = inspection.inspect(fix)
+    assert rec["runs"] == rec["positive"] + rec["zero"] and rec["lps"] == 0
+    assert rec["positive_all_kept"] <= rec["positive_no_round"] <= rec["positive"]
+    assert rec["zero_single"] <= rec["zero"]
+    assert 0 <= rec["first_sets"] <= fix.n_sets and rec["cover_sets"] <= fix.n_sets + fix.n_blue_pairs
+    opt, _ = solve_srbsc_fix_enumeration(fix)
+    assert rec["cost"] >= opt - 1e-9 and rec["do_nothing"] >= opt - 1e-9
+    # a run with a positive budget that makes no round and returns the sets it keeps, on this instance
+    assert rec["positive_all_kept"] >= 1
+    robust = common.robust_version(fix, random.Random(1))
+    rec = inspection.inspect(robust)
+    assert math.isnan(rec["do_nothing"]) and rec["cover_sets"] == rec["first_sets"]
+    assert rec["cost"] <= rec["threshold_cost"] + 1e-9 or not rec["same_as_threshold"]
+    if rec["same_as_threshold"]:
+        assert abs(rec["cost"] - rec["threshold_cost"]) <= 1e-9
