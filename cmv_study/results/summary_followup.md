@@ -1,5 +1,179 @@
 # Results of the follow-up studies S1 to S9
 
+## s1_ratios
+
+S1, many first-stage sets: mean cost divided by the best known cost.  optimum: instances whose optimum is known; bound: mean of best known cost / lower bound.  Family T is the chapter's, S the sparse one.
+
+| family | problem | |Xi| | n | instances | optimum | bound | LP-RBSC | GREEDY | threshold | A* | A = 0 | grid |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T | SRBSC-FIX | 20 | 30 | 10 | 10 | 1.08 | 1.162 | 1.023 | 1.158 | 2.188 | 1.149 | 1.024 |
+| T | SRBSC-FIX | 20 | 40 | 10 | 10 | 1.10 | 1.274 | 1.033 | 1.223 | 2.188 | 1.147 | 1.038 |
+| T | SRBSC-FIX | 20 | 80 | 5 | 0 | 1.27 | 1.306 | 1.019 | 1.206 | 2.174 | 1.120 | 1.016 |
+| T | SRBSC-FIX | 20 | 160 | 5 | 1 | 1.36 | 1.288 | 1.003 | 1.204 | 1.790 | 1.130 | 1.002 |
+| T | SRBSC-FIX | 20 | 320 | 5 | 0 | 1.49 | 1.555 | 1.008 | 1.437 | 2.333 | 1.136 | 1.030 |
+| T | SRBSC-FIX | 20 | 640 | 5 | 0 | 1.73 | 1.545 | 1.023 | 1.341 | 2.450 | 1.099 | 1.027 |
+| T | SRBSC-FIX | 40 | 30 | 10 | 10 | 1.09 | 1.178 | 1.016 | 1.164 | 2.028 | 1.123 | 1.039 |
+| T | SRBSC-FIX | 40 | 40 | 10 | 10 | 1.14 | 1.144 | 1.041 | 1.179 | 2.083 | 1.142 | 1.034 |
+| T | SRBSC-FIX | 40 | 80 | 3 | 0 | 1.31 | 1.178 | 1.004 | 1.118 | 1.717 | 1.075 | 1.029 |
+| T | SRBSC-FIX | 40 | 160 | 3 | 0 | 1.33 | 1.467 | 1.000 | 1.165 | 1.813 | 1.082 | 1.030 |
+| T | RRBSC | 20 | 30 | 5 | 5 | 1.00 | 1.186 | 1.050 | 1.161 | 1.161 | 1.077 | 1.048 |
+| T | RRBSC | 20 | 40 | 5 | 5 | 1.00 | 1.228 | 1.105 | 1.310 | 1.310 | 1.169 | 1.075 |
+| T | RRBSC | 20 | 80 | 5 | 0 | 1.31 | 1.260 | 1.020 | 1.213 | 1.213 | 1.082 | 1.008 |
+| T | RRBSC | 20 | 160 | 5 | 0 | 1.37 | 1.542 | 1.009 | 1.349 | 1.349 | 1.123 | 1.023 |
+| T | RRBSC | 20 | 320 | 5 | 0 | 1.52 | 1.531 | 1.017 | 1.468 | 1.468 | 1.112 | 1.022 |
+| T | RRBSC | 20 | 640 | 5 | 0 | 1.73 | 1.545 | 1.012 | 1.440 | 1.440 | 1.164 | 1.025 |
+| T | RRBSC | 40 | 30 | 5 | 5 | 1.00 | 1.154 | 1.045 | 1.128 | 1.128 | 1.063 | 1.026 |
+| T | RRBSC | 40 | 40 | 5 | 5 | 1.00 | 1.164 | 1.022 | 1.152 | 1.152 | 1.069 | 1.027 |
+| T | RRBSC | 40 | 80 | 3 | 0 | 1.32 | 1.151 | 1.005 | 1.134 | 1.134 | 1.056 | 1.013 |
+| T | RRBSC | 40 | 160 | 3 | 0 | 1.45 | 1.284 | 1.004 | 1.215 | 1.215 | 1.170 | 1.054 |
+| S | SRBSC-FIX | 20 | 40 | 5 | 5 | 1.00 | 1.000 | 1.011 | 1.137 | 1.213 | 1.054 | 1.012 |
+| S | SRBSC-FIX | 20 | 80 | 5 | 3 | 1.03 | 1.013 | 1.056 | 1.254 | 1.283 | 1.089 | 1.054 |
+| S | SRBSC-FIX | 20 | 160 | 5 | 3 | 1.01 | 1.122 | 1.024 | 1.147 | 1.195 | 1.067 | 1.066 |
+| S | SRBSC-FIX | 20 | 320 | 5 | 0 | 1.06 | 1.255 | 1.000 | 1.136 | 1.167 | 1.048 | 1.030 |
+| S | SRBSC-FIX | 20 | 640 | 5 | 0 | 1.07 | 1.354 | 1.000 | 1.135 | 1.178 | 1.041 | 1.016 |
+| S | SRBSC-FIX | 40 | 40 | 3 | 3 | 1.00 | 1.000 | 1.055 | 1.118 | 1.178 | 1.061 | 1.051 |
+| S | SRBSC-FIX | 40 | 80 | 3 | 0 | 1.05 | 1.221 | 1.000 | 1.076 | 1.154 | 1.068 | 1.056 |
+| S | SRBSC-FIX | 40 | 160 | 3 | 0 | 1.03 | 1.045 | 1.025 | 1.101 | 1.152 | 1.058 | 1.030 |
+| S | SRBSC-FIX | 40 | 320 | 3 | 1 | 1.04 | 1.107 | 1.006 | 1.097 | 1.124 | 1.048 | 1.041 |
+| S | RRBSC | 20 | 40 | 5 | 5 | 1.00 | 1.240 | 1.126 | 1.370 | 1.354 | 1.081 | 1.051 |
+| S | RRBSC | 20 | 80 | 5 | 0 | 1.11 | 1.159 | 1.033 | 1.262 | 1.262 | 1.042 | 1.003 |
+| S | RRBSC | 20 | 160 | 5 | 0 | 1.12 | 1.137 | 1.021 | 1.339 | 1.337 | 1.048 | 1.003 |
+| S | RRBSC | 20 | 320 | 5 | 0 | 1.14 | 1.151 | 1.008 | 1.269 | 1.269 | 1.030 | 1.010 |
+| S | RRBSC | 20 | 640 | 5 | 0 | 1.12 | 1.145 | 1.000 | 1.290 | 1.290 | 1.041 | 1.034 |
+| S | RRBSC | 40 | 40 | 3 | 3 | 1.00 | 1.105 | 1.105 | 1.196 | 1.196 | 1.065 | 1.015 |
+| S | RRBSC | 40 | 80 | 3 | 0 | 1.07 | 1.086 | 1.033 | 1.110 | 1.110 | 1.033 | 1.000 |
+| S | RRBSC | 40 | 160 | 3 | 0 | 1.09 | 1.064 | 1.028 | 1.117 | 1.117 | 1.017 | 1.000 |
+| S | RRBSC | 40 | 320 | 3 | 0 | 1.12 | 1.066 | 1.004 | 1.117 | 1.117 | 1.012 | 1.008 |
+
+Facts:
+
+* T fix: grid better/equal/worse than greedy: all (20, 17, 29); by (scenarios, n): (20, 30): (3, 3, 4); (20, 40): (2, 4, 4); (20, 80): (1, 1, 3); (20, 160): (1, 3, 1); (20, 320): (2, 0, 3); (20, 640): (3, 0, 2); (40, 30): (2, 3, 5); (40, 40): (5, 2, 3); (40, 80): (1, 0, 2); (40, 160): (0, 1, 2)
+* T fix: grid better/equal/worse than lp: all (60, 5, 1); by (scenarios, n): (20, 30): (8, 2, 0); (20, 40): (9, 0, 1); (20, 80): (5, 0, 0); (20, 160): (4, 1, 0); (20, 320): (5, 0, 0); (20, 640): (5, 0, 0); (40, 30): (9, 1, 0); (40, 40): (9, 1, 0); (40, 80): (3, 0, 0); (40, 160): (3, 0, 0)
+* T fix: source of the optimum: 'chapter': 40, 'none': 25, 'lower bound attained': 1; reduced instance, mean sets / red / blue elements by n at 20 scenarios: 30: 69 / 200 / 39; 40: 74 / 200 / 34; 80: 118 / 200 / 38; 160: 198 / 200 / 38; 320: 356 / 200 / 36; 640: 680 / 200 / 40
+* T fix: LP-RBSC attains its own lower bound (cost <= value) on 6 of 66; rows of its linear program by n at 20 scenarios: 30: 6234; 40: 5688; 80: 6219; 160: 6059; 320: 5934; 640: 6401
+* T fix: the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: all (29, 26, 11); n <= 40: (16, 18, 6); n >= 160: (8, 6, 4); the grid cheaper than its budget 0 alone on 29 of 66
+* T fix: A* solves no linear program on 66 of 66 instances (mean 0.0, largest 0), makes no round on 0, and returns the cover of a run with budget 0 on 38
+* T fix, grid at 20 scenarios by n: share of the rounds that select two sets or more: 30: 2.1%; 40: 2.6%; 80: 3.7%; 160: 3.9%; 320: 6.6%; 640: 9.0%; median of seconds of the grid / seconds of LP-RBSC: 30: 22.5; 40: 34.7; 80: 31.3; 160: 36.2; 320: 40.4; 640: 32.0; of the grid / GREEDY-RBSC: 30: 808; 40: 1112; 80: 1042; 160: 1109; 320: 929; 640: 812; largest seconds of the grid 1083, of LP-RBSC 35, of GREEDY-RBSC 0.6
+* T rr: grid better/equal/worse than greedy: all (22, 5, 19); by (scenarios, n): (20, 30): (2, 0, 3); (20, 40): (3, 1, 1); (20, 80): (4, 0, 1); (20, 160): (2, 1, 2); (20, 320): (3, 0, 2); (20, 640): (3, 1, 1); (40, 30): (2, 1, 2); (40, 40): (1, 1, 3); (40, 80): (1, 0, 2); (40, 160): (1, 0, 2)
+* T rr: grid better/equal/worse than lp: all (45, 0, 1); by (scenarios, n): (20, 30): (5, 0, 0); (20, 40): (4, 0, 1); (20, 80): (5, 0, 0); (20, 160): (5, 0, 0); (20, 320): (5, 0, 0); (20, 640): (5, 0, 0); (40, 30): (5, 0, 0); (40, 40): (5, 0, 0); (40, 80): (3, 0, 0); (40, 160): (3, 0, 0)
+* T rr: source of the optimum: 'none': 26, 'milp': 20; reduced instance, mean sets / red / blue elements by n at 20 scenarios: 30: 30 / 158 / 42; 40: 40 / 166 / 34; 80: 80 / 162 / 38; 160: 160 / 162 / 38; 320: 320 / 164 / 36; 640: 640 / 160 / 40
+* T rr: LP-RBSC attains its own lower bound (cost <= value) on 1 of 46; rows of its linear program by n at 20 scenarios: 30: 6637; 40: 5641; 80: 6180; 160: 6021; 320: 5898; 640: 6361
+* T rr: the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: all (25, 12, 9); n <= 40: (12, 5, 3); n >= 160: (9, 6, 3); the grid cheaper than its budget 0 alone on 25 of 46
+* T rr: A* solves no linear program on 46 of 46 instances (mean 0.0, largest 0), makes no round on 46, and returns the cover of a run with budget 0 on 0
+* T rr, grid at 20 scenarios by n: share of the rounds that select two sets or more: 30: 42.6%; 40: 41.1%; 80: 46.9%; 160: 43.5%; 320: 60.4%; 640: 55.3%; median of seconds of the grid / seconds of LP-RBSC: 30: 29.6; 40: 39.5; 80: 55.3; 160: 50.7; 320: 50.2; 640: 51.2; of the grid / GREEDY-RBSC: 30: 2192; 40: 1949; 80: 2149; 160: 1392; 320: 1230; 640: 1105; largest seconds of the grid 1277, of LP-RBSC 29, of GREEDY-RBSC 0.6
+* S fix: grid better/equal/worse than greedy: all (5, 4, 28); by (scenarios, n): (20, 40): (1, 3, 1); (20, 80): (2, 0, 3); (20, 160): (0, 0, 5); (20, 320): (0, 0, 5); (20, 640): (0, 0, 5); (40, 40): (1, 1, 1); (40, 80): (0, 0, 3); (40, 160): (1, 0, 2); (40, 320): (0, 0, 3)
+* S fix: grid better/equal/worse than lp: all (18, 2, 17); by (scenarios, n): (20, 40): (0, 2, 3); (20, 80): (1, 0, 4); (20, 160): (1, 0, 4); (20, 320): (5, 0, 0); (20, 640): (5, 0, 0); (40, 40): (0, 0, 3); (40, 80): (3, 0, 0); (40, 160): (1, 0, 2); (40, 320): (2, 0, 1)
+* S fix: source of the optimum: 'none': 22, 'milp': 8, 'lower bound attained': 7; reduced instance, mean sets / red / blue elements by n at 20 scenarios: 40: 79 / 400 / 39; 80: 169 / 800 / 89; 160: 309 / 1600 / 149; 320: 632 / 3200 / 312; 640: 1281 / 6400 / 641
+* S fix: LP-RBSC attains its own lower bound (cost <= value) on 15 of 37; rows of its linear program by n at 20 scenarios: 40: 9987; 80: 30191; 160: 58195; 320: 127117; 640: 262291
+* S fix: the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: all (5, 31, 1); n <= 40: (0, 8, 0); n >= 160: (3, 18, 0); the grid cheaper than its budget 0 alone on 5 of 37
+* S fix: A* solves no linear program on 35 of 37 instances (mean 1.0, largest 22), makes no round on 0, and returns the cover of a run with budget 0 on 32
+* S fix, grid at 20 scenarios by n: share of the rounds that select two sets or more: 40: 2.4%; 80: 2.9%; 160: 3.3%; 320: 3.8%; 640: 4.2%; median of seconds of the grid / seconds of LP-RBSC: 40: 23.1; 80: 19.6; 160: 13.8; 320: 10.6; 640: 7.9; of the grid / GREEDY-RBSC: 40: 340; 80: 338; 160: 175; 320: 120; 640: 51; largest seconds of the grid 271, of LP-RBSC 128, of GREEDY-RBSC 6.8
+* S rr: grid better/equal/worse than greedy: all (27, 0, 10); by (scenarios, n): (20, 40): (5, 0, 0); (20, 80): (4, 0, 1); (20, 160): (5, 0, 0); (20, 320): (3, 0, 2); (20, 640): (0, 0, 5); (40, 40): (3, 0, 0); (40, 80): (3, 0, 0); (40, 160): (3, 0, 0); (40, 320): (1, 0, 2)
+* S rr: grid better/equal/worse than lp: all (37, 0, 0); by (scenarios, n): (20, 40): (5, 0, 0); (20, 80): (5, 0, 0); (20, 160): (5, 0, 0); (20, 320): (5, 0, 0); (20, 640): (5, 0, 0); (40, 40): (3, 0, 0); (40, 80): (3, 0, 0); (40, 160): (3, 0, 0); (40, 320): (3, 0, 0)
+* S rr: source of the optimum: 'none': 29, 'milp': 8; reduced instance, mean sets / red / blue elements by n at 20 scenarios: 40: 40 / 361 / 39; 80: 80 / 711 / 89; 160: 160 / 1451 / 149; 320: 320 / 2888 / 312; 640: 640 / 5759 / 641
+* S rr: LP-RBSC attains its own lower bound (cost <= value) on 0 of 37; rows of its linear program by n at 20 scenarios: 40: 9948; 80: 30102; 160: 58046; 320: 126805; 640: 261693
+* S rr: the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: all (19, 11, 7); n <= 40: (5, 2, 1); n >= 160: (9, 6, 6); the grid cheaper than its budget 0 alone on 19 of 37
+* S rr: A* solves no linear program on 37 of 37 instances (mean 0.0, largest 0), makes no round on 37, and returns the cover of a run with budget 0 on 0
+* S rr, grid at 20 scenarios by n: share of the rounds that select two sets or more: 40: 59.2%; 80: 60.2%; 160: 64.6%; 320: 68.0%; 640: 70.4%; median of seconds of the grid / seconds of LP-RBSC: 40: 50.7; 80: 44.3; 160: 38.6; 320: 37.2; 640: 17.5; of the grid / GREEDY-RBSC: 40: 1487; 80: 1867; 160: 1371; 320: 2016; 640: 1213; largest seconds of the grid 385, of LP-RBSC 49, of GREEDY-RBSC 0.4
+* T fix (66 instances): (weight of the red elements that lie in two sets or more) / (best known cost): median 1.26, largest 3.71; by n, with the median of A*: 30: 1.22 and 128; 40: 1.19 and 139; 80: 1.25 and 188; 160: 1.37 and 251; 320: 1.48 and 341; 640: 1.44 and 484
+* T rr (46 instances): (weight of the red elements that lie in two sets or more) / (best known cost): median 1.24, largest 2.25; by n, with the median of A*: 30: 1.17 and 93; 40: 1.20 and 119; 80: 1.20 and 175; 160: 1.37 and 251; 320: 1.47 and 341; 640: 1.48 and 484
+* S fix (37 instances): (weight of the red elements that lie in two sets or more) / (best known cost): median 1.62, largest 2.10; by n, with the median of A*: 40: 1.71 and 137; 80: 1.47 and 221; 160: 1.71 and 332; 320: 1.61 and 505; 640: 1.63 and 745
+* S rr (37 instances): (weight of the red elements that lie in two sets or more) / (best known cost): median 1.26, largest 1.50; by n, with the median of A*: 40: 1.32 and 117; 80: 1.20 and 193; 160: 1.27 and 295; 320: 1.23 and 455; 640: 1.30 and 677
+* A* on Family T, fix (66 instances): 0 linear programs; 291 runs with a positive budget, of which 262 make no round and return every set that the guess keeps; 174 runs with budget 0, of which 174 have bundles of one set only; the returned cover comes from a run with budget 0 on 38 instances and from the smallest guess on 23; it has the first-stage sets of the threshold rule on 2; the excluded weight is at most 19% of a positive budget A* Theta; A* of the 66 instances with a positive budget: median 148, range 97 to 509; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 30: 0 / 4 / 77, 40: 0 / 11 / 87, 80: 0 / 5 / 37, 160: 0 / 3 / 37, 320: 0 / 4 / 28, 640: 0 / 2 / 25
+* A* on Family T, rr (46 instances): 0 linear programs; 145 runs with a positive budget, of which 145 make no round and return every set that the guess keeps; 0 runs with budget 0, of which 0 have bundles of one set only; the returned cover comes from a run with budget 0 on 0 instances and from the smallest guess on 46; it has the first-stage sets of the threshold rule on 45; the excluded weight is at most 10% of a positive budget A* Theta; A* of the 46 instances with a positive budget: median 169, range 86 to 509; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 30: 0 / 0 / 29, 40: 0 / 0 / 30, 80: 0 / 0 / 24, 160: 0 / 0 / 25, 320: 0 / 0 / 17, 640: 0 / 0 / 20
+* A* on Family S, fix (37 instances): 38 linear programs; 219 runs with a positive budget, of which 203 make no round and return every set that the guess keeps; 120 runs with budget 0, of which 120 have bundles of one set only; the returned cover comes from a run with budget 0 on 32 instances and from the smallest guess on 19; it has the first-stage sets of the threshold rule on 5; the excluded weight is at most 19% of a positive budget A* Theta; A* of the 37 instances with a positive budget: median 330, range 133 to 747; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 40: 0 / 0 / 32, 80: 0 / 0 / 40, 160: 0 / 1 / 49, 320: 0 / 10 / 58, 640: 38 / 5 / 40
+* A* on Family S, rr (37 instances): 0 linear programs; 199 runs with a positive budget, of which 199 make no round and return every set that the guess keeps; 0 runs with budget 0, of which 0 have bundles of one set only; the returned cover comes from a run with budget 0 on 0 instances and from the smallest guess on 37; it has the first-stage sets of the threshold rule on 10; the excluded weight is at most 11% of a positive budget A* Theta; A* of the 37 instances with a positive budget: median 293, range 114 to 679; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 40: 0 / 0 / 31, 80: 0 / 0 / 39, 160: 0 / 0 / 45, 320: 0 / 0 / 49, 640: 0 / 0 / 35
+
+## s1_lps
+
+S1, the grid configuration of Algorithm 1: means of the number of covers, of linear programs solved, of rounds and of the number of sets of the bundle of a round; the largest bundle; median seconds of the grid, of LP-RBSC and of GREEDY-RBSC.  (The LaTeX table has the rows with 20 scenarios only.)
+
+| family | problem | |Xi| | n | covers | LPs | rounds | sets of a bundle | largest | seconds | LP-RBSC | GREEDY |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T | SRBSC-FIX | 20 | 30 | 71 | 1799 | 1261 | 1.1 | 16 | 10.1 | 0.5 | 0.01 |
+| T | SRBSC-FIX | 20 | 40 | 69 | 2357 | 1115 | 1.1 | 23 | 18.8 | 0.5 | 0.02 |
+| T | SRBSC-FIX | 20 | 80 | 70 | 3952 | 1078 | 1.2 | 20 | 44.7 | 1.1 | 0.05 |
+| T | SRBSC-FIX | 20 | 160 | 70 | 5889 | 932 | 1.3 | 22 | 130.9 | 3.0 | 0.12 |
+| T | SRBSC-FIX | 20 | 320 | 70 | 8433 | 775 | 1.5 | 32 | 256.1 | 7.3 | 0.28 |
+| T | SRBSC-FIX | 20 | 640 | 72 | 9978 | 770 | 1.8 | 38 | 456.3 | 16.9 | 0.54 |
+| T | SRBSC-FIX | 40 | 30 | 80 | 3696 | 3111 | 1.0 | 14 | 38.6 | 2.3 | 0.02 |
+| T | SRBSC-FIX | 40 | 40 | 85 | 5366 | 3501 | 1.1 | 19 | 99.0 | 3.5 | 0.04 |
+| T | SRBSC-FIX | 40 | 80 | 83 | 7599 | 2982 | 1.1 | 14 | 280.9 | 5.9 | 0.08 |
+| T | SRBSC-FIX | 40 | 160 | 84 | 12754 | 2817 | 1.1 | 19 | 660.5 | 27.4 | 0.29 |
+| T | RRBSC | 20 | 30 | 19 | 2298 | 42 | 5.1 | 22 | 13.2 | 0.5 | 0.01 |
+| T | RRBSC | 20 | 40 | 21 | 2459 | 43 | 5.2 | 25 | 22.0 | 0.4 | 0.01 |
+| T | RRBSC | 20 | 80 | 24 | 5078 | 62 | 5.7 | 38 | 65.5 | 1.1 | 0.03 |
+| T | RRBSC | 20 | 160 | 28 | 6436 | 69 | 5.9 | 27 | 134.3 | 2.8 | 0.10 |
+| T | RRBSC | 20 | 320 | 30 | 8558 | 74 | 8.5 | 52 | 281.4 | 7.4 | 0.24 |
+| T | RRBSC | 20 | 640 | 35 | 10752 | 94 | 7.8 | 51 | 657.7 | 16.3 | 0.53 |
+| T | RRBSC | 40 | 30 | 20 | 6076 | 46 | 5.5 | 18 | 41.6 | 2.0 | 0.01 |
+| T | RRBSC | 40 | 40 | 20 | 5665 | 48 | 5.4 | 23 | 62.7 | 3.0 | 0.02 |
+| T | RRBSC | 40 | 80 | 23 | 10185 | 58 | 7.3 | 32 | 381.8 | 5.4 | 0.06 |
+| T | RRBSC | 40 | 160 | 28 | 17408 | 83 | 6.8 | 41 | 1224.0 | 22.9 | 0.23 |
+| S | SRBSC-FIX | 20 | 40 | 73 | 2613 | 1681 | 1.1 | 11 | 6.5 | 0.3 | 0.02 |
+| S | SRBSC-FIX | 20 | 80 | 86 | 8583 | 3807 | 1.2 | 13 | 22.1 | 1.2 | 0.07 |
+| S | SRBSC-FIX | 20 | 160 | 95 | 17609 | 6747 | 1.2 | 14 | 43.9 | 3.2 | 0.22 |
+| S | SRBSC-FIX | 20 | 320 | 109 | 41041 | 14701 | 1.2 | 13 | 120.1 | 12.4 | 0.98 |
+| S | SRBSC-FIX | 20 | 640 | 122 | 84308 | 31445 | 1.2 | 16 | 251.8 | 32.9 | 4.21 |
+| S | SRBSC-FIX | 40 | 40 | 85 | 3006 | 4668 | 1.0 | 15 | 8.0 | 2.2 | 0.04 |
+| S | SRBSC-FIX | 40 | 80 | 100 | 12289 | 10497 | 1.1 | 11 | 52.1 | 12.3 | 0.29 |
+| S | SRBSC-FIX | 40 | 160 | 111 | 25619 | 20149 | 1.1 | 17 | 82.5 | 33.3 | 1.10 |
+| S | SRBSC-FIX | 40 | 320 | 123 | 56144 | 39564 | 1.1 | 14 | 171.3 | 112.9 | 3.90 |
+| S | RRBSC | 20 | 40 | 34 | 4013 | 113 | 4.0 | 11 | 10.6 | 0.2 | 0.01 |
+| S | RRBSC | 20 | 80 | 45 | 13205 | 266 | 4.6 | 13 | 34.0 | 0.7 | 0.02 |
+| S | RRBSC | 20 | 160 | 58 | 29010 | 569 | 4.5 | 14 | 72.0 | 1.7 | 0.05 |
+| S | RRBSC | 20 | 320 | 69 | 63907 | 1269 | 4.8 | 14 | 191.9 | 5.2 | 0.10 |
+| S | RRBSC | 20 | 640 | 80 | 125810 | 2889 | 4.9 | 16 | 333.9 | 19.5 | 0.32 |
+| S | RRBSC | 40 | 40 | 33 | 6225 | 132 | 4.1 | 16 | 18.0 | 1.2 | 0.01 |
+| S | RRBSC | 40 | 80 | 44 | 23980 | 313 | 4.4 | 12 | 91.0 | 5.0 | 0.03 |
+| S | RRBSC | 40 | 160 | 53 | 44623 | 677 | 4.6 | 17 | 115.8 | 12.0 | 0.04 |
+| S | RRBSC | 40 | 320 | 68 | 108063 | 1571 | 4.5 | 14 | 305.9 | 43.6 | 0.15 |
+
+## s1_budgets
+
+S1, the grid by exclusion budget: mean of (smallest objective value of the budget over the guesses) / (best known cost), and the number of instances on which the better of the budgets 1/4 and 1 is cheaper than, equal to, dearer than budget 0.  (The LaTeX table has the rows with 20 scenarios only.)
+
+| family | problem | |Xi| | n | 0 | 1/4 | 1 | A* | + | = | - |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T | SRBSC-FIX | 20 | 30 | 1.027 | 1.036 | 1.051 | 1.177 | 1 | 6 | 3 |
+| T | SRBSC-FIX | 20 | 40 | 1.046 | 1.048 | 1.052 | 1.265 | 4 | 6 | 0 |
+| T | SRBSC-FIX | 20 | 80 | 1.041 | 1.019 | 1.046 | 1.258 | 3 | 2 | 0 |
+| T | SRBSC-FIX | 20 | 160 | 1.034 | 1.037 | 1.004 | 1.372 | 3 | 1 | 1 |
+| T | SRBSC-FIX | 20 | 320 | 1.062 | 1.044 | 1.067 | 1.422 | 2 | 2 | 1 |
+| T | SRBSC-FIX | 20 | 640 | 1.038 | 1.058 | 1.055 | 1.361 | 2 | 2 | 1 |
+| T | SRBSC-FIX | 40 | 30 | 1.065 | 1.050 | 1.054 | 1.173 | 6 | 3 | 1 |
+| T | SRBSC-FIX | 40 | 40 | 1.053 | 1.046 | 1.058 | 1.189 | 5 | 3 | 2 |
+| T | SRBSC-FIX | 40 | 80 | 1.055 | 1.047 | 1.036 | 1.169 | 2 | 0 | 1 |
+| T | SRBSC-FIX | 40 | 160 | 1.046 | 1.033 | 1.037 | 1.215 | 1 | 1 | 1 |
+| T | RRBSC | 20 | 30 | 1.062 | 1.074 | 1.069 | 1.161 | 3 | 0 | 2 |
+| T | RRBSC | 20 | 40 | 1.109 | 1.129 | 1.085 | 1.310 | 3 | 1 | 1 |
+| T | RRBSC | 20 | 80 | 1.058 | 1.032 | 1.061 | 1.213 | 3 | 0 | 2 |
+| T | RRBSC | 20 | 160 | 1.052 | 1.030 | 1.028 | 1.349 | 3 | 2 | 0 |
+| T | RRBSC | 20 | 320 | 1.038 | 1.064 | 1.046 | 1.468 | 2 | 2 | 1 |
+| T | RRBSC | 20 | 640 | 1.047 | 1.055 | 1.075 | 1.440 | 2 | 2 | 1 |
+| T | RRBSC | 40 | 30 | 1.027 | 1.026 | 1.045 | 1.128 | 1 | 4 | 0 |
+| T | RRBSC | 40 | 40 | 1.062 | 1.042 | 1.038 | 1.152 | 5 | 0 | 0 |
+| T | RRBSC | 40 | 80 | 1.015 | 1.015 | 1.037 | 1.134 | 1 | 1 | 1 |
+| T | RRBSC | 40 | 160 | 1.090 | 1.080 | 1.066 | 1.215 | 2 | 0 | 1 |
+| S | SRBSC-FIX | 20 | 40 | 1.012 | 1.012 | 1.012 | 1.219 | 0 | 5 | 0 |
+| S | SRBSC-FIX | 20 | 80 | 1.060 | 1.064 | 1.057 | 1.242 | 1 | 3 | 1 |
+| S | SRBSC-FIX | 20 | 160 | 1.066 | 1.066 | 1.066 | 1.128 | 0 | 5 | 0 |
+| S | SRBSC-FIX | 20 | 320 | 1.035 | 1.035 | 1.030 | 1.114 | 3 | 2 | 0 |
+| S | SRBSC-FIX | 20 | 640 | 1.016 | 1.016 | 1.016 | 1.112 | 0 | 5 | 0 |
+| S | SRBSC-FIX | 40 | 40 | 1.051 | 1.051 | 1.051 | 1.245 | 0 | 3 | 0 |
+| S | SRBSC-FIX | 40 | 80 | 1.061 | 1.061 | 1.056 | 1.113 | 1 | 2 | 0 |
+| S | SRBSC-FIX | 40 | 160 | 1.030 | 1.030 | 1.030 | 1.138 | 0 | 3 | 0 |
+| S | SRBSC-FIX | 40 | 320 | 1.041 | 1.041 | 1.041 | 1.116 | 0 | 3 | 0 |
+| S | RRBSC | 20 | 40 | 1.078 | 1.073 | 1.065 | 1.354 | 3 | 2 | 0 |
+| S | RRBSC | 20 | 80 | 1.011 | 1.004 | 1.008 | 1.262 | 2 | 3 | 0 |
+| S | RRBSC | 20 | 160 | 1.018 | 1.020 | 1.009 | 1.337 | 3 | 1 | 1 |
+| S | RRBSC | 20 | 320 | 1.016 | 1.024 | 1.024 | 1.269 | 2 | 1 | 2 |
+| S | RRBSC | 20 | 640 | 1.041 | 1.039 | 1.040 | 1.290 | 3 | 1 | 1 |
+| S | RRBSC | 40 | 40 | 1.057 | 1.076 | 1.021 | 1.196 | 2 | 0 | 1 |
+| S | RRBSC | 40 | 80 | 1.024 | 1.035 | 1.000 | 1.110 | 3 | 0 | 0 |
+| S | RRBSC | 40 | 160 | 1.000 | 1.000 | 1.016 | 1.117 | 0 | 3 | 0 |
+| S | RRBSC | 40 | 320 | 1.010 | 1.020 | 1.013 | 1.117 | 1 | 0 | 2 |
+
 ## s3_gaps
 
 S3, all 600 instances of each family: median (mean) optimality gap in percent.  pilot: the 200 instances of the pilot; held out: the other 400.

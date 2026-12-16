@@ -4,7 +4,8 @@ A* is Algorithm 1 with the exclusion budget of Theorem 3.5 and guesses a factor 
 the instances of these studies it solves next to no linear program, and their tables show its
 cost only.  This script records how that cost comes about: for every run whether the budget
 is positive, whether the run makes a round and whether it returns every set that the guess
-keeps; the largest share of a positive budget ``A* theta`` that the excluded weight uses; and
+keeps; the largest share of a positive budget ``A* theta`` that the excluded weight uses; the
+weight of all red elements of the reduced instance and of those that lie in two sets or more; and
 for the returned cover (the cheapest in the reduced instance) the budget of its run, the
 number of first-stage sets it contains and whether these are the sets of the threshold rule.
 
@@ -26,6 +27,7 @@ import argparse
 import random
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import run_s1_many_sets as s1
@@ -51,8 +53,12 @@ def inspect(fix) -> dict:
     best = res.best_run
     first = sorted(fix.first_stage_of(res.selection))
     threshold = threshold_rule_srbsc_fix(fix)
+    degree = np.zeros(rbsc.n_reds, dtype=int)  # number of sets of the reduced instance that contain a red element
+    for reds in rbsc.set_reds:
+        degree[list(reds)] += 1
     return dict(
         n_sets=fix.n_sets, blue_pairs=fix.n_blue_pairs, runs=len(runs), lps=res.lps_solved,
+        red_weight=float(rbsc.weights.sum()), shared_weight=float(rbsc.weights[degree >= 2].sum()),
         positive=len(positive),
         budget_max=max((r.budget for r in positive), default=0.0),
         budget_used=max((r.excluded_weight / (r.budget * r.theta) for r in positive), default=float("nan")),

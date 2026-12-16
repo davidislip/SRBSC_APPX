@@ -347,6 +347,15 @@ def s1_tables():
         facts.append(f"{S1_FAMILY[family]} {problem}: LP-RBSC attains its own lower bound (cost <= value) on "
                      f"{int((lp['cost'] <= lp['lp_value'] * (1 + 1e-7)).sum())} of {len(lp)}; rows of its linear program by n at 20 scenarios: "
                      + "; ".join(f"{n}: {fmt(x['lp_rows'].mean(), 0)}" for n, x in lp[lp["scenarios"] == 20].groupby("n")))
+        # the positive budgets of the grid against budget 0, over all cells and for small and large n
+        grid_all = part[part["algorithm"] == "cmvgrid"]
+        fs_all = budget_fill(grid_all, "fs_cost")
+        fs_all["n"] = grid_all["n"].to_numpy()
+        counts = lambda x: versus(x[["b025", "b1"]].min(axis=1), x["b0"])  # noqa: E731
+        facts.append(f"{S1_FAMILY[family]} {problem}: the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: all "
+                     f"{counts(fs_all)}; n <= 40: {counts(fs_all[fs_all['n'] <= 40])}; n >= 160: {counts(fs_all[fs_all['n'] >= 160])}; "
+                     f"the grid cheaper than its budget 0 alone on {int((grid_all['fs_cost'].to_numpy() < fs_all['b0'].to_numpy() * (1 - TOL)).sum())} "
+                     f"of {len(grid_all)}")
         # the configuration of the theorem: is its budget still large enough to exclude every shared red element?
         th = part[part["algorithm"] == "cmv_th"]
         facts.append(f"{S1_FAMILY[family]} {problem}: A* solves no linear program on {int((th['lps'] == 0).sum())} of {len(th)} instances "
@@ -367,6 +376,19 @@ def s1_tables():
             + "; ".join(f"{n}: {fmt((x['cmvgrid'] / x['greedy']).median(), 0)}" for n, x in at20.groupby(level="n"))
             + f"; largest seconds of the grid {fmt(seconds['cmvgrid'].max(), 0)}, of LP-RBSC {fmt(seconds['lp'].max(), 0)}, "
               f"of GREEDY-RBSC {fmt(seconds['greedy'].max(), 1)}")
+    # the red weight that sets share, against the best known cost and against the budget of the theorem
+    inspected = read("theory_budget_inspection.csv")
+    if inspected is not None and "shared_weight" in inspected:
+        keys = ["family", "problem", "n", "scenarios", "rep"]
+        best = d.loc[d["algorithm"] == "greedy", keys + ["best"]].astype({"family": str, "problem": str})
+        joined = inspected[inspected["study"] == "s1"].rename(columns={"variant": "problem"}).merge(best, on=keys, how="inner")
+        joined["shared"] = joined["shared_weight"] / joined["best"]
+        for (family, problem), part in joined.groupby(["family", "problem"], sort=False):
+            by = part.groupby("n").agg(shared=("shared", "median"), a_star=("budget_max", "median"))
+            facts.append(
+                f"{S1_FAMILY[family]} {problem} ({len(part)} instances): (weight of the red elements that lie in two sets or more) / "
+                f"(best known cost): median {fmt(part['shared'].median(), 2)}, largest {fmt(part['shared'].max(), 2)}; by n, with the "
+                f"median of A*: " + "; ".join(f"{n}: {fmt(r['shared'], 2)} and {fmt(r['a_star'], 0)}" for n, r in by.iterrows()))
     return (header, ruled), (header2, rule(rows2)), (header3, rule(rows3)), facts + theory_budget_facts("s1")
 
 
@@ -758,10 +780,24 @@ def main() -> None:
     facts: dict[str, list[str]] = {}
     left: dict[str, int] = {}       # number of left-aligned columns
 
-    def add(name, table, note, n_left=1, table_facts=None):
+    tex_rows: dict[str, list] = {}  # rows of the LaTeX table where they differ from those of the summary
+
+    def add(name, table, note, n_left=1, table_facts=None, rows_for_tex=None):
         tables[name], notes[name], left[name] = table, note, n_left
         if table_facts:
             facts[name] = table_facts
+        if rows_for_tex is not None:
+            tex_rows[name] = rows_for_tex
+
+    def twenty_scenarios(rows):
+        """The rows with 20 scenarios, without that column's variation: a rule between (family, problem) blocks."""
+        kept = [r for r in rows if r and r[2] == "20"]
+        out = []
+        for i, r in enumerate(kept):
+            if i and r[:2] != kept[i - 1][:2]:
+                out.append([])
+            out.append(r)
+        return out
 
     s1 = s1_tables()
     if s1 is not None:
@@ -769,10 +805,10 @@ def main() -> None:
             "is known; bound: mean of best known cost / lower bound.  Family T is the chapter's, S the sparse one.", 2, s1[3])
         add("s1_lps", s1[1], "S1, the grid configuration of Algorithm 1: means of the number of covers, of linear programs solved, of "
             "rounds and of the number of sets of the bundle of a round; the largest bundle; median seconds of the grid, of LP-RBSC "
-            "and of GREEDY-RBSC.", 2)
+            "and of GREEDY-RBSC.  (The LaTeX table has the rows with 20 scenarios only.)", 2, rows_for_tex=twenty_scenarios(s1[1][1]))
         add("s1_budgets", s1[2], "S1, the grid by exclusion budget: mean of (smallest objective value of the budget over the guesses) / "
             "(best known cost), and the number of instances on which the better of the budgets 1/4 and 1 is cheaper than, equal to, "
-            "dearer than budget 0.", 2)
+            "dearer than budget 0.  (The LaTeX table has the rows with 20 scenarios only.)", 2, rows_for_tex=twenty_scenarios(s1[2][1]))
     s2 = s2_tables()
     if s2 is not None:
         add("s2_planted", s2[0], "S2, planted instances: mean (largest) cost divided by the best known cost.  optimum: instances solved "
@@ -848,7 +884,7 @@ def main() -> None:
         if args.tex_dir is not None:
             args.tex_dir.mkdir(parents=True, exist_ok=True)
             align = "@{}" + "l" * left[name] + "r" * (len(header) - left[name]) + "@{}"
-            (args.tex_dir / f"{name}.tex").write_text(latex_table(header, rows, align))
+            (args.tex_dir / f"{name}.tex").write_text(latex_table(header, tex_rows.get(name, rows), align))
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     args.summary.write_text("\n".join(summary))
     print("\n".join(summary))
