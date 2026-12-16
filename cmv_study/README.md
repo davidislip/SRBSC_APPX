@@ -83,7 +83,7 @@ python experiments/run_s6_guesses.py      # S6: the guess as a parameter
 python experiments/run_s7_in_situ.py      # S7: slack of the analysis at the right guess
 python experiments/run_s8_penalties.py    # S8: penalties and scenario probabilities
 python experiments/run_s9_anytime.py      # S9: cost against time (the portfolio part is computed from S3)
-python experiments/inspect_theory_budget.py   # what the budget of the theorem returns on the instances of S4 and S8
+python experiments/inspect_theory_budget.py   # what the budget of the theorem does on the instances of S1, S2, S4, S8
 python experiments/run_s5_two_stage.py    # S5: general two-stage instances
 python experiments/run_s2_planted.py      # S2: planted instances
 python experiments/run_s1_many_sets.py    # S1: many first-stage sets

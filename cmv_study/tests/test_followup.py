@@ -192,6 +192,7 @@ def test_inspection_of_the_budget_of_the_theorem():
     assert rec["cost"] >= opt - 1e-9 and rec["do_nothing"] >= opt - 1e-9
     # a run with a positive budget that makes no round and returns the sets it keeps, on this instance
     assert rec["positive_all_kept"] >= 1
+    assert rec["budget_max"] > 0 and 0 <= rec["budget_used"] <= 1 + 1e-9  # the excluded weight is within the budget
     robust = common.robust_version(fix, random.Random(1))
     rec = inspection.inspect(robust)
     assert math.isnan(rec["do_nothing"]) and rec["cover_sets"] == rec["first_sets"]

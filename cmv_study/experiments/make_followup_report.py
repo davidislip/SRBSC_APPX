@@ -180,8 +180,11 @@ def s4_table():
     return header, rows[:-1], facts + theory_budget_facts("s4")
 
 
+INSPECTED_FAMILY = {"thesis": "Family T", "algorithm7": "Family A", "sparse": "Family S", "planted": "the planted instances"}
+
+
 def theory_budget_facts(study: str) -> list[str]:
-    """Facts about the runs of the configuration A* from ``inspect_theory_budget.py`` (S4 and S8)."""
+    """Facts about the runs of the configuration A* from ``inspect_theory_budget.py`` (S1, S2, S4 and S8)."""
     d = read("theory_budget_inspection.csv")
     if d is None:
         return []
@@ -189,7 +192,7 @@ def theory_budget_facts(study: str) -> list[str]:
     facts = []
     for (family, variant), part in d.groupby(["family", "variant"], sort=False):
         label = f"penalty {variant}" if study == "s8" else variant
-        text = (f"A* on Family {FAMILY_NAME[family]}, {label} ({len(part)} instances): {int(part['lps'].sum())} linear programs; "
+        text = (f"A* on {INSPECTED_FAMILY[family]}, {label} ({len(part)} instances): {int(part['lps'].sum())} linear programs; "
                 f"{int(part['positive'].sum())} runs with a positive budget, of which {int(part['positive_all_kept'].sum())} make no "
                 f"round and return every set that the guess keeps; {int(part['zero'].sum())} runs with budget 0, of which "
                 f"{int(part['zero_single'].sum())} have bundles of one set only; the returned cover comes from a run with budget 0 "
@@ -200,6 +203,15 @@ def theory_budget_facts(study: str) -> list[str]:
             counts = part["first_sets"].value_counts().sort_index()
             text += ("; first-stage sets in it: " + ", ".join(f"{k}: {v}" for k, v in counts.items())
                      + f"; mean cost / cost of selecting no set {fmt((part['cost'] / part['do_nothing']).mean(), 2)}")
+        a_star = part.loc[part["budget_max"] > 0, "budget_max"]  # the largest A* over the guesses of an instance
+        text += (f"; the excluded weight is at most {fmt(100 * part['budget_used'].max(), 0)}% of a positive budget A* Theta; "
+                 f"A* of the {len(a_star)} instances with a positive budget: median {fmt(a_star.median(), 0)}, range "
+                 f"{fmt(a_star.min(), 0)} to {fmt(a_star.max(), 0)}")
+        if study in ("s1", "s2"):
+            rounds = part["positive"] - part["positive_no_round"]
+            by = part.assign(rounds=rounds).groupby("n").agg(lps=("lps", "sum"), rounds=("rounds", "sum"), positive=("positive", "sum"))
+            text += ("; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): "
+                     + ", ".join(f"{n}: {int(r.lps)} / {int(r.rounds)} / {int(r.positive)}" for n, r in by.iterrows()))
         facts.append(text)
     return facts
 
@@ -355,7 +367,7 @@ def s1_tables():
             + "; ".join(f"{n}: {fmt((x['cmvgrid'] / x['greedy']).median(), 0)}" for n, x in at20.groupby(level="n"))
             + f"; largest seconds of the grid {fmt(seconds['cmvgrid'].max(), 0)}, of LP-RBSC {fmt(seconds['lp'].max(), 0)}, "
               f"of GREEDY-RBSC {fmt(seconds['greedy'].max(), 1)}")
-    return (header, ruled), (header2, rule(rows2)), (header3, rule(rows3)), facts
+    return (header, ruled), (header2, rule(rows2)), (header3, rule(rows3)), facts + theory_budget_facts("s1")
 
 
 # --------------------------------------------------------------------------- S2: planted instances
@@ -414,7 +426,7 @@ def s2_tables():
             f"unweighted, the {len(shared)} instances that the pilot has on record: number on which the cost is that of the record: "
             + ", ".join(f"{a} {int(((new.loc[shared, a] - old.loc[shared, a]).abs() <= TOL).sum())}" for a in names)
             + f"; the optimum {int(((opt_new - opt_old).abs() <= TOL).sum())}")
-    return (header, rows[:-1]), (header2, rows2[:-1]), facts
+    return (header, rows[:-1]), (header2, rows2[:-1]), facts + theory_budget_facts("s2")
 
 
 # --------------------------------------------------------------------------- S5: general two-stage instances
