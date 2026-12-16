@@ -790,6 +790,38 @@ def s9_anytime_table():
 
 
 # --------------------------------------------------------------------------- output
+# --------------------------------------------------------------------------- totals over the studies
+def overall_facts() -> list[str]:
+    """Totals over the studies, for the concluding subsection of the write-up."""
+    facts = []
+    d = read("theory_budget_inspection.csv")
+    if d is not None:
+        parts = [(f"S{study[1:]}", part) for study, part in d.groupby("study", sort=True)] + [("all", d)]
+        facts.append(
+            "the configuration A* (inspect_theory_budget.py), by study: instances / linear programs / runs with a positive budget / "
+            "of these, runs that make no round and return every set that the guess keeps / largest share of a positive budget "
+            "A* Theta that a run excludes: "
+            + "; ".join(f"{name}: {len(part)} / {int(part['lps'].sum())} / {int(part['positive'].sum())} / "
+                        f"{int(part['positive_all_kept'].sum())} / {fmt(100 * part['budget_used'].max(), 0)}%" for name, part in parts))
+    grids = []
+    for name, file in (("S1", "s1_many_sets.csv"), ("S2", "s2_planted.csv"), ("S4", "s4_robust.csv"), ("S8", "s8_penalties.csv")):
+        g = read(file)
+        if g is not None:
+            grids.append((name, g[g["algorithm"] == "cmvgrid"]))
+    if grids:
+        counts = []
+        for name, g in grids + [("all", pd.concat([g for _, g in grids]))]:
+            have = g[np.isfinite(g["bth_cost"])]
+            others = have[["b0_cost", "b025_cost", "b1_cost"]].min(axis=1)
+            cheaper, equal, dearer = versus(have["bth_cost"], others)
+            counts.append(f"{name}: {len(g)} / {len(have)} / {cheaper} / {equal} / {dearer}")
+        facts.append(
+            "the grid configuration, by study: instances / instances with a run with a positive budget of the theorem / of these, "
+            "instances on which the cheapest cover of such runs is cheaper than / as cheap as / dearer than the cheapest cover of "
+            "the budgets 0, 1/4 and 1 (cost in the reduced instance): " + "; ".join(counts))
+    return facts
+
+
 def main() -> None:
     global RESULTS
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -910,6 +942,9 @@ def main() -> None:
             args.tex_dir.mkdir(parents=True, exist_ok=True)
             align = "@{}" + "l" * left[name] + "r" * (len(header) - left[name]) + "@{}"
             (args.tex_dir / f"{name}.tex").write_text(latex_table(header, tex_rows.get(name, rows), align))
+    overall = overall_facts()
+    if overall:
+        summary += ["## across the studies", "", "Facts:", ""] + [f"* {line}" for line in overall] + [""]
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     args.summary.write_text("\n".join(summary))
     print("\n".join(summary))

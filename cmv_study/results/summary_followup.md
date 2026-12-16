@@ -550,3 +550,10 @@ Facts:
 * Family A (120 instances): mean gap of GREEDY 2.7, LP-RBSC 3.4, threshold 16.2; runs per instance: mean 51; seconds per instance: median 0.38; share of the time spent in runs of budget A*: 0.9%
 * Family A, budgets in turn (mean gap of the best objective value, mean share of the time): 0: gap 3.63 after 39% of the time; 0 + 1/4: gap 2.99 after 73% of the time; 0 + 1/4 + 1: gap 2.52 after 99% of the time; 0 + 1/4 + 1 + A*: gap 2.52 after 100% of the time; mean share of the time spent on the upper half of the guesses: 84%; seconds per instance: mean 0.56, largest 3.4
 * Family A: the 829 runs with budget A* solve 0 linear programs and improve the best objective value on 0 of the 120 instances
+
+## across the studies
+
+Facts:
+
+* the configuration A* (inspect_theory_budget.py), by study: instances / linear programs / runs with a positive budget / of these, runs that make no round and return every set that the guess keeps / largest share of a positive budget A* Theta that a run excludes: S1: 186 / 38 / 854 / 809 / 19%; S2: 96 / 50 / 634 / 588 / 21%; S4: 800 / 0 / 1592 / 1592 / 49%; S8: 600 / 0 / 1708 / 1606 / 40%; all: 1682 / 88 / 4788 / 4595 / 49%
+* the grid configuration, by study: instances / instances with a run with a positive budget of the theorem / of these, instances on which the cheapest cover of such runs is cheaper than / as cheap as / dearer than the cheapest cover of the budgets 0, 1/4 and 1 (cost in the reduced instance): S1: 186 / 186 / 0 / 0 / 186; S4: 800 / 767 / 0 / 194 / 573; S8: 1800 / 1577 / 11 / 54 / 1512; all: 2786 / 2530 / 11 / 248 / 2271
