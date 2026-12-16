@@ -244,4 +244,8 @@ S9, the grid as an anytime method: mean gap (%) of the best objective value foun
 Facts:
 
 * Family T (120 instances): mean gap of GREEDY 2.6, LP-RBSC 11.1, threshold 15.6; runs per instance: mean 63; seconds per instance: median 1.08; share of the time spent in runs of budget A*: 0.3%
+* Family T, budgets in turn (mean gap of the best objective value, mean share of the time): 0: gap 3.02 after 40% of the time; 0 + 1/4: gap 2.34 after 76% of the time; 0 + 1/4 + 1: gap 1.99 after 99% of the time; 0 + 1/4 + 1 + A*: gap 1.99 after 100% of the time; mean share of the time spent on the upper half of the guesses: 87%; seconds per instance: mean 2.80, largest 22.2
+* Family T: the 1032 runs with budget A* solve 0 linear programs and improve the best objective value on 0 of the 120 instances
 * Family A (120 instances): mean gap of GREEDY 2.7, LP-RBSC 3.4, threshold 16.2; runs per instance: mean 51; seconds per instance: median 0.38; share of the time spent in runs of budget A*: 0.9%
+* Family A, budgets in turn (mean gap of the best objective value, mean share of the time): 0: gap 3.63 after 39% of the time; 0 + 1/4: gap 2.99 after 73% of the time; 0 + 1/4 + 1: gap 2.52 after 99% of the time; 0 + 1/4 + 1 + A*: gap 2.52 after 100% of the time; mean share of the time spent on the upper half of the guesses: 84%; seconds per instance: mean 0.56, largest 3.4
+* Family A: the 829 runs with budget A* solve 0 linear programs and improve the best objective value on 0 of the 120 instances

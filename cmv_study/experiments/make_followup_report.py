@@ -571,6 +571,9 @@ def s7_table():
 
 
 # --------------------------------------------------------------------------- S9: anytime behaviour
+BUDGET_LABEL = {"b0": "0", "b025": "1/4", "b1": "1", "bth": "A*"}
+
+
 def s9_anytime_table():
     d = read("s9_anytime.csv")
     if d is None:
@@ -619,6 +622,29 @@ def s9_anytime_table():
                      f"runs per instance: mean {fmt(d[d['family'] == family].groupby(index).size().mean(), 0)}; seconds per instance: median "
                      f"{fmt(d[d['family'] == family].groupby(index)['seconds'].sum().median(), 2)}; share of the time spent in runs of budget A*: "
                      f"{fmt(100 * d[(d['family'] == family) & (d['budget'] == 'bth')]['seconds'].sum() / d[d['family'] == family]['seconds'].sum(), 1)}%")
+        part = d[d["family"] == family]
+        groups = part.groupby(index)
+        opt, seconds = groups["opt"].first(), groups["seconds"].sum()
+        steps = []
+        for budgets in (["b0"], ["b0", "b025"], ["b0", "b025", "b1"], ["b0", "b025", "b1", "bth"]):
+            sub = part[part["budget"].isin(budgets)]
+            gap = 100 * (sub.groupby(index)["fs_cost"].min() / opt - 1).mean()
+            share = 100 * (sub.groupby(index)["seconds"].sum() / seconds).mean()
+            steps.append(f"{' + '.join(BUDGET_LABEL[b] for b in budgets)}: gap {fmt(gap, 2)} after {fmt(share, 0)}% of the time")
+
+        def upper_half(p):
+            thetas = np.sort(p["theta"].unique())
+            return p[p["theta"] >= thetas[len(thetas) // 2]]["seconds"].sum() / p["seconds"].sum()
+
+        facts.append(f"Family {FAMILY_NAME[family]}, budgets in turn (mean gap of the best objective value, mean share of the time): "
+                     + "; ".join(steps) + f"; mean share of the time spent on the upper half of the guesses: "
+                     f"{fmt(100 * np.mean([upper_half(p) for _, p in groups]), 0)}%; seconds per instance: mean "
+                     f"{fmt(seconds.mean(), 2)}, largest {fmt(seconds.max(), 1)}")
+        star = part[part["budget"] == "bth"]
+        others = part[part["budget"] != "bth"].groupby(index)["fs_cost"].min()
+        improved = int((groups["fs_cost"].min() < others * (1 - 1e-12)).sum())
+        facts.append(f"Family {FAMILY_NAME[family]}: the {len(star)} runs with budget A* solve {int(star['lps'].sum())} linear programs "
+                     f"and improve the best objective value on {improved} of the {len(others)} instances")
     return header, rows[:-1], facts
 
 
