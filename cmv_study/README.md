@@ -28,8 +28,8 @@ Everything is open source: Python, NumPy, SciPy (HiGHS), pandas.  The package `s
 | `cmv_two_level.py` | the two-level algorithm of Section 5: `density_oracle` (Algorithm 2: Algorithm 1 inside one block, for a guess of that block's cost, keeping an initial part of the run), `two_level` (Algorithm 3: greedy over blocks and guesses), `two_level_two_stage`, `two_level_srbsc_fix`, and the proved ratio (`two_level_guarantee`) |
 | `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances; the SRBSC-FIX families of Section 4.5 (`decoy_srbsc_fix`, `rows_and_columns`, `aggregation_exclusion`); the two-stage families of Section 5.5 (`decoy_two_stage`, `hub_two_stage`, `combined_two_stage`); the random families of the follow-up studies (`sparse_srbsc_fix`, `planted_srbsc_fix`, `random_two_stage_family`) |
 | `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum; replays of the proofs of the lower bounds on small members of the families; tests of the generators and helpers of the follow-up studies |
-| `experiments/` | Section 7: `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `run_two_stage.py`, `make_report.py`.  Section 8 (follow-up studies): `run_s1_many_sets.py`, `run_s2_planted.py`, `run_s4_robust.py`, `run_s5_two_stage.py`, `run_s6_guesses.py`, `run_s7_in_situ.py`, `run_s8_penalties.py`, `run_s9_anytime.py`, `inspect_theory_budget.py`, their shared helpers `followup_common.py`, and `make_followup_report.py` |
-| `results/` | result files, `summary.md` (Section 7) and `summary_followup.md` (Section 8) |
+| `experiments/` | Section 7: `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `run_two_stage.py`, `make_report.py`.  Section 8 (follow-up studies): `run_s1_many_sets.py`, `run_s2_planted.py`, `run_s4_robust.py`, `run_s5_two_stage.py`, `run_s6_guesses.py`, `run_s7_in_situ.py`, `run_s8_penalties.py`, `run_s9_anytime.py`, the inspection scripts `inspect_theory_budget.py` and `inspect_planted_cover.py`, their shared helpers `followup_common.py`, and `make_followup_report.py` |
+| `results/` | result files, the records of the two inspection scripts, `summary.md` (Section 7) and `summary_followup.md` (Section 8) |
 
 ## The algorithm in one paragraph
 
@@ -86,6 +86,7 @@ python experiments/run_s9_anytime.py      # S9: cost against time (the portfolio
 python experiments/inspect_theory_budget.py   # what the budget of the theorem does on the instances of S1, S2, S4, S8
 python experiments/run_s5_two_stage.py    # S5: general two-stage instances
 python experiments/run_s2_planted.py      # S2: planted instances
+python experiments/inspect_planted_cover.py   # S2: what the covers look like on three planted instances
 python experiments/run_s1_many_sets.py    # S1: many first-stage sets
 python experiments/make_followup_report.py --tex-dir "<thesis repo>/3. rbsc_appx_cmv/tables"
 ```
@@ -94,6 +95,17 @@ Each `run_s*.py` writes `results/<name>.csv` by default, takes `--workers`, and 
 finished instances to `<out>.part.jsonl` while it runs, so that an interrupted run continues
 where it stopped.  `make_followup_report.py` writes `results/summary_followup.md` and the tables
 of Section 8; it skips a study whose result file is missing.
+
+On the machine that was used (four cores, shared with other jobs) the computing time recorded
+for the algorithms is about half an hour for the two runs of S3 (three workers), 16 minutes for
+S4, 40 minutes for S6, 75 minutes for S8 and 7 minutes for S9 (one worker each); S7 takes a few
+minutes.  S5 took about an hour on one core, 22 minutes of it in the algorithms and most of the
+rest in the mixed-integer programs that supply the reference costs.  S1 took three to four hours
+with three workers (eleven hours of recorded computing time) and S2 about 50 minutes with four.
+`inspect_theory_budget.py` takes about three minutes and `inspect_planted_cover.py` a few
+seconds.  S1 stops at 640 first-stage sets with 20 scenarios, and at 160 sets (the chapter's
+family) and 320 sets (the sparse family) with 40 scenarios: a trial with 640 sets and 80
+scenarios was stopped when LP-RBSC alone had run for more than ten minutes.
 
 The pseudo-code of the write-up leaves ties open (which bundle a round takes, which family a
 step of the two-level algorithm takes), and the cost of a cover depends on how they are broken.
@@ -162,10 +174,50 @@ of it on the largest instances of the gadget family.
   these instances (the budget leaves every set of a block light) and has mean ratios 1.07 to
   1.13.
 
+## What the follow-up studies show
+
+`results/summary_followup.md` has every table and the facts behind every number of Section 8.
+In short (Section 8.10 of the write-up has the caveats):
+
+* The regime of the guarantee is not reached.  On the 1682 instances of S1, S2, S4 and S8, with
+  up to 640 first-stage sets, the configuration with the budget of the theorem makes no round
+  and returns every set that its guess keeps in 4595 of its 4788 runs with a positive budget,
+  and no run excludes more than half of its budget.  The budget grows with the instance; the
+  red weight that sets share, which is all it can exclude, does not.
+* The grid configuration (guesses spaced by 1.25; budgets 0, 1/4, 1 and that of the theorem)
+  keeps its standing on the 800 instances of the chapter that played no part in its choice
+  (mean gap 1.9% and 1.1%, median 0), on the robust problem (mean gaps 1.4% to 2.1%) and for
+  penalties from half to four times the chapter's.  Its covers never come from the runs with
+  the budget of the theorem.
+* With 30 to 640 first-stage sets it stays within 4% of the best known cost on the chapter's
+  dense family, level with GREEDY-RBSC; on a sparse family GREEDY-RBSC is the better one at the
+  largest sizes.  At 640 sets and 20 scenarios it takes four to eleven minutes, GREEDY-RBSC at
+  most a few seconds.
+* On planted instances with up to 300 vertices, and on their versions with eight scenarios and
+  with penalties, it no longer has the lowest ratio: it is level with GREEDY-RBSC without
+  weights and behind it with eight scenarios and, on the larger graphs, with penalties.  Small
+  positive budgets matter most here (cheaper than budget 0 on 62 of the 96 instances).  No
+  algorithm is close to the optimum: where it is proved, the best mean ratio is 1.16 to 1.44.
+* The two-level algorithm, with budget 0 offered next to its own, is the best of the algorithms
+  on random two-stage instances with twenty second-stage sets per scenario (mean ratio 1.07 to
+  1.10; better than the grid configuration on 48 of 60 runs).  With five or fewer second-stage
+  sets it is behind.
+* The guess is a parameter that selects among covers and not a quantity to be known
+  accurately: with the optimum as the only guess the mean gap is 9.6% and 7.5%, and refining
+  the grid from a factor 2 to 1.05 lowers it from 13.5% to 1.5% on Family T at twelve times the
+  number of linear programs.
+* With the right guess and budget 0, the bound of the analysis is a median of 213 to 1117 times
+  what the run pays, and no single step of the proof is responsible.
+* As a fourth member of the portfolio the grid configuration lowers the mean gap from 1.11% to
+  0.59% on Family T and from 0.37% to 0.17% on Family A.
+
 ## How this was checked
 
 The record of the reviews of the write-up and of this code, with what each found, is in the
 thesis repository, `3. rbsc_appx_cmv/README.md`.  In short: the code and the write-up were
 written by an AI assistant; automated referees re-derived the proofs, wrote their own
 implementations of the algorithms from the pseudo-code and compared them with this one; no
-person has read the proofs.
+person has read the proofs.  Section 8 (the follow-up studies) was written after those reviews:
+its numbers are generated by `make_followup_report.py`, a test regenerates the summary on
+record, and an independent check of it was cut off before it reported; the record says what
+was and was not checked.
