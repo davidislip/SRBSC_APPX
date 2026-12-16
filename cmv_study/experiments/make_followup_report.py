@@ -227,7 +227,9 @@ def s1_tables():
     index = ["rep"]
     header = ["family", "problem", "$|\\Xi|$", "$n$", "instances", "optimum", "bound"] + FIX_HEADER
     rows, facts = [], []
-    for (family, problem, scenarios, n), part in d.groupby(["family", "problem", "scenarios", "n"], sort=True):
+    d["family"] = pd.Categorical(d["family"], ["thesis", "sparse"])
+    d["problem"] = pd.Categorical(d["problem"], ["fix", "rr"])
+    for (family, problem, scenarios, n), part in d.groupby(["family", "problem", "scenarios", "n"], sort=True, observed=True):
         w = wide(part, index, "ratio")
         one = part[part["algorithm"] == "greedy"]
         rows.append([S1_FAMILY[family], S1_PROBLEM[problem], str(scenarios), str(n), str(len(w)),
@@ -244,7 +246,7 @@ def s1_tables():
                "seconds", "LP-RBSC", "GREEDY"]
     header3 = ["family", "problem", "$|\\Xi|$", "$n$"] + [h for _, h in BUDGETS] + ["$+$", "$=$", "$-$"]
     rows2, rows3 = [], []
-    for (family, problem, scenarios, n), part in d.groupby(["family", "problem", "scenarios", "n"], sort=True):
+    for (family, problem, scenarios, n), part in d.groupby(["family", "problem", "scenarios", "n"], sort=True, observed=True):
         grid = part[part["algorithm"] == "cmvgrid"]
         seconds = part.pivot_table(index="rep", columns="algorithm", values="seconds", aggfunc="first")
         rows2.append([S1_FAMILY[family], S1_PROBLEM[problem], str(scenarios), str(n), fmt(grid["covers"].mean(), 0),
@@ -266,7 +268,7 @@ def s1_tables():
             out.append(row)
         return out
 
-    for (family, problem), part in d.groupby(["family", "problem"], sort=True):
+    for (family, problem), part in d.groupby(["family", "problem"], sort=True, observed=True):
         cost = wide(part, ["scenarios", "n", "rep"])
         for other in ("greedy", "lp"):
             by = cost.groupby(level=["scenarios", "n"]).apply(lambda x: versus(x["cmvgrid"], x[other]))
@@ -378,48 +380,61 @@ def s6_tables():
     d = read("s6_guesses.csv")
     if d is None:
         return None
+    index = ["family", "n", "scenarios", "rep"]
     lists = d[d["kind"] == "list"].copy()
     lists["gap"] = 100.0 * (lists["cost"] / lists["opt"] - 1.0)
     lists["fs_gap"] = 100.0 * (lists["fs_cost"] / lists["opt"] - 1.0)
-    header = ["family", "guesses", "number", "no cover", "gap (\\%)", "best gap (\\%)", "LPs", "seconds"]
+    ok = lists[lists["guesses"] > 0]
+    same = bool(((ok["cost"] - ok["fs_cost"]).abs() <= TOL * ok["opt"]).all())  # the two rankings of the covers agree
+    fine = lists[lists["list"] == "x1.05"].set_index(index)["fs_cost"]
+    header = ["family", "guesses", "number", "no cover", "gap (\\%)"] + ([] if same else ["best gap (\\%)"]) + [
+        "as good as the fine grid", "LPs", "seconds"]
     rows, facts = [], []
     for family, fam in lists.groupby("family", sort=False):
         for key, name in S6_LISTS:
             part = fam[fam["list"] == key]
-            ok = part[part["guesses"] > 0]
+            good = part[part["guesses"] > 0]
+            reference = fine.reindex(pd.MultiIndex.from_frame(good[index])).to_numpy()
+            level = int((good["fs_cost"].to_numpy() <= reference * (1 + TOL)).sum())
             rows.append([FAMILY_NAME[family], name, fmt(part["guesses"].mean(), 1), str(int((part["guesses"] == 0).sum())),
-                         med_mean(ok["gap"]), med_mean(ok["fs_gap"]), fmt(ok["lps"].mean(), 0), fmt(ok["seconds"].mean(), 3)])
+                         med_mean(good["gap"])] + ([] if same else [med_mean(good["fs_gap"])])
+                        + [f"{level} of {len(part)}", fmt(good["lps"].mean(), 0), fmt(good["seconds"].mean(), 3)])
         rows.append([])
+    if same:
+        facts.append("With budget 0 the cover that is cheapest in the reduced instance has the smallest objective value "
+                     "on every instance and list: the two ways of ranking the covers coincide.")
     curve = d[d["kind"] == "curve"].copy()
     curve["x"] = curve["theta"] / curve["opt"]
     header2 = ["family", "$n$", "instances", "lowest best guess / OPT", "highest best guess / OPT", "best (\\%)",
-               "within 1\\% (\\%)", "optimum inside (\\%)"]
-    rows2 = []
-    index = ["family", "n", "scenarios", "rep"]
-    stats = []
+               "within 1\\% (\\%)", "below OPT", "above OPT"]
+    rows2, stats = [], []
     for key, part in curve.groupby(index, sort=False):
         best = part["fs_cost"].min()
-        good = part[part["fs_cost"] <= best * (1 + 1e-9)]
+        good = part[part["fs_cost"] <= best * (1 + TOL)]
         near = part[part["fs_cost"] <= best * 1.01]
         stats.append(dict(zip(index, key), low=good["x"].min(), high=good["x"].max(), share=100 * len(good) / len(part),
-                          near=100 * len(near) / len(part),
-                          inside=100.0 * (good["x"].min() <= 1.0 + 1e-9 <= good["x"].max() * 1.05 + 1e-9)))
+                          near=100 * len(near) / len(part), guesses=len(part), span=part["x"].max() / part["x"].min()))
     stats = pd.DataFrame(stats)
     quart = lambda x: f"{fmt(x.median(), 2)} ({fmt(x.quantile(0.25), 2)}--{fmt(x.quantile(0.75), 2)})"  # noqa: E731
+    at_opt = lists[lists["list"] == "opt"].set_index(index)["fs_cost"]
     for family, fam in stats.groupby("family", sort=False):
         groups = [(str(n), part) for n, part in fam.groupby("n")] + [("all", fam)]
         for label, part in groups:
+            # all best guesses below the optimum / all above it (more than one step of the grid)
             rows2.append([FAMILY_NAME[family], label, str(len(part)), quart(part["low"]), quart(part["high"]),
-                          fmt(part["share"].mean(), 0), fmt(part["near"].mean(), 0), fmt(part["inside"].mean(), 0)])
+                          fmt(part["share"].mean(), 0), fmt(part["near"].mean(), 0),
+                          str(int((part["high"] * 1.05 < 1 - TOL).sum())), str(int((part["low"] > 1.05).sum()))])
         rows2.append([])
-        fine = fam.merge(lists[(lists["family"] == family) & (lists["list"] == "x1.05")][index + ["fs_cost"]], on=index)
-        opt_list = lists[(lists["family"] == family) & (lists["list"] == "opt")][index + ["fs_cost"]].rename(columns={"fs_cost": "at_opt"})
-        both = fine.merge(opt_list, on=index)
-        facts.append(f"Family {FAMILY_NAME[family]}: the guess OPT attains the best cost of the fine grid on "
-                     f"{int((both['at_opt'] <= both['fs_cost'] * (1 + 1e-9)).sum())} of {len(both)} instances, and is cheaper on "
-                     f"{int((both['at_opt'] < both['fs_cost'] * (1 - 1e-9)).sum())}; lowest best guess below OPT on "
-                     f"{int((fam['low'] < 1 - 1e-9).sum())}, above 1.05 OPT on {int((fam['low'] > 1.05).sum())}; "
-                     f"highest best guess below OPT on {int((fam['high'] < 1 - 1e-9).sum())}")
+        keys = pd.MultiIndex.from_frame(fam[index])
+        best_fine, with_opt = fine.reindex(keys).to_numpy(), at_opt.reindex(keys).to_numpy()
+        facts.append(
+            f"Family {FAMILY_NAME[family]} ({len(fam)} instances): the single guess OPT attains the best value of the fine grid on "
+            f"{int((with_opt <= best_fine * (1 + TOL)).sum())} and is cheaper on {int((with_opt < best_fine * (1 - TOL)).sum())}; "
+            f"a best guess lies below OPT on {int((fam['low'] < 1 - TOL).sum())}; guesses of the fine grid: median "
+            f"{fmt(fam['guesses'].median(), 0)}, median ratio of the largest to the smallest {fmt(fam['span'].median(), 1)}; "
+            f"median of lb / OPT {fmt((d[d['kind'] == 'list'].groupby(index)['lb'].first() / d[d['kind'] == 'list'].groupby(index)['opt'].first()).loc[family].median(), 2)}, "
+            f"of ub / OPT {fmt((d[d['kind'] == 'list'].groupby(index)['ub'].first() / d[d['kind'] == 'list'].groupby(index)['opt'].first()).loc[family].median(), 2)}, "
+            f"of LP value / OPT {fmt((d[d['kind'] == 'list'].groupby(index)['lp_value'].first() / d[d['kind'] == 'list'].groupby(index)['opt'].first()).loc[family].median(), 2)}")
     return (header, rows[:-1]), (header2, rows2[:-1]), facts
 
 
@@ -432,15 +447,20 @@ def s7_table():
     d["bound_ratio"] = d["bound"] / d["opt"]
     names = {"thesis": "T", "algorithm7": "A", "planted": "planted"}
     labels = {"0.0": "$0$", "0.25": "$\\tfrac14$", "1.0": "$1$", "theory": "$A^\\star$"}
+    d["f_lp_scale"] = d["f_lp"] / d["scales"]  # Lemma 3.2 without the factor L of its pigeonhole argument
     header = ["family", "budget", "rounds", "cost", "bound", "$\\tilde{A}$", "progress", "$\\sum b/u$", "$H(k)$",
-              "LP", "degree", "red", "coverage", "rounding"]
+              "LP", "LP$/L$", "degree", "red", "coverage", "rounding"]
     rows, facts = [], []
     for family, fam in d.groupby("family", sort=False):
         for budget, part in fam.groupby("budget", sort=False):
             med = part.median(numeric_only=True)
-            rows.append([names[family], labels[str(budget)], fmt(med["rounds"], 0), fmt(med["ratio"], 2), fmt(med["bound_ratio"], 0),
-                         fmt(med["a_tilde"], 1), fmt(med["max_ratio"], 2), fmt(med["harmonic_used"], 2), fmt(med["harmonic"], 2)]
-                        + [fmt(med[c], 2) if np.isfinite(med[c]) else "--" for c in ("f_lp", "f_degree", "f_red", "f_cover", "f_derand")])
+            row = [names[family], labels[str(budget)], fmt(med["rounds"], 0), fmt(med["ratio"], 2), fmt(med["bound_ratio"], 0)]
+            if (part["rounds_with_factors"] > 0).mean() >= 0.5:
+                row += [fmt(med["a_tilde"], 1), fmt(med["max_ratio"], 2), fmt(med["harmonic_used"], 2), fmt(med["harmonic"], 2)]
+                row += [fmt(med[c], 2) for c in ("f_lp", "f_lp_scale", "f_degree", "f_red", "f_cover", "f_derand")]
+            else:  # most runs have no round with red weight: the quotients are not defined
+                row += ["--", "--", fmt(med["harmonic_used"], 2), fmt(med["harmonic"], 2)] + ["--"] * 6
+            rows.append(row)
         rows.append([])
         zero = fam[fam["budget"].astype(str) == "0.0"]
         facts.append(
@@ -450,7 +470,10 @@ def s7_table():
             f"{fmt((zero['round_weight'] / zero['certified']).mean(), 2)} / {fmt((zero['light'] / zero['certified']).mean(), 2)}; "
             f"median L {fmt(zero['scales'].median(), 0)}; rounds with two or more sets (share of rounds) "
             f"{fmt(100 * zero['multi_set_rounds'].sum() / max(zero['rounds'].sum(), 1), 0)}%; "
-            f"smallest factors over runs: LP {fmt(zero['f_lp'].min(), 2)}, degree {fmt(zero['f_degree'].min(), 2)}")
+            f"smallest factors over runs: LP {fmt(zero['f_lp'].min(), 2)}, LP/L {fmt(zero['f_lp_scale'].min(), 2)}, "
+            f"degree {fmt(zero['f_degree'].min(), 2)}; median over runs of the product of the five factors "
+            f"{fmt(zero[['f_lp', 'f_degree', 'f_red', 'f_cover', 'f_derand']].prod(axis=1, skipna=False).median(), 0)}; "
+            f"median over runs of A~ / largest progress ratio {fmt((zero['a_tilde'] / zero['max_ratio']).median(), 0)}")
         theory = fam[fam["budget"].astype(str) == "theory"]
         facts.append(f"{names[family]}, budget A*: runs without a round {int((theory['rounds'] == 0).sum())} of {len(theory)}; "
                      f"median excluded weight / OPT {fmt((theory['excluded'] / theory['opt']).median(), 2)}; median A* {fmt(theory['budget_value'].median(), 1)}")
@@ -464,11 +487,13 @@ def s9_anytime_table():
         return None
     index = ["family", "n", "scenarios", "rep"]
     rank = {"b0": 0, "b025": 1, "b1": 2, "bth": 3}
-    orders = {
+    orders = {  # "as run": guesses increasing, the four budgets at every guess
         "as run": lambda p: p.sort_values("run"),
         "guesses decreasing": lambda p: p.sort_values(["theta", "run"], ascending=[False, True]),
         "budget by budget": lambda p: p.assign(r=p["budget"].map(rank)).sort_values(["r", "theta"]),
-        "$A^\\star$ first": lambda p: p.assign(r=(p["budget"].map(rank) + 1) % 4).sort_values(["r", "theta"]),
+        "budget by budget, decreasing": lambda p: p.assign(r=p["budget"].map(rank)).sort_values(["r", "theta"], ascending=[True, False]),
+        "$A^\\star$ first, then decreasing": lambda p: p.assign(r=(p["budget"].map(rank) + 1) % 4).sort_values(
+            ["r", "theta"], ascending=[True, False]),
     }
     shares = (0.1, 0.25, 0.5, 1.0)
     header = ["family", "order"] + [f"{int(100 * s)}\\,\\%" for s in shares] + ["time to final (\\%)", "within 1\\,\\% (\\%)"]
@@ -564,17 +589,19 @@ def main() -> None:
     s6 = s6_tables()
     if s6 is not None:
         add("s6_lists", s6[0], "S6, lists of guesses with budget 0: mean number of guesses that give a cover, number of instances on "
-            "which none does, median (mean) gap of the cover that is cheapest in the reduced instance and of the best objective "
-            "value, mean number of linear programs and mean seconds.", 2, s6[2])
+            "which none does, median (mean) gap of the cover that is cheapest in the reduced instance, number of instances on "
+            "which the list attains the best objective value of the finest grid, mean number of linear programs and mean seconds.",
+            2, s6[2])
         add("s6_curve", s6[1], "S6, fine grid of guesses (factor 1.05, budget 0): median (quartiles) of the lowest and of the highest "
-            "guess that gives the best objective value, divided by the optimum; share of the guesses that give the best value, and a "
-            "value within 1% of it; share of instances for which the optimum lies between the lowest and one step above the highest "
-            "best guess.", 2)
+            "guess that gives the best objective value of the grid, divided by the optimum; share of the guesses that give the best "
+            "value, and a value within 1% of it; number of instances on which every best guess is more than one step of the grid "
+            "below the optimum, and above it.", 2)
     s7 = s7_table()
     if s7 is not None:
         add("s7_in_situ", s7[:2], "S7, Algorithm 1 with the guess equal to the optimum: medians over the instances.  cost and bound are "
-            "divided by the optimum; progress: largest w u / (Theta b) of a round; the five last columns are the geometric means over "
-            "the rounds of the factors by which the inequalities of the analysis are slack.", 2, s7[2])
+            "divided by the optimum; progress: largest w u / (Theta b) of a round; the last columns are the geometric means over "
+            "the rounds of the factors by which the inequalities of the analysis are slack (LP/L: the factor of the linear "
+            "program divided by the number of scales).  A dash: fewer than half of the runs have a round with red weight.", 2, s7[2])
     s8 = s8_tables()
     if s8 is not None:
         add("s8_penalties", s8[0], "S8, equal scenario probabilities, 60 instances per row: penalty as a multiple of the average number of "
@@ -591,8 +618,10 @@ def main() -> None:
     s9 = s9_anytime_table()
     if s9 is not None:
         add("s9_anytime", s9[:2], "S9, the grid as an anytime method: mean gap (%) of the best objective value found after a share of the "
-            "total time, for four orders of the runs [number of instances with a cover by then, if not all]; mean share of the time "
-            "after which the final value, and a value within 1% of it, is reached.", 2, s9[2])
+            "total time, for five orders of the runs [number of instances with a cover by then, if not all; the mean is over "
+            "those]; mean share of the time after which the final value, and a value within 1% of it, is reached.  'as run': "
+            "guesses increasing, the four budgets at every guess; 'budget by budget': budgets 0, 1/4, 1, A*, guesses "
+            "increasing within a budget.", 2, s9[2])
 
     summary = ["# Results of the follow-up studies S1 to S9", ""]
     clean = lambda c: (c.replace("\\_", "_").replace("\\,", "").replace("\\%", "%").replace("\\fix{}", "SRBSC-FIX")  # noqa: E731
@@ -602,7 +631,7 @@ def main() -> None:
     for name, (header, rows) in tables.items():
         summary += [f"## {name}", "", notes[name], "", markdown_table([clean(h) for h in header], [[clean(c) for c in r] for r in rows])]
         if name in facts:
-            summary += ["Facts:", ""] + [f"* {line}" for line in facts[name]] + [""]
+            summary += ["Facts:", ""] + [f"* {clean(line)}" for line in facts[name]] + [""]
         if args.tex_dir is not None:
             args.tex_dir.mkdir(parents=True, exist_ok=True)
             align = "@{}" + "l" * left[name] + "r" * (len(header) - left[name]) + "@{}"
