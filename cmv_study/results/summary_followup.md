@@ -436,6 +436,7 @@ Facts:
 * lp better/equal/worse than threshold: all (124, 22, 94); by n_xi: 2: (40, 20, 0); 5: (53, 2, 5); 10: (30, 0, 30); 20: (1, 0, 59)
 * cmvgrid better/equal/worse than cmvgrid0: all (104, 136, 0); by n_xi: 2: (12, 48, 0); 5: (21, 39, 0); 10: (35, 25, 0); 20: (36, 24, 0)
 * mean ratio of the grid with budget 0 alone / of the grid, by (n_xi, share): (2, 0.3): 1.016 / 1.011; (2, 0.6): 1.004 / 1.003; (5, 0.3): 1.053 / 1.038; (5, 0.6): 1.038 / 1.032; (10, 0.3): 1.121 / 1.102; (10, 0.6): 1.067 / 1.059; (20, 0.3): 1.184 / 1.172; (20, 0.6): 1.080 / 1.074
+* the same difference in the 16 cells (n, n_xi, share) of the table: largest 0.029 at (12, 5, 0.3) (1.089 / 1.060), smallest 0.000; over the pairs (n_xi, share): largest 0.019
 * mean ratio by n: 4: greedy 1.058, lp 1.101, threshold 1.158, cmv_th 1.222, cmv0 1.068, cmvgrid 1.048, two 1.107, two0 1.050; 12: greedy 1.075, lp 1.203, threshold 1.203, cmv_th 1.320, cmv0 1.104, cmvgrid 1.075, two 1.160, two0 1.078
 * mean seconds by n_xi: 2: greedy 0.00, lp 0.01, threshold 0.00, cmv_th 0.00, cmv0 0.09, cmvgrid 0.43, two 0.02, two0 0.64; 5: greedy 0.00, lp 0.01, threshold 0.00, cmv_th 0.00, cmv0 0.11, cmvgrid 0.60, two 0.04, two0 0.81; 10: greedy 0.01, lp 0.02, threshold 0.00, cmv_th 0.01, cmv0 0.20, cmvgrid 1.32, two 0.07, two0 2.12; 20: greedy 0.03, lp 0.49, threshold 0.01, cmv_th 0.02, cmv0 0.63, cmvgrid 4.49, two 0.15, two0 7.04
 * largest ratio to the best known: greedy 1.26, lp 1.80, threshold 1.62, cmv_th 1.89, cmv0 1.28, cmvgrid 1.26, two 1.47, two0 1.23

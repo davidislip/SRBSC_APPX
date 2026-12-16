@@ -592,6 +592,12 @@ def s5_table():
         by = w.groupby(level=["n_xi", "red_share"])[["cmvgrid0", "cmvgrid"]].mean()
         facts.append("mean ratio of the grid with budget 0 alone / of the grid, by (n_xi, share): " + "; ".join(
             f"{k}: {fmt(r['cmvgrid0'], 3)} / {fmt(r['cmvgrid'], 3)}" for k, r in by.iterrows()))
+        cells = w.groupby(level=["n", "n_xi", "red_share"])[["cmvgrid0", "cmvgrid"]].mean()
+        gain = cells["cmvgrid0"] - cells["cmvgrid"]
+        at = gain.idxmax()
+        facts.append(f"the same difference in the {len(cells)} cells (n, n_xi, share) of the table: largest {fmt(gain.max(), 3)} at "
+                     f"({int(at[0])}, {int(at[1])}, {fmt(at[2], 1)}) ({fmt(cells.loc[at, 'cmvgrid0'], 3)} / {fmt(cells.loc[at, 'cmvgrid'], 3)}), "
+                     f"smallest {fmt(gain.min(), 3)}; over the pairs (n_xi, share): largest {fmt((by['cmvgrid0'] - by['cmvgrid']).max(), 3)}")
     by = w.groupby(level="n")[S5_ORDER].mean()
     facts.append("mean ratio by n: " + "; ".join(f"{k}: " + ", ".join(f"{a} {fmt(r[a], 3)}" for a in S5_ORDER) for k, r in by.iterrows()))
     seconds = wide(d, index, "seconds")
