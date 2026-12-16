@@ -473,6 +473,12 @@ def s5_table():
     one = d[d["algorithm"] == "greedy"]
     facts.append(f"{len(one)} instances; optimum proved on {int(one['opt_proved'].sum())}; mean lower bound / best known where not proved: "
                  f"{fmt((one.loc[~one['opt_proved'], 'lower'] / one.loc[~one['opt_proved'], 'best']).mean(), 3)}")
+    attains = (w[S5_ORDER] <= 1 + TOL).groupby(level="n_xi").sum()
+    facts.append("runs (of 60 per n_xi) on which the cost is the best known, by n_xi: " + "; ".join(
+        f"{k}: " + ", ".join(f"{a} {int(r[a])}" for a in S5_ORDER) for k, r in attains.iterrows()))
+    by = w.groupby(level=["n_xi", "red_share"])[S5_ORDER].mean()
+    facts.append("mean ratio by (n_xi, share) over both n: " + "; ".join(
+        f"{k}: " + ", ".join(f"{a} {fmt(r[a], 3)}" for a in ("greedy", "lp", "threshold", "cmvgrid", "two0")) for k, r in by.iterrows()))
     best_of = w[S5_ORDER].idxmin(axis=1).value_counts().to_dict()
     facts.append(f"first algorithm attaining the smallest cost (order {S5_ORDER}): {best_of}")
     return header, rows, facts

@@ -101,6 +101,54 @@ Facts:
 * A* on Family A, equal (200 instances): 0 linear programs; 393 runs with a positive budget, of which 393 make no round and return every set that the guess keeps; 10 runs with budget 0, of which 10 have bundles of one set only; the returned cover comes from a run with budget 0 on 10 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 200; the excluded weight is at most 49% of a positive budget A* Theta; A* of the 190 instances with a positive budget: median 35, range 4 to 83
 * A* on Family A, skewed (200 instances): 0 linear programs; 386 runs with a positive budget, of which 386 make no round and return every set that the guess keeps; 11 runs with budget 0, of which 11 have bundles of one set only; the returned cover comes from a run with budget 0 on 11 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 200; the excluded weight is at most 48% of a positive budget A* Theta; A* of the 189 instances with a positive budget: median 34, range 4 to 83
 
+## s5_two_stage
+
+S5, random two-stage instances with ten scenarios: mean cost divided by the best known cost over 15 instances per row (five seeds, three values of sigma); proved: instances whose optimum the mixed-integer program proved; last rows: all cells, by sigma.
+
+| n | n_xi | share | sets | k | proved | GREEDY | LP-RBSC | threshold | A* | A = 0 | grid | two-level | two-level, +0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | 2 | 0.3 | 24 | 62 | 15/15 | 1.018 | 1.000 | 1.013 | 1.032 | 1.013 | 1.009 | 1.032 | 1.026 |
+| 4 | 2 | 0.6 | 24 | 62 | 15/15 | 1.010 | 1.000 | 1.014 | 1.040 | 1.004 | 1.002 | 1.017 | 1.017 |
+| 4 | 5 | 0.3 | 54 | 62 | 15/15 | 1.035 | 1.000 | 1.140 | 1.238 | 1.029 | 1.015 | 1.067 | 1.034 |
+| 4 | 5 | 0.6 | 54 | 62 | 15/15 | 1.039 | 1.002 | 1.066 | 1.151 | 1.035 | 1.017 | 1.078 | 1.047 |
+| 4 | 10 | 0.3 | 104 | 102 | 15/15 | 1.080 | 1.093 | 1.361 | 1.494 | 1.120 | 1.072 | 1.164 | 1.072 |
+| 4 | 10 | 0.6 | 104 | 102 | 15/15 | 1.053 | 1.039 | 1.124 | 1.156 | 1.061 | 1.040 | 1.106 | 1.037 |
+| 4 | 20 | 0.3 | 204 | 202 | 15/15 | 1.148 | 1.538 | 1.419 | 1.537 | 1.198 | 1.155 | 1.280 | 1.100 |
+| 4 | 20 | 0.6 | 204 | 202 | 15/15 | 1.085 | 1.135 | 1.122 | 1.127 | 1.087 | 1.072 | 1.116 | 1.065 |
+| 12 | 2 | 0.3 | 32 | 62 | 15/15 | 1.027 | 1.000 | 1.104 | 1.169 | 1.027 | 1.014 | 1.094 | 1.036 |
+| 12 | 2 | 0.6 | 32 | 62 | 15/15 | 1.008 | 1.000 | 1.050 | 1.085 | 1.009 | 1.004 | 1.049 | 1.017 |
+| 12 | 5 | 0.3 | 62 | 62 | 15/15 | 1.055 | 1.019 | 1.241 | 1.449 | 1.105 | 1.060 | 1.221 | 1.104 |
+| 12 | 5 | 0.6 | 62 | 62 | 15/15 | 1.082 | 1.081 | 1.126 | 1.288 | 1.075 | 1.046 | 1.131 | 1.076 |
+| 12 | 10 | 0.3 | 112 | 102 | 15/15 | 1.111 | 1.480 | 1.399 | 1.594 | 1.177 | 1.131 | 1.223 | 1.141 |
+| 12 | 10 | 0.6 | 112 | 102 | 15/15 | 1.080 | 1.218 | 1.135 | 1.212 | 1.108 | 1.077 | 1.137 | 1.080 |
+| 12 | 20 | 0.3 | 212 | 202 | 3/15 | 1.156 | 1.639 | 1.440 | 1.620 | 1.235 | 1.189 | 1.304 | 1.097 |
+| 12 | 20 | 0.6 | 212 | 202 | 9/15 | 1.080 | 1.186 | 1.126 | 1.140 | 1.094 | 1.076 | 1.124 | 1.070 |
+| all | all |  |  |  | sigma = 1 | 1.064 | 1.157 | 1.181 | 1.262 | 1.093 | 1.063 | 1.131 | 1.065 |
+| all | all |  |  |  | sigma = 2 | 1.067 | 1.147 | 1.179 | 1.272 | 1.085 | 1.061 | 1.135 | 1.064 |
+| all | all |  |  |  | sigma = 4 | 1.069 | 1.152 | 1.180 | 1.279 | 1.080 | 1.059 | 1.136 | 1.062 |
+
+Facts:
+
+* two0 better/equal/worse than cmvgrid: all (87, 28, 125); by n_xi: 2: (1, 22, 37); 5: (10, 6, 44); 10: (28, 0, 32); 20: (48, 0, 12)
+* two0 better/equal/worse than greedy: all (101, 29, 110); by n_xi: 2: (11, 23, 26); 5: (14, 6, 40); 10: (30, 0, 30); 20: (46, 0, 14)
+* two0 better/equal/worse than cmv0: all (123, 35, 82); by n_xi: 2: (5, 28, 27); 5: (21, 7, 32); 10: (43, 0, 17); 20: (54, 0, 6)
+* two better/equal/worse than cmv_th: all (205, 31, 4); by n_xi: 2: (44, 16, 0); 5: (60, 0, 0); 10: (58, 2, 0); 20: (43, 13, 4)
+* cmvgrid better/equal/worse than greedy: all (108, 36, 96); by n_xi: 2: (22, 28, 10); 5: (34, 8, 18); 10: (27, 0, 33); 20: (25, 0, 35)
+* cmvgrid better/equal/worse than lp: all (112, 39, 89); by n_xi: 2: (0, 34, 26); 5: (11, 5, 44); 10: (41, 0, 19); 20: (60, 0, 0)
+* two0 better/equal/worse than threshold: all (210, 12, 18); by n_xi: 2: (36, 12, 12); 5: (54, 0, 6); 10: (60, 0, 0); 20: (60, 0, 0)
+* cmvgrid better/equal/worse than threshold: all (216, 14, 10); by n_xi: 2: (40, 14, 6); 5: (56, 0, 4); 10: (60, 0, 0); 20: (60, 0, 0)
+* greedy better/equal/worse than threshold: all (209, 16, 15); by n_xi: 2: (35, 16, 9); 5: (54, 0, 6); 10: (60, 0, 0); 20: (60, 0, 0)
+* lp better/equal/worse than threshold: all (124, 22, 94); by n_xi: 2: (40, 20, 0); 5: (53, 2, 5); 10: (30, 0, 30); 20: (1, 0, 59)
+* cmvgrid better/equal/worse than cmvgrid0: all (104, 136, 0); by n_xi: 2: (12, 48, 0); 5: (21, 39, 0); 10: (35, 25, 0); 20: (36, 24, 0)
+* mean ratio of the grid with budget 0 alone / of the grid, by (n_xi, share): (2, 0.3): 1.016 / 1.011; (2, 0.6): 1.004 / 1.003; (5, 0.3): 1.053 / 1.038; (5, 0.6): 1.038 / 1.032; (10, 0.3): 1.121 / 1.102; (10, 0.6): 1.067 / 1.059; (20, 0.3): 1.184 / 1.172; (20, 0.6): 1.080 / 1.074
+* mean ratio by n: 4: greedy 1.058, lp 1.101, threshold 1.158, cmv_th 1.222, cmv0 1.068, cmvgrid 1.048, two 1.107, two0 1.050; 12: greedy 1.075, lp 1.203, threshold 1.203, cmv_th 1.320, cmv0 1.104, cmvgrid 1.075, two 1.160, two0 1.078
+* mean seconds by n_xi: 2: greedy 0.00, lp 0.01, threshold 0.00, cmv_th 0.00, cmv0 0.09, cmvgrid 0.43, two 0.02, two0 0.64; 5: greedy 0.00, lp 0.01, threshold 0.00, cmv_th 0.00, cmv0 0.11, cmvgrid 0.60, two 0.04, two0 0.81; 10: greedy 0.01, lp 0.02, threshold 0.00, cmv_th 0.01, cmv0 0.20, cmvgrid 1.32, two 0.07, two0 2.12; 20: greedy 0.03, lp 0.49, threshold 0.01, cmv_th 0.02, cmv0 0.63, cmvgrid 4.49, two 0.15, two0 7.04
+* largest ratio to the best known: greedy 1.26, lp 1.80, threshold 1.62, cmv_th 1.89, cmv0 1.28, cmvgrid 1.26, two 1.47, two0 1.23
+* 240 instances; optimum proved on 222; mean lower bound / best known where not proved: 0.877
+* runs (of 60 per n_xi) on which the cost is the best known, by n_xi: 2: greedy 25, lp 60, threshold 20, cmv_th 9, cmv0 31, cmvgrid 34, two 13, two0 16; 5: greedy 0, lp 45, threshold 2, cmv_th 0, cmv0 2, cmvgrid 5, two 0, two0 0; 10: greedy 0, lp 3, threshold 0, cmv_th 0, cmv0 0, cmvgrid 0, two 0, two0 1; 20: greedy 0, lp 0, threshold 0, cmv_th 0, cmv0 0, cmvgrid 0, two 0, two0 0
+* mean ratio by (n_xi, share) over both n: (2, 0.3): greedy 1.023, lp 1.000, threshold 1.059, cmvgrid 1.011, two0 1.031; (2, 0.6): greedy 1.009, lp 1.000, threshold 1.032, cmvgrid 1.003, two0 1.017; (5, 0.3): greedy 1.045, lp 1.010, threshold 1.191, cmvgrid 1.038, two0 1.069; (5, 0.6): greedy 1.061, lp 1.041, threshold 1.096, cmvgrid 1.032, two0 1.061; (10, 0.3): greedy 1.096, lp 1.286, threshold 1.380, cmvgrid 1.102, two0 1.107; (10, 0.6): greedy 1.067, lp 1.129, threshold 1.130, cmvgrid 1.059, two0 1.058; (20, 0.3): greedy 1.152, lp 1.589, threshold 1.430, cmvgrid 1.172, two0 1.098; (20, 0.6): greedy 1.082, lp 1.160, threshold 1.124, cmvgrid 1.074, two0 1.067
+* first algorithm attaining the smallest cost (order ['greedy', 'lp', 'threshold', 'cmv_th', 'cmv0', 'cmvgrid', 'two', 'two0']): 'lp': 94, 'greedy': 63, 'two0': 54, 'cmvgrid': 27, 'cmv0': 2
+
 ## s6_lists
 
 S6, lists of guesses with budget 0: mean number of guesses that give a cover, number of instances on which none does, median (mean) gap of the cover that is cheapest in the reduced instance, number of instances on which the list attains the best objective value of the finest grid, mean number of linear programs and mean seconds.
