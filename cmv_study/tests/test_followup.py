@@ -198,3 +198,18 @@ def test_inspection_of_the_budget_of_the_theorem():
     assert rec["cost"] <= rec["threshold_cost"] + 1e-9 or not rec["same_as_threshold"]
     if rec["same_as_threshold"]:
         assert abs(rec["cost"] - rec["threshold_cost"]) <= 1e-9
+
+
+def test_the_summary_on_record_is_what_the_report_script_writes(tmp_path, monkeypatch, capsys):
+    """``results/summary_followup.md`` is the output of ``make_followup_report`` on the result files next to it."""
+    import make_followup_report as report
+
+    monkeypatch.setattr(sys, "argv", ["make_followup_report.py", "--summary", str(tmp_path / "summary.md"),
+                                      "--tex-dir", str(tmp_path / "tex")])
+    monkeypatch.setattr(report, "RESULTS", report.RESULTS)  # main() rebinds the module's directory of results
+    report.main()
+    capsys.readouterr()
+    on_record = Path(__file__).resolve().parents[1] / "results" / "summary_followup.md"
+    assert (tmp_path / "summary.md").read_text() == on_record.read_text()
+    tables = {p.stem for p in (tmp_path / "tex").glob("*.tex")}
+    assert {"s3_gaps", "s4_robust", "s6_lists", "s7_in_situ", "s8_penalties", "s9_portfolio"} <= tables
