@@ -401,6 +401,19 @@ def s2_tables():
             + "; seconds of the grid, median by vertices: " + ", ".join(
                 f"{v}: {fmt(x['seconds'].median(), 1)}" for v, x in grid.groupby("vertices"))
             + "; scenarios " + str(sorted(one["scenarios"].unique().tolist())))
+    pilot = read("structured_planted.csv")  # the unweighted instances of the three small sizes are those of the pilot
+    if pilot is not None:
+        index = ["vertices", "seed"]
+        new = d[d["version"] == "unweighted"].pivot_table(index=index, columns="algorithm", values="cost", aggfunc="first")
+        old = pilot.pivot_table(index=index, columns="algorithm", values="cost", aggfunc="first")
+        shared = new.index.intersection(old.index)
+        names = [a for a in ("greedy", "lp", "threshold", "cmv0", "cmvgrid") if a in new and a in old]
+        opt_new = d[d["version"] == "unweighted"].groupby(index)["opt"].first().reindex(shared)
+        opt_old = pilot.groupby(index)["opt"].first().reindex(shared)
+        facts.append(
+            f"unweighted, the {len(shared)} instances that the pilot has on record: number on which the cost is that of the record: "
+            + ", ".join(f"{a} {int(((new.loc[shared, a] - old.loc[shared, a]).abs() <= TOL).sum())}" for a in names)
+            + f"; the optimum {int(((opt_new - opt_old).abs() <= TOL).sum())}")
     return (header, rows[:-1]), (header2, rows2[:-1]), facts
 
 
