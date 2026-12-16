@@ -96,6 +96,111 @@ Facts:
 * Family T, skewed (200 instances): grid better/equal/worse than LP-RBSC (85, 83, 32); GREEDY (49, 97, 54); threshold (164, 36, 0); than the best of the three (25, 105, 70); optimal (%): LP-RBSC 57, GREEDY 53, threshold 13, A* 13, A = 0 39, grid 54; largest gap: LP-RBSC 65.8, GREEDY 16.7, threshold 102.2, A* 102.2, A = 0 52.2, grid 15.4; A* equal to the threshold rule on 199; better of budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (31, 160, 9); covers of the grid: median 12; seconds of the grid: median 0.23, largest 20.3; mean number of sets in the optimum 2.35.
 * Family A, equal (200 instances): grid better/equal/worse than LP-RBSC (26, 136, 38); GREEDY (46, 122, 32); threshold (124, 76, 0); than the best of the three (9, 142, 49); optimal (%): LP-RBSC 87, GREEDY 70, threshold 34, A* 34, A = 0 61, grid 73; largest gap: LP-RBSC 45.8, GREEDY 25.4, threshold 90.9, A* 90.9, A = 0 44.4, grid 25.8; A* equal to the threshold rule on 200; better of budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (34, 157, 9); covers of the grid: median 12; seconds of the grid: median 0.06, largest 2.3; mean number of sets in the optimum 1.85.
 * Family A, skewed (200 instances): grid better/equal/worse than LP-RBSC (21, 133, 46); GREEDY (43, 121, 36); threshold (122, 78, 0); than the best of the three (8, 137, 55); optimal (%): LP-RBSC 89, GREEDY 68, threshold 36, A* 36, A = 0 59, grid 69; largest gap: LP-RBSC 62.7, GREEDY 39.4, threshold 82.2, A* 82.2, A = 0 46.1, grid 15.6; A* equal to the threshold rule on 200; better of budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (26, 162, 12); covers of the grid: median 12; seconds of the grid: median 0.05, largest 1.7; mean number of sets in the optimum 1.86.
+* A* on Family T, equal (200 instances): 0 linear programs; 401 runs with a positive budget, of which 401 make no round and return every set that the guess keeps; 7 runs with budget 0, of which 7 have bundles of one set only; the returned cover comes from a run with budget 0 on 7 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 199
+* A* on Family T, skewed (200 instances): 0 linear programs; 412 runs with a positive budget, of which 412 make no round and return every set that the guess keeps; 5 runs with budget 0, of which 5 have bundles of one set only; the returned cover comes from a run with budget 0 on 5 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 199
+* A* on Family A, equal (200 instances): 0 linear programs; 393 runs with a positive budget, of which 393 make no round and return every set that the guess keeps; 10 runs with budget 0, of which 10 have bundles of one set only; the returned cover comes from a run with budget 0 on 10 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 200
+* A* on Family A, skewed (200 instances): 0 linear programs; 386 runs with a positive budget, of which 386 make no round and return every set that the guess keeps; 11 runs with budget 0, of which 11 have bundles of one set only; the returned cover comes from a run with budget 0 on 11 instances and from the smallest guess on 200; it has the first-stage sets of the threshold rule on 200
+
+## s7_in_situ
+
+S7, Algorithm 1 with the guess equal to the optimum: medians over the instances.  cost and bound are divided by the optimum; progress: largest w u / (Theta b) of a round; the last columns are the geometric means over the rounds of the factors by which the inequalities of the analysis are slack (LP/L: the factor of the linear program divided by the number of scales).  A dash: fewer than half of the runs have a round with red weight.
+
+| family | budget | rounds | cost | bound | A~ | progress | sum b/u | H(k) | LP | LP/L | degree | red | coverage | rounding |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T | 0 | 2 | 1.06 | 317 | 83.7 | 1.00 | 1.95 | 3.82 | 17.10 | 3.79 | 2.69 | 2.00 | 1.58 | 1.01 |
+| T | 1/4 | 2 | 1.06 | 306 | 83.7 | 1.00 | 1.97 | 3.82 | 17.64 | 3.79 | 2.68 | 2.00 | 1.58 | 1.00 |
+| T | 1 | 2 | 1.07 | 273 | 75.9 | 0.92 | 1.96 | 3.82 | 19.37 | 3.84 | 2.42 | 1.93 | 1.58 | 1.00 |
+| T | A* | 0 | 3.47 | 54 | -- | -- | 0.00 | 3.82 | -- | -- | -- | -- | -- | -- |
+| A | 0 | 2 | 1.02 | 226 | 66.7 | 1.00 | 1.89 | 3.18 | 14.14 | 3.37 | 2.35 | 1.78 | 1.58 | 1.00 |
+| A | 1/4 | 2 | 1.02 | 217 | 62.6 | 1.00 | 1.87 | 3.18 | 13.99 | 3.07 | 2.31 | 1.74 | 1.58 | 1.00 |
+| A | 1 | 2 | 1.03 | 189 | 57.0 | 0.92 | 1.93 | 3.18 | 16.02 | 3.70 | 2.38 | 1.68 | 1.58 | 1.00 |
+| A | A* | 0 | 2.76 | 44 | -- | -- | 0.00 | 3.18 | -- | -- | -- | -- | -- | -- |
+| planted | 0 | 4 | 2.00 | 2305 | 464.0 | 1.73 | 2.99 | 4.97 | 47.97 | 5.38 | 1.10 | 5.16 | 1.55 | 1.12 |
+| planted | 1/4 | 4 | 2.00 | 2305 | 464.0 | 1.73 | 2.99 | 4.97 | 47.97 | 5.38 | 1.10 | 5.16 | 1.55 | 1.12 |
+| planted | 1 | 4 | 1.89 | 2075 | 417.5 | 1.73 | 3.13 | 4.97 | 48.82 | 5.68 | 1.38 | 4.14 | 1.58 | 1.07 |
+| planted | A* | 0 | 6.44 | 293 | -- | -- | 0.00 | 4.97 | -- | -- | -- | -- | -- | -- |
+
+Facts:
+
+* T (200 instances), budget 0: largest progress ratio over all runs 1.39; smallest A~ 9.5; runs with a progress ratio above 1: 65; largest cost/OPT 1.58; share of the cost in rounds / light sets (means): 1.00 / 0.00; median L 6; rounds with two or more sets (share of rounds) 13%; smallest factors over runs: LP 6.00, LP/L 2.00, degree 1.00; median over runs of the product of the five factors 159; median over runs of A~ / largest progress ratio 85
+* T, budget 0: mean share of each factor in the logarithm of the slack: LP 60% (of which the factor L 34%), degree 17%, red 14%, coverage 9%, rounding 1%; mean cost/OPT by budget: 0.0: 1.10, 0.25: 1.10, 1.0: 1.10, theory: 3.51; median excluded weight / OPT by budget: 0.0: 0.00, 0.25: 0.00, 1.0: 0.11, theory: 3.47
+* T, budget 0: runs in which the coverage factor is 1 / (1 - 1/e) in every round: 98 of 200; median of (sum of b/u) / H(k): 0.60, largest 0.95; median of bound / cost: 275
+* T, budget A*: median of bound / cost 16.1; excluded weight / (A* Theta): median 0.066, largest 0.274
+* T, budget A*: runs without a round 190 of 200; linear programs 0; median excluded weight / OPT 3.47; median A* 52.9; largest cost/OPT 6.79
+* A (200 instances), budget 0: largest progress ratio over all runs 1.84; smallest A~ 0.0; runs with a progress ratio above 1: 76; largest cost/OPT 1.44; share of the cost in rounds / light sets (means): 0.99 / 0.01; median L 5; rounds with two or more sets (share of rounds) 13%; smallest factors over runs: LP 2.00, LP/L 1.68, degree 1.00; median over runs of the product of the five factors 102; median over runs of A~ / largest progress ratio 65
+* A, budget 0: mean share of each factor in the logarithm of the slack: LP 59% (of which the factor L 32%), degree 17%, red 13%, coverage 11%, rounding 1%; mean cost/OPT by budget: 0.0: 1.08, 0.25: 1.07, 1.0: 1.09, theory: 2.83; median excluded weight / OPT by budget: 0.0: 0.00, 0.25: 0.00, 1.0: 0.12, theory: 2.76
+* A, budget 0: runs in which the coverage factor is 1 / (1 - 1/e) in every round: 138 of 198; median of (sum of b/u) / H(k): 0.72, largest 1.00; median of bound / cost: 213
+* A, budget A*: median of bound / cost 14.6; excluded weight / (A* Theta): median 0.066, largest 0.365
+* A, budget A*: runs without a round 184 of 200; linear programs 0; median excluded weight / OPT 2.76; median A* 43.2; largest cost/OPT 5.90
+* planted (15 instances), budget 0: largest progress ratio over all runs 1.95; smallest A~ 217.0; runs with a progress ratio above 1: 15; largest cost/OPT 2.17; share of the cost in rounds / light sets (means): 1.00 / 0.00; median L 8; rounds with two or more sets (share of rounds) 93%; smallest factors over runs: LP 22.32, LP/L 3.19, degree 1.04; median over runs of the product of the five factors 466; median over runs of A~ / largest progress ratio 268
+* planted, budget 0: mean share of each factor in the logarithm of the slack: LP 61% (of which the factor L 35%), degree 2%, red 28%, coverage 7%, rounding 2%; mean cost/OPT by budget: 0.0: 1.97, 0.25: 1.97, 1.0: 1.88, theory: 6.20; median excluded weight / OPT by budget: 0.0: 0.00, 0.25: 0.00, 1.0: 0.14, theory: 6.44
+* planted, budget 0: runs in which the coverage factor is 1 / (1 - 1/e) in every round: 3 of 15; median of (sum of b/u) / H(k): 0.60, largest 0.74; median of bound / cost: 1117
+* planted, budget A*: median of bound / cost 43.9; excluded weight / (A* Theta): median 0.023, largest 0.031
+* planted, budget A*: runs without a round 15 of 15; linear programs 0; median excluded weight / OPT 6.44; median A* 292.0; largest cost/OPT 6.67
+* All families: 1660 runs, 5320 rounds, of which 5320 with red weight; 39826 linear programs; largest progress ratio 2.00; smallest A~ of a run with a round 3.2; smallest A~ / largest progress ratio of a run 3.2
+
+## s8_penalties
+
+S8, equal scenario probabilities, 60 instances per row: penalty as a multiple of the average number of red elements of a set (the chapter uses 2); none: share (%) of instances whose optimum selects no set; sets: mean number of sets in the optimum; mean optimality gap in percent; + / -: instances on which the better of the budgets 1/4 and 1 is cheaper / dearer than budget 0.
+
+| family | penalty | none | sets | LP-RBSC | GREEDY | threshold | A* | A = 0 | grid | + | - |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T | 0.5 | 82 | 0.2 | 0.5 | 0.3 | 0.7 | 2.6 | 1.4 | 0.1 | 0 | 0 |
+| T | 1.0 | 10 | 1.3 | 3.5 | 1.7 | 9.6 | 25.2 | 6.3 | 0.4 | 9 | 7 |
+| T | 2.0 | 0 | 2.2 | 8.2 | 3.1 | 10.7 | 98.1 | 11.2 | 1.3 | 14 | 7 |
+| T | 4.0 | 0 | 2.6 | 8.6 | 3.6 | 9.8 | 200.6 | 10.2 | 1.6 | 12 | 6 |
+| T | 8.0 | 0 | 2.7 | 9.2 | 3.5 | 10.2 | 234.1 | 11.5 | 1.8 | 10 | 6 |
+| A | 0.5 | 100 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 0 |
+| A | 1.0 | 70 | 0.4 | 0.2 | 0.3 | 3.8 | 6.2 | 1.7 | 0.2 | 4 | 1 |
+| A | 2.0 | 12 | 1.5 | 2.1 | 1.8 | 10.1 | 44.6 | 13.4 | 1.8 | 14 | 4 |
+| A | 4.0 | 0 | 2.0 | 2.9 | 2.7 | 13.8 | 131.7 | 20.9 | 2.7 | 15 | 9 |
+| A | 8.0 | 0 | 2.0 | 2.5 | 3.1 | 15.0 | 185.9 | 17.1 | 2.1 | 13 | 7 |
+
+Facts:
+
+* Family T: 900 runs on 60 instances; largest gap: LP-RBSC 56.9, GREEDY 63.9, threshold 78.2, A* 968.8, A = 0 98.6, grid 30.4
+* Family T: grid better/equal/worse than GREEDY by penalty: 0.5: (10, 160, 10); 1.0: (39, 112, 29); 2.0: (67, 65, 48); 4.0: (63, 70, 47); 8.0: (62, 63, 55)
+* Family T: grid better/equal/worse than LP-RBSC by penalty: 0.5: (5, 161, 14); 1.0: (44, 95, 41); 2.0: (81, 61, 38); 4.0: (92, 47, 41); 8.0: (99, 40, 41)
+* Family T, equal probabilities, A*: instances on which it returns the cost of selecting no set, by penalty: 0.5: 55 of 60, cost / cost of selecting no set 0.99, mean gap of its best cover 2.2; 1.0: 37 of 60, cost / cost of selecting no set 0.94, mean gap of its best cover 13.7; 2.0: 22 of 60, cost / cost of selecting no set 0.84, mean gap of its best cover 13.9; 4.0: 12 of 60, cost / cost of selecting no set 0.68, mean gap of its best cover 11.9; 8.0: 6 of 60, cost / cost of selecting no set 0.41, mean gap of its best cover 12.5
+* Family T, equal probabilities: covers of the grid, median by penalty: 0.5: 72, 1.0: 72, 2.0: 72, 4.0: 72, 8.0: 72; seconds of the grid, median by penalty: 0.5: 0.09, 1.0: 0.40, 2.0: 0.60, 4.0: 0.60, 8.0: 0.75; largest 59.3
+* Family T, penalty 2: grid better/equal/worse than (GREEDY, LP-RBSC) by probabilities: equal: (25, 23, 12), (29, 23, 8); u: (17, 19, 24), (30, 13, 17); u^3: (25, 23, 12), (22, 25, 13)
+* Family T, all penalties: grid better/equal/worse than (GREEDY, LP-RBSC) by probabilities: equal: (85, 173, 42), (117, 149, 34); u: (80, 137, 83), (115, 122, 63); u^3: (76, 160, 64), (89, 133, 78)
+* Family A: 900 runs on 60 instances; largest gap: LP-RBSC 43.3, GREEDY 74.0, threshold 77.9, A* 771.6, A = 0 116.2, grid 36.5
+* Family A: grid better/equal/worse than GREEDY by penalty: 0.5: (0, 180, 0); 1.0: (15, 156, 9); 2.0: (48, 100, 32); 4.0: (52, 84, 44); 8.0: (58, 90, 32)
+* Family A: grid better/equal/worse than LP-RBSC by penalty: 0.5: (0, 180, 0); 1.0: (6, 149, 25); 2.0: (18, 116, 46); 4.0: (20, 94, 66); 8.0: (20, 105, 55)
+* Family A, equal probabilities, A*: instances on which it returns the cost of selecting no set, by penalty: 0.5: 60 of 60, cost / cost of selecting no set 1.00, mean gap of its best cover 0.0; 1.0: 59 of 60, cost / cost of selecting no set 1.00, mean gap of its best cover 5.1; 2.0: 44 of 60, cost / cost of selecting no set 0.96, mean gap of its best cover 15.2; 4.0: 20 of 60, cost / cost of selecting no set 0.84, mean gap of its best cover 18.4; 8.0: 3 of 60, cost / cost of selecting no set 0.55, mean gap of its best cover 16.7
+* Family A, equal probabilities: covers of the grid, median by penalty: 0.5: 58, 1.0: 58, 2.0: 58, 4.0: 58, 8.0: 60; seconds of the grid, median by penalty: 0.5: 0.05, 1.0: 0.08, 2.0: 0.25, 4.0: 0.30, 8.0: 0.28; largest 4.5
+* Family A, penalty 2: grid better/equal/worse than (GREEDY, LP-RBSC) by probabilities: equal: (14, 36, 10), (8, 40, 12); u: (17, 31, 12), (8, 37, 15); u^3: (17, 33, 10), (2, 39, 19)
+* Family A, all penalties: grid better/equal/worse than (GREEDY, LP-RBSC) by probabilities: equal: (50, 206, 44), (26, 221, 53); u: (58, 197, 45), (25, 209, 66); u^3: (65, 207, 28), (13, 214, 73)
+* A* on Family T, penalty 0.5 (60 instances): 0 linear programs; 68 runs with a positive budget, of which 68 make no round and return every set that the guess keeps; 328 runs with budget 0, of which 328 have bundles of one set only; the returned cover comes from a run with budget 0 on 60 instances and from the smallest guess on 55; it has the first-stage sets of the threshold rule on 54; first-stage sets in it: 0: 55, 1: 5; mean cost / cost of selecting no set 0.99
+* A* on Family T, penalty 1 (60 instances): 0 linear programs; 128 runs with a positive budget, of which 128 make no round and return every set that the guess keeps; 268 runs with budget 0, of which 268 have bundles of one set only; the returned cover comes from a run with budget 0 on 60 instances and from the smallest guess on 37; it has the first-stage sets of the threshold rule on 22; first-stage sets in it: 0: 37, 1: 23; mean cost / cost of selecting no set 0.94
+* A* on Family T, penalty 2 (60 instances): 0 linear programs; 188 runs with a positive budget, of which 186 make no round and return every set that the guess keeps; 208 runs with budget 0, of which 208 have bundles of one set only; the returned cover comes from a run with budget 0 on 58 instances and from the smallest guess on 25; it has the first-stage sets of the threshold rule on 6; first-stage sets in it: 0: 22, 1: 36, 2: 2; mean cost / cost of selecting no set 0.84
+* A* on Family T, penalty 4 (60 instances): 0 linear programs; 251 runs with a positive budget, of which 236 make no round and return every set that the guess keeps; 148 runs with budget 0, of which 148 have bundles of one set only; the returned cover comes from a run with budget 0 on 45 instances and from the smallest guess on 14; it has the first-stage sets of the threshold rule on 3; first-stage sets in it: 0: 12, 1: 35, 2: 2, 3: 4, 4: 4, 5: 2, 7: 1; mean cost / cost of selecting no set 0.68
+* A* on Family T, penalty 8 (60 instances): 0 linear programs; 297 runs with a positive budget, of which 269 make no round and return every set that the guess keeps; 89 runs with budget 0, of which 89 have bundles of one set only; the returned cover comes from a run with budget 0 on 21 instances and from the smallest guess on 24; it has the first-stage sets of the threshold rule on 10; first-stage sets in it: 0: 6, 1: 15, 2: 8, 3: 6, 4: 8, 5: 10, 6: 2, 7: 2, 10: 2, 20: 1; mean cost / cost of selecting no set 0.41
+* A* on Family A, penalty 0.5 (60 instances): 0 linear programs; 45 runs with a positive budget, of which 45 make no round and return every set that the guess keeps; 288 runs with budget 0, of which 288 have bundles of one set only; the returned cover comes from a run with budget 0 on 60 instances and from the smallest guess on 60; it has the first-stage sets of the threshold rule on 60; first-stage sets in it: 0: 60; mean cost / cost of selecting no set 1.00
+* A* on Family A, penalty 1 (60 instances): 0 linear programs; 97 runs with a positive budget, of which 97 make no round and return every set that the guess keeps; 236 runs with budget 0, of which 236 have bundles of one set only; the returned cover comes from a run with budget 0 on 60 instances and from the smallest guess on 59; it has the first-stage sets of the threshold rule on 47; first-stage sets in it: 0: 59, 1: 1; mean cost / cost of selecting no set 1.00
+* A* on Family A, penalty 2 (60 instances): 0 linear programs; 156 runs with a positive budget, of which 154 make no round and return every set that the guess keeps; 177 runs with budget 0, of which 177 have bundles of one set only; the returned cover comes from a run with budget 0 on 58 instances and from the smallest guess on 44; it has the first-stage sets of the threshold rule on 14; first-stage sets in it: 0: 44, 1: 15, 2: 1; mean cost / cost of selecting no set 0.96
+* A* on Family A, penalty 4 (60 instances): 0 linear programs; 217 runs with a positive budget, of which 200 make no round and return every set that the guess keeps; 117 runs with budget 0, of which 117 have bundles of one set only; the returned cover comes from a run with budget 0 on 44 instances and from the smallest guess on 32; it has the first-stage sets of the threshold rule on 3; first-stage sets in it: 0: 20, 1: 25, 2: 9, 3: 4, 4: 1, 7: 1; mean cost / cost of selecting no set 0.84
+* A* on Family A, penalty 8 (60 instances): 0 linear programs; 261 runs with a positive budget, of which 223 make no round and return every set that the guess keeps; 63 runs with budget 0, of which 63 have bundles of one set only; the returned cover comes from a run with budget 0 on 19 instances and from the smallest guess on 31; it has the first-stage sets of the threshold rule on 8; first-stage sets in it: 0: 3, 1: 16, 2: 13, 3: 10, 4: 5, 5: 4, 6: 4, 7: 1, 8: 3, 9: 1; mean cost / cost of selecting no set 0.55
+
+## s8_probabilities
+
+S8, by scenario probabilities (equal, proportional to u, to u^3): mean optimality gap in percent for the chapter's penalty (60 instances) and over the five penalties (300).
+
+| family | probabilities | penalty | LP-RBSC | GREEDY | threshold | A* | A = 0 | grid |
+|---|---|---|---|---|---|---|---|---|
+| T | equal | 2 | 8.2 | 3.1 | 10.7 | 98.1 | 11.2 | 1.3 |
+| T | equal | all | 6.0 | 2.4 | 8.2 | 112.1 | 8.1 | 1.0 |
+| T | u | 2 | 9.3 | 2.9 | 12.6 | 108.8 | 14.0 | 3.5 |
+| T | u | all | 7.1 | 3.6 | 9.4 | 102.8 | 11.1 | 2.5 |
+| T | u^3 | 2 | 8.1 | 3.8 | 16.9 | 101.2 | 16.2 | 2.9 |
+| T | u^3 | all | 6.3 | 3.3 | 12.2 | 89.8 | 10.1 | 3.2 |
+| A | equal | 2 | 2.1 | 1.8 | 10.1 | 44.6 | 13.4 | 1.8 |
+| A | equal | all | 1.5 | 1.6 | 8.5 | 73.7 | 10.6 | 1.4 |
+| A | u | 2 | 3.1 | 4.2 | 11.7 | 50.9 | 10.2 | 3.5 |
+| A | u | all | 1.7 | 3.0 | 9.3 | 62.6 | 9.4 | 1.8 |
+| A | u^3 | 2 | 0.7 | 3.6 | 12.0 | 49.7 | 10.8 | 3.3 |
+| A | u^3 | all | 1.0 | 3.3 | 9.1 | 53.4 | 7.6 | 1.9 |
 
 ## s9_portfolio
 
@@ -118,3 +223,25 @@ Facts:
 
 * Family T (600 instances): optimal on 489 with all four, 442 with the three existing; largest gap 11.8 / 14.8; median seconds: LP-RBSC and GREEDY-RBSC together 0.042, grid 0.345; sum of seconds: LP-RBSC and GREEDY-RBSC 484, grid 809.
 * Family A (600 instances): optimal on 561 with all four, 544 with the three existing; largest gap 9.1 / 17.4; median seconds: LP-RBSC and GREEDY-RBSC together 0.016, grid 0.132; sum of seconds: LP-RBSC and GREEDY-RBSC 60, grid 191.
+
+## s9_anytime
+
+S9, the grid as an anytime method: mean gap (%) of the best objective value found after a share of the total time, for five orders of the runs [number of instances with a cover by then, if not all; the mean is over those]; mean share of the time after which the final value, and a value within 1% of it, is reached.  'as run': guesses increasing, the four budgets at every guess; 'budget by budget': budgets 0, 1/4, 1, A*, guesses increasing within a budget.
+
+| family | order | 10% | 25% | 50% | 100% | time to final (%) | within 1% (%) |
+|---|---|---|---|---|---|---|---|
+| T | as run | 33.1 | 8.5 | 4.6 | 2.0 | 43 | 40 |
+| T | guesses decreasing | 4.8 | 4.6 | 3.6 | 2.0 | 25 | 23 |
+| T | budget by budget | 22.8 | 6.8 | 2.9 | 2.0 | 34 | 30 |
+| T | budget by budget, decreasing | 7.0 | 6.1 | 2.9 | 2.0 | 28 | 24 |
+| T | A* first, then decreasing | 7.8 | 5.9 | 2.9 | 2.0 | 29 | 24 |
+| A | as run | 30.0 [116] | 13.6 [117] | 6.3 | 2.5 | 33 | 32 |
+| A | guesses decreasing | 8.8 [102] | 9.0 [115] | 6.0 | 2.5 | 33 | 32 |
+| A | budget by budget | 21.8 [116] | 6.7 [117] | 3.5 | 2.5 | 26 | 26 |
+| A | budget by budget, decreasing | 11.9 [102] | 8.9 [115] | 3.1 | 2.5 | 29 | 28 |
+| A | A* first, then decreasing | 16.4 [117] | 9.0 [117] | 3.1 | 2.5 | 30 | 29 |
+
+Facts:
+
+* Family T (120 instances): mean gap of GREEDY 2.6, LP-RBSC 11.1, threshold 15.6; runs per instance: mean 63; seconds per instance: median 1.08; share of the time spent in runs of budget A*: 0.3%
+* Family A (120 instances): mean gap of GREEDY 2.7, LP-RBSC 3.4, threshold 16.2; runs per instance: mean 51; seconds per instance: median 0.38; share of the time spent in runs of budget A*: 0.9%

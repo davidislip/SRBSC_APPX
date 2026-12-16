@@ -177,7 +177,31 @@ def s4_table():
             + f"; covers of the grid: median {fmt(grid['covers'].median(), 0)}; seconds of the grid: median "
             f"{fmt(grid['seconds'].median(), 2)}, largest {fmt(grid['seconds'].max(), 1)}; mean number of sets in the optimum "
             f"{fmt(part[part['algorithm'] == 'greedy']['opt_n_sets'].mean(), 2)}.")
-    return header, rows[:-1], facts
+    return header, rows[:-1], facts + theory_budget_facts("s4")
+
+
+def theory_budget_facts(study: str) -> list[str]:
+    """Facts about the runs of the configuration A* from ``inspect_theory_budget.py`` (S4 and S8)."""
+    d = read("theory_budget_inspection.csv")
+    if d is None:
+        return []
+    d = d[d["study"] == study]
+    facts = []
+    for (family, variant), part in d.groupby(["family", "variant"], sort=False):
+        label = f"penalty {variant}" if study == "s8" else variant
+        text = (f"A* on Family {FAMILY_NAME[family]}, {label} ({len(part)} instances): {int(part['lps'].sum())} linear programs; "
+                f"{int(part['positive'].sum())} runs with a positive budget, of which {int(part['positive_all_kept'].sum())} make no "
+                f"round and return every set that the guess keeps; {int(part['zero'].sum())} runs with budget 0, of which "
+                f"{int(part['zero_single'].sum())} have bundles of one set only; the returned cover comes from a run with budget 0 "
+                f"on {int((part['best_budget'] == 0).sum())} instances and from the smallest guess on "
+                f"{int(part['best_smallest_guess'].sum())}; it has the first-stage sets of the threshold rule on "
+                f"{int(part['same_as_threshold'].sum())}")
+        if study == "s8":
+            counts = part["first_sets"].value_counts().sort_index()
+            text += ("; first-stage sets in it: " + ", ".join(f"{k}: {v}" for k, v in counts.items())
+                     + f"; mean cost / cost of selecting no set {fmt((part['cost'] / part['do_nothing']).mean(), 2)}")
+        facts.append(text)
+    return facts
 
 
 # --------------------------------------------------------------------------- S8: penalties and probabilities
@@ -218,7 +242,28 @@ def s8_tables():
         by = cost.groupby(level="multiplier").apply(lambda x: versus(x["cmvgrid"], x["lp"]))
         facts.append(f"Family {FAMILY_NAME[family]}: grid better/equal/worse than LP-RBSC by penalty: "
                      + "; ".join(f"{fmt(m, 1)}: {v}" for m, v in by.items()))
-    return (header, rows[:-1]), (header2, rows2[:-1]), facts
+        # the configuration of the theorem: how often its cover is that of selecting no set
+        star = fam[(fam["algorithm"] == "cmv_th") & (fam["power"] == 0)]
+        parts = []
+        for multiplier, part in star.groupby("multiplier"):
+            nothing = int((part["cost"] >= part["do_nothing"] * (1 - 1e-9)).sum())
+            parts.append(f"{fmt(multiplier, 1)}: {nothing} of {len(part)}, cost / cost of selecting no set "
+                         f"{fmt((part['cost'] / part['do_nothing']).mean(), 2)}, mean gap of its best cover "
+                         f"{fmt(100 * (part['fs_cost'] / part['opt'] - 1).mean(), 1)}")
+        facts.append(f"Family {FAMILY_NAME[family]}, equal probabilities, A*: instances on which it returns the cost of "
+                     "selecting no set, by penalty: " + "; ".join(parts))
+        grid = fam[(fam["algorithm"] == "cmvgrid") & (fam["power"] == 0)]
+        facts.append(f"Family {FAMILY_NAME[family]}, equal probabilities: covers of the grid, median by penalty: "
+                     + ", ".join(f"{fmt(m, 1)}: {fmt(x, 0)}" for m, x in grid.groupby("multiplier")["covers"].median().items())
+                     + "; seconds of the grid, median by penalty: "
+                     + ", ".join(f"{fmt(m, 1)}: {fmt(x, 2)}" for m, x in grid.groupby("multiplier")["seconds"].median().items())
+                     + f"; largest {fmt(fam[fam['algorithm'] == 'cmvgrid']['seconds'].max(), 1)}")
+        # by probabilities: head-to-head counts at the chapter's penalty and over all penalties
+        for label, sub in (("penalty 2", cost[cost.index.get_level_values("multiplier") == 2.0]), ("all penalties", cost)):
+            by = sub.groupby(level="power").apply(lambda x: (versus(x["cmvgrid"], x["greedy"]), versus(x["cmvgrid"], x["lp"])))
+            facts.append(f"Family {FAMILY_NAME[family]}, {label}: grid better/equal/worse than (GREEDY, LP-RBSC) by probabilities: "
+                         + "; ".join(f"{names[m]}: {v[0]}, {v[1]}" for m, v in by.items()))
+    return (header, rows[:-1]), (header2, rows2[:-1]), facts + theory_budget_facts("s8")
 
 
 # --------------------------------------------------------------------------- S1: many first-stage sets
@@ -490,9 +535,38 @@ def s7_table():
             f"degree {fmt(zero['f_degree'].min(), 2)}; median over runs of the product of the five factors "
             f"{fmt(zero[['f_lp', 'f_degree', 'f_red', 'f_cover', 'f_derand']].prod(axis=1, skipna=False).median(), 0)}; "
             f"median over runs of A~ / largest progress ratio {fmt((zero['a_tilde'] / zero['max_ratio']).median(), 0)}")
+        factors = ["f_lp", "f_degree", "f_red", "f_cover", "f_derand"]
+        logs = np.log(zero[factors].dropna())
+        share = logs.div(logs.sum(axis=1), axis=0).mean()
+        scale_share = (np.log(zero.loc[logs.index, "scales"]) / logs.sum(axis=1)).mean()
+        facts.append(
+            f"{names[family]}, budget 0: mean share of each factor in the logarithm of the slack: LP {fmt(100 * share['f_lp'], 0)}% "
+            f"(of which the factor L {fmt(100 * scale_share, 0)}%), degree {fmt(100 * share['f_degree'], 0)}%, red "
+            f"{fmt(100 * share['f_red'], 0)}%, coverage {fmt(100 * share['f_cover'], 0)}%, rounding {fmt(100 * share['f_derand'], 0)}%; "
+            f"mean cost/OPT by budget: " + ", ".join(
+                f"{b}: {fmt(x, 2)}" for b, x in fam.groupby("budget", sort=False)["ratio"].mean().items())
+            + "; median excluded weight / OPT by budget: " + ", ".join(
+                f"{b}: {fmt(x, 2)}" for b, x in fam.groupby("budget", sort=False).apply(
+                    lambda x: (x["excluded"] / x["opt"]).median()).items()))
+        with_rounds = zero[zero["rounds_with_factors"] > 0]
+        exact = int(((with_rounds["f_cover"] - 1.0 / (1.0 - 1.0 / np.e)).abs() < 1e-6).sum())
+        facts.append(
+            f"{names[family]}, budget 0: runs in which the coverage factor is 1 / (1 - 1/e) in every round: "
+            f"{exact} of {len(with_rounds)}; median of (sum of b/u) / H(k): {fmt((zero['harmonic_used'] / zero['harmonic']).median(), 2)}, "
+            f"largest {fmt((zero['harmonic_used'] / zero['harmonic']).max(), 2)}; median of bound / cost: "
+            f"{fmt((zero['bound'] / zero['cost']).median(), 0)}")
         theory = fam[fam["budget"].astype(str) == "theory"]
+        facts.append(f"{names[family]}, budget A*: median of bound / cost {fmt((theory['bound'] / theory['cost']).median(), 1)}; "
+                     f"excluded weight / (A* Theta): median {fmt((theory['excluded'] / (theory['budget_value'] * theory['opt'])).median(), 3)}, "
+                     f"largest {fmt((theory['excluded'] / (theory['budget_value'] * theory['opt'])).max(), 3)}")
         facts.append(f"{names[family]}, budget A*: runs without a round {int((theory['rounds'] == 0).sum())} of {len(theory)}; "
-                     f"median excluded weight / OPT {fmt((theory['excluded'] / theory['opt']).median(), 2)}; median A* {fmt(theory['budget_value'].median(), 1)}")
+                     f"linear programs {int(theory['lps'].sum())}; median excluded weight / OPT "
+                     f"{fmt((theory['excluded'] / theory['opt']).median(), 2)}; median A* {fmt(theory['budget_value'].median(), 1)}; "
+                     f"largest cost/OPT {fmt(theory['ratio'].max(), 2)}")
+    facts.append(f"All families: {len(d)} runs, {int(d['rounds'].sum())} rounds, of which {int(d['rounds_with_factors'].sum())} with "
+                 f"red weight; {int(d['lps'].sum())} linear programs; largest progress ratio {fmt(d['max_ratio'].max(), 2)}; "
+                 f"smallest A~ of a run with a round {fmt(d[d['rounds'] > 0]['a_tilde'].min(), 1)}; smallest A~ / largest progress "
+                 f"ratio of a run {fmt((d[d['rounds_with_factors'] > 0]['a_tilde'] / d[d['rounds_with_factors'] > 0]['max_ratio']).min(), 1)}")
     return header, rows[:-1], facts
 
 
