@@ -344,11 +344,13 @@ def s2_tables():
     if d is None:
         return None
     d["ratio"] = d["cost"] / d["best"]
+    d["version"] = pd.Categorical(d["version"], ["unweighted", "penalties", "stochastic", "stochastic+penalties"])
+    d = d.sort_values(["version", "vertices", "seed"], kind="stable")
     header = ["version", "vertices", "sets", "optimum", "best / planted"] + FIX_HEADER[:3] + FIX_HEADER[4:] + ["$+$", "$-$"]
     header2 = ["version", "vertices"] + [h for _, h in BUDGETS] + ["$+$", "$=$", "$-$"]
     order = [a for a in FIX_ORDER if a != "cmv_th"]
     rows, rows2, facts = [], [], []
-    for version, ver in d.groupby("version", sort=False):
+    for version, ver in d.groupby("version", sort=True, observed=True):
         for vertices, part in ver.groupby("vertices"):
             w = wide(part, ["seed"], "ratio")
             cost = wide(part, ["seed"])

@@ -28,7 +28,7 @@ Everything is open source: Python, NumPy, SciPy (HiGHS), pandas.  The package `s
 | `cmv_two_level.py` | the two-level algorithm of Section 5: `density_oracle` (Algorithm 2: Algorithm 1 inside one block, for a guess of that block's cost, keeping an initial part of the run), `two_level` (Algorithm 3: greedy over blocks and guesses), `two_level_two_stage`, `two_level_srbsc_fix`, and the proved ratio (`two_level_guarantee`) |
 | `families.py` | structured instance families: the family that is tight for GREEDY-RBSC, the threshold-rule instance, planted Min k-Union instances; the SRBSC-FIX families of Section 4.5 (`decoy_srbsc_fix`, `rows_and_columns`, `aggregation_exclusion`); the two-stage families of Section 5.5 (`decoy_two_stage`, `hub_two_stage`, `combined_two_stage`); the random families of the follow-up studies (`sparse_srbsc_fix`, `planted_srbsc_fix`, `random_two_stage_family`) |
 | `tests/` | tests of every inequality of the analysis on instances with a brute-force optimum; replays of the proofs of the lower bounds on small members of the families; tests of the generators and helpers of the follow-up studies |
-| `experiments/` | Section 7: `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `run_two_stage.py`, `make_report.py`.  Section 8 (follow-up studies): `run_s1_many_sets.py`, `run_s2_planted.py`, `run_s4_robust.py`, `run_s5_two_stage.py`, `run_s6_guesses.py`, `run_s7_in_situ.py`, `run_s8_penalties.py`, `run_s9_anytime.py`, their shared helpers `followup_common.py`, and `make_followup_report.py` |
+| `experiments/` | Section 7: `run_pilot.py`, `run_structured.py`, `run_ablation.py`, `lazy_check.py`, `run_two_stage.py`, `make_report.py`.  Section 8 (follow-up studies): `run_s1_many_sets.py`, `run_s2_planted.py`, `run_s4_robust.py`, `run_s5_two_stage.py`, `run_s6_guesses.py`, `run_s7_in_situ.py`, `run_s8_penalties.py`, `run_s9_anytime.py`, `inspect_theory_budget.py`, their shared helpers `followup_common.py`, and `make_followup_report.py` |
 | `results/` | result files, `summary.md` (Section 7) and `summary_followup.md` (Section 8) |
 
 ## The algorithm in one paragraph
@@ -72,6 +72,28 @@ python experiments/make_report.py --tex-dir "<thesis repo>/3. rbsc_appx_cmv/tabl
 The costs in the result files are deterministic and are reproduced exactly by these commands; the
 running times are not.  `make_report.py` writes `results/summary.md`; give `--summary <file>` to
 write the summary elsewhere, for instance to compare it with the one in the repository.
+
+The follow-up studies of Section 8 (S3 is the pilot's script on all 30 instances of every cell):
+
+```bash
+python experiments/run_pilot.py --family thesis --reps 30 --workers 3 --out results/full_thesis.csv          # S3
+python experiments/run_pilot.py --family algorithm7 --reps 30 --workers 3 --out results/full_algorithm7.csv  # S3
+python experiments/run_s4_robust.py       # S4: the robust problem
+python experiments/run_s6_guesses.py      # S6: the guess as a parameter
+python experiments/run_s7_in_situ.py      # S7: slack of the analysis at the right guess
+python experiments/run_s8_penalties.py    # S8: penalties and scenario probabilities
+python experiments/run_s9_anytime.py      # S9: cost against time (the portfolio part is computed from S3)
+python experiments/inspect_theory_budget.py   # what the budget of the theorem returns on the instances of S4 and S8
+python experiments/run_s5_two_stage.py    # S5: general two-stage instances
+python experiments/run_s2_planted.py      # S2: planted instances
+python experiments/run_s1_many_sets.py    # S1: many first-stage sets
+python experiments/make_followup_report.py --tex-dir "<thesis repo>/3. rbsc_appx_cmv/tables"
+```
+
+Each `run_s*.py` writes `results/<name>.csv` by default, takes `--workers`, and appends the
+finished instances to `<out>.part.jsonl` while it runs, so that an interrupted run continues
+where it stopped.  `make_followup_report.py` writes `results/summary_followup.md` and the tables
+of Section 8; it skips a study whose result file is missing.
 
 The pseudo-code of the write-up leaves ties open (which bundle a round takes, which family a
 step of the two-level algorithm takes), and the cost of a cover depends on how they are broken.
