@@ -60,6 +60,23 @@ def budget_fill(g: pd.DataFrame, suffix: str) -> pd.DataFrame:
     return out
 
 
+def theorem_runs_in_grid(grid: pd.DataFrame, label: str) -> str:
+    """Where the cover of the grid configuration comes from.
+
+    The grid has the budget of the theorem in its list, and that is why the guarantee of the theorem holds for it.
+    This compares its runs with a positive budget of the theorem with its runs with the budgets 0, 1/4 and 1, by the
+    cost of the cheapest cover in the reduced instance, which is how the configuration ranks its covers.
+    """
+    have = grid[np.isfinite(grid["bth_cost"])]
+    others = have[["b0_cost", "b025_cost", "b1_cost"]].min(axis=1)
+    cheaper, equal, dearer = versus(have["bth_cost"], others)
+    ratio = have["bth_cost"] / others
+    return (f"{label}: the grid has a run with a positive budget of the theorem on {len(have)} of {len(grid)} instances; the "
+            f"cheapest cover of these runs (cost in the reduced instance) is cheaper than / as cheap as / dearer than the "
+            f"cheapest cover of the budgets 0, 1/4 and 1 on {cheaper} / {equal} / {dearer} of them; ratio of the two costs: "
+            f"smallest {fmt(ratio.min(), 2)}, median {fmt(ratio.median(), 2)}, largest {fmt(ratio.max(), 2)}")
+
+
 # --------------------------------------------------------------------------- S3: the full grid of the chapter
 S3_METHODS = [("lp_cost", "LP-RBSC"), ("greedy_cost", "GREEDY-RBSC"), ("threshold_cost", "threshold"),
               ("best3_cost", "best of the three"), ("cmv0_cost", "CMV, coarse"), ("cmvgrid_cost", "CMV, grid")]
@@ -177,6 +194,7 @@ def s4_table():
             + f"; covers of the grid: median {fmt(grid['covers'].median(), 0)}; seconds of the grid: median "
             f"{fmt(grid['seconds'].median(), 2)}, largest {fmt(grid['seconds'].max(), 1)}; mean number of sets in the optimum "
             f"{fmt(part[part['algorithm'] == 'greedy']['opt_n_sets'].mean(), 2)}.")
+    facts.append(theorem_runs_in_grid(d[d["algorithm"] == "cmvgrid"], "All 800 instances"))
     return header, rows[:-1], facts + theory_budget_facts("s4")
 
 
@@ -275,6 +293,8 @@ def s8_tables():
             by = sub.groupby(level="power").apply(lambda x: (versus(x["cmvgrid"], x["greedy"]), versus(x["cmvgrid"], x["lp"])))
             facts.append(f"Family {FAMILY_NAME[family]}, {label}: grid better/equal/worse than (GREEDY, LP-RBSC) by probabilities: "
                          + "; ".join(f"{names[m]}: {v[0]}, {v[1]}" for m, v in by.items()))
+    for family, fam in d.groupby("family", sort=False):
+        facts.append(theorem_runs_in_grid(fam[fam["algorithm"] == "cmvgrid"], f"Family {FAMILY_NAME[family]}, all runs"))
     return (header, rows[:-1]), (header2, rows2[:-1]), facts + theory_budget_facts("s8")
 
 
@@ -376,6 +396,9 @@ def s1_tables():
             + "; ".join(f"{n}: {fmt((x['cmvgrid'] / x['greedy']).median(), 0)}" for n, x in at20.groupby(level="n"))
             + f"; largest seconds of the grid {fmt(seconds['cmvgrid'].max(), 0)}, of LP-RBSC {fmt(seconds['lp'].max(), 0)}, "
               f"of GREEDY-RBSC {fmt(seconds['greedy'].max(), 1)}")
+    for (family, problem), part in d.groupby(["family", "problem"], sort=True, observed=True):
+        facts.append(theorem_runs_in_grid(part[part["algorithm"] == "cmvgrid"], f"{S1_FAMILY[family]} {problem}"))
+    facts.append(theorem_runs_in_grid(d[d["algorithm"] == "cmvgrid"], "All instances of S1"))
     # the red weight that sets share, against the best known cost and against the budget of the theorem
     inspected = read("theory_budget_inspection.csv")
     if inspected is not None and "shared_weight" in inspected:
@@ -435,6 +458,8 @@ def s2_tables():
             + "; seconds of the grid, median by vertices: " + ", ".join(
                 f"{v}: {fmt(x['seconds'].median(), 1)}" for v, x in grid.groupby("vertices"))
             + "; scenarios " + str(sorted(one["scenarios"].unique().tolist())))
+    for version, ver in d.groupby("version", sort=True, observed=True):
+        facts.append(theorem_runs_in_grid(ver[ver["algorithm"] == "cmvgrid"], str(version)))
     pilot = read("structured_planted.csv")  # the unweighted instances of the three small sizes are those of the pilot
     if pilot is not None:
         index = ["vertices", "seed"]
