@@ -179,6 +179,121 @@ S1, the grid by exclusion budget: mean of (smallest objective value of the budge
 | S | RRBSC | 40 | 160 | 1.000 | 1.000 | 1.016 | 1.117 | 0 | 3 | 0 |
 | S | RRBSC | 40 | 320 | 1.010 | 1.020 | 1.013 | 1.117 | 1 | 0 | 2 |
 
+## s2_planted
+
+S2, planted instances: mean (largest) cost divided by the best known cost.  optimum: instances solved to optimality by the extensive form within the time limit; best / planted: mean of best known cost / cost of the planted solution; + / -: instances on which the grid is cheaper / dearer than GREEDY-RBSC.
+
+| version | vertices | sets | optimum | best / planted | LP-RBSC | GREEDY | threshold | A = 0 | grid | + | - |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| unweighted | 40 | 106 | 5 of 5 | 0.70 | 3.09 (3.29) | 1.60 (1.71) | 5.63 (5.71) | 1.57 (1.86) | 1.43 (1.57) | 3 | 0 |
+| unweighted | 60 | 199 | 5 of 5 | 0.66 | 3.06 (3.67) | 1.55 (1.78) | 6.47 (6.67) | 1.74 (1.89) | 1.37 (1.89) | 3 | 2 |
+| unweighted | 80 | 279 | 5 of 5 | 0.75 | 3.38 (3.75) | 1.43 (1.58) | 6.52 (6.67) | 1.78 (2.00) | 1.38 (1.58) | 2 | 3 |
+| unweighted | 120 | 467 | 2 of 3 | 0.68 | 3.53 (3.92) | 1.44 (1.54) | 8.75 (9.23) | 1.98 (2.15) | 1.50 (1.77) | 1 | 2 |
+| unweighted | 200 | 922 | 0 of 3 | 0.74 | 3.77 (4.47) | 1.43 (1.53) | 10.35 (10.53) | 2.02 (2.11) | 1.29 (1.37) | 2 | 0 |
+| unweighted | 300 | 1377 | 0 of 3 | 0.75 | 2.96 (3.13) | 1.32 (1.35) | 12.46 (12.96) | 2.11 (2.13) | 1.46 (1.80) | 1 | 2 |
+| penalties | 40 | 106 | 5 of 5 | 0.67 | 2.49 (3.71) | 1.59 (1.85) | 2.99 (3.08) | 1.59 (2.00) | 1.48 (1.62) | 3 | 1 |
+| penalties | 60 | 199 | 5 of 5 | 0.63 | 2.71 (3.78) | 1.56 (1.68) | 3.16 (3.35) | 1.90 (2.14) | 1.35 (1.75) | 3 | 2 |
+| penalties | 80 | 279 | 5 of 5 | 0.69 | 1.67 (2.41) | 1.53 (1.63) | 2.91 (2.96) | 1.90 (2.04) | 1.48 (1.80) | 2 | 3 |
+| penalties | 120 | 467 | 0 of 3 | 0.64 | 1.53 (1.60) | 1.53 (1.60) | 3.11 (3.21) | 2.15 (2.25) | 1.76 (2.01) | 0 | 3 |
+| penalties | 200 | 922 | 0 of 3 | 0.68 | 1.45 (1.51) | 1.50 (1.51) | 2.96 (3.01) | 2.23 (2.33) | 1.43 (2.03) | 2 | 1 |
+| penalties | 300 | 1377 | 0 of 3 | 0.66 | 1.51 (1.54) | 1.50 (1.54) | 3.03 (3.09) | 2.20 (2.36) | 2.13 (2.23) | 0 | 3 |
+| stochastic | 40 | 106 | 5 of 5 | 0.56 | 3.17 (4.13) | 1.14 (1.19) | 2.92 (3.72) | 1.32 (1.56) | 1.18 (1.28) | 2 | 3 |
+| stochastic | 60 | 199 | 3 of 5 | 0.52 | 2.97 (3.45) | 1.23 (1.33) | 4.18 (5.78) | 1.62 (1.73) | 1.31 (1.42) | 1 | 4 |
+| stochastic | 80 | 279 | 0 of 5 | 0.63 | 2.91 (3.90) | 1.27 (1.30) | 4.65 (5.31) | 1.61 (1.70) | 1.32 (1.43) | 1 | 4 |
+| stochastic | 120 | 467 | 0 of 3 | 0.65 | 2.51 (2.52) | 1.21 (1.23) | 4.95 (5.59) | 1.71 (1.83) | 1.34 (1.41) | 0 | 3 |
+| stochastic | 200 | 922 | 0 of 3 | 0.76 | 2.43 (2.89) | 1.09 (1.17) | 6.59 (9.39) | 1.58 (1.79) | 1.15 (1.20) | 0 | 3 |
+| stochastic | 300 | 1377 | 0 of 3 | 0.74 | 2.17 (2.35) | 1.01 (1.02) | 7.03 (8.02) | 1.63 (1.82) | 1.07 (1.17) | 1 | 2 |
+| stochastic+penalties | 40 | 106 | 5 of 5 | 0.52 | 3.02 (3.40) | 1.12 (1.19) | 2.08 (2.54) | 1.34 (1.54) | 1.15 (1.20) | 1 | 4 |
+| stochastic+penalties | 60 | 199 | 4 of 5 | 0.44 | 2.72 (3.03) | 1.23 (1.34) | 2.16 (2.54) | 1.38 (1.60) | 1.24 (1.34) | 2 | 3 |
+| stochastic+penalties | 80 | 279 | 1 of 5 | 0.57 | 2.24 (3.03) | 1.21 (1.28) | 2.14 (2.34) | 1.47 (1.65) | 1.26 (1.32) | 1 | 4 |
+| stochastic+penalties | 120 | 467 | 0 of 3 | 0.58 | 2.30 (2.64) | 1.17 (1.19) | 2.07 (2.16) | 1.42 (1.54) | 1.25 (1.39) | 1 | 2 |
+| stochastic+penalties | 200 | 922 | 0 of 3 | 0.65 | 2.08 (2.18) | 1.12 (1.16) | 2.21 (2.29) | 1.52 (1.54) | 1.24 (1.26) | 0 | 3 |
+| stochastic+penalties | 300 | 1377 | 0 of 3 | 0.64 | 1.82 (2.14) | 1.02 (1.05) | 1.91 (1.95) | 1.20 (1.34) | 1.05 (1.08) | 1 | 2 |
+
+Facts:
+
+* unweighted: planted solution is the best known on 0 of 24; cost below the planted cost: lp 0, greedy 3, threshold 0, cmv0 1, cmvgrid 10; mean lower bound / best known by vertices: 40: 1.00, 60: 1.00, 80: 1.00, 120: 0.90, 200: 0.62, 300: 0.55; cmv_th / best by vertices: 40: 5.63, 60: 6.47, 80: 6.52, 120: 8.72, 200: 10.30, 300: 12.32; seconds of the grid, median by vertices: 40: 3.7, 60: 10.7, 80: 14.6, 120: 28.1, 200: 56.5, 300: 84.2; scenarios [1]; cost equal to the cost of the planted solution: lp 0, greedy 9, threshold 0, cmv_th 0, cmv0 1, cmvgrid 3; equal to twice that cost: lp 4, greedy 0, threshold 0, cmv_th 0, cmv0 0, cmvgrid 0; reduced instance at 300 vertices: 1377 sets, 300 red and 480 blue elements
+* penalties: planted solution is the best known on 0 of 24; cost below the planted cost: lp 4, greedy 4, threshold 0, cmv0 1, cmvgrid 10; mean lower bound / best known by vertices: 40: 1.00, 60: 1.00, 80: 1.00, 120: 0.74, 200: 0.57, 300: 0.48; cmv_th / best by vertices: 40: 2.99, 60: 3.16, 80: 2.91, 120: 3.11, 200: 2.96, 300: 3.03; seconds of the grid, median by vertices: 40: 3.0, 60: 7.7, 80: 9.9, 120: 17.4, 200: 34.5, 300: 56.3; scenarios [1]; cost equal to the cost of the planted solution: lp 9, greedy 14, threshold 0, cmv_th 0, cmv0 2, cmvgrid 1; equal to twice that cost: lp 1, greedy 0, threshold 24, cmv_th 24, cmv0 0, cmvgrid 0; reduced instance at 300 vertices: 1857 sets, 780 red and 480 blue elements
+* stochastic: planted solution is the best known on 0 of 24; cost below the planted cost: lp 0, greedy 24, threshold 0, cmv0 11, cmvgrid 24; mean lower bound / best known by vertices: 40: 1.00, 60: 0.88, 80: 0.71, 120: 0.58, 200: 0.51, 300: 0.43; cmv_th / best by vertices: 40: 2.30, 60: 2.84, 80: 3.46, 120: 3.43, 200: 3.96, 300: 3.38; seconds of the grid, median by vertices: 40: 10.2, 60: 26.5, 80: 40.1, 120: 66.4, 200: 133.0, 300: 200.7; scenarios [8]; cost equal to the cost of the planted solution: lp 0, greedy 0, threshold 0, cmv_th 0, cmv0 0, cmvgrid 0; equal to twice that cost: lp 0, greedy 0, threshold 0, cmv_th 0, cmv0 0, cmvgrid 0; reduced instance at 300 vertices: 1377 sets, 2400 red and 480 blue elements
+* stochastic+penalties: planted solution is the best known on 0 of 24; cost below the planted cost: lp 1, greedy 24, threshold 7, cmv0 23, cmvgrid 24; mean lower bound / best known by vertices: 40: 1.00, 60: 0.94, 80: 0.73, 120: 0.55, 200: 0.51, 300: 0.40; cmv_th / best by vertices: 40: 1.75, 60: 2.62, 80: 2.25, 120: 1.81, 200: 1.94, 300: 1.75; seconds of the grid, median by vertices: 40: 9.2, 60: 19.7, 80: 38.8, 120: 53.3, 200: 133.1, 300: 155.2; scenarios [8]; cost equal to the cost of the planted solution: lp 0, greedy 0, threshold 0, cmv_th 0, cmv0 0, cmvgrid 0; equal to twice that cost: lp 0, greedy 0, threshold 0, cmv_th 0, cmv0 0, cmvgrid 0; reduced instance at 300 vertices: 1857 sets, 2880 red and 480 blue elements
+* unweighted: the grid has a run with a positive budget of the theorem on 24 of 24 instances; the cheapest cover of these runs (cost in the reduced instance) is cheaper than / as cheap as / dearer than the cheapest cover of the budgets 0, 1/4 and 1 on 0 / 0 / 24 of them; ratio of the two costs: smallest 3.53, median 5.33, largest 10.85
+* penalties: the grid has a run with a positive budget of the theorem on 24 of 24 instances; the cheapest cover of these runs (cost in the reduced instance) is cheaper than / as cheap as / dearer than the cheapest cover of the budgets 0, 1/4 and 1 on 0 / 0 / 24 of them; ratio of the two costs: smallest 3.55, median 5.45, largest 10.32
+* stochastic: the grid has a run with a positive budget of the theorem on 24 of 24 instances; the cheapest cover of these runs (cost in the reduced instance) is cheaper than / as cheap as / dearer than the cheapest cover of the budgets 0, 1/4 and 1 on 0 / 0 / 24 of them; ratio of the two costs: smallest 1.66, median 2.47, largest 5.09
+* stochastic+penalties: the grid has a run with a positive budget of the theorem on 24 of 24 instances; the cheapest cover of these runs (cost in the reduced instance) is cheaper than / as cheap as / dearer than the cheapest cover of the budgets 0, 1/4 and 1 on 0 / 0 / 24 of them; ratio of the two costs: smallest 1.25, median 1.55, largest 3.40
+* unweighted: optimum proved on 17 of 24; mean cost / optimum on these: lp 3.20, greedy 1.52, threshold 6.48, cmv0 1.73, cmvgrid 1.40; instances on which an algorithm attains the best known cost: lp 0, greedy 0, threshold 0, cmv0 0, cmvgrid 0; on which only the incumbent of the mixed-integer program does: 24; grid better/equal/worse than greedy (12, 3, 9), than lp (24, 0, 0); the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (15, 9, 0)
+* unweighted, by vertices: smallest and largest ratio of the grid: 40: 1.29 and 1.57, 60: 1.11 and 1.89, 80: 1.17 and 1.58, 120: 1.20 and 1.77, 200: 1.16 and 1.37, 300: 1.17 and 1.80; of greedy: 40: 1.43 and 1.71, 60: 1.40 and 1.78, 80: 1.33 and 1.58, 120: 1.33 and 1.54, 200: 1.35 and 1.53, 300: 1.28 and 1.35; median seconds of greedy / of lp: 40: 0.00 / 0.0, 60: 0.00 / 0.1, 80: 0.00 / 0.1, 120: 0.01 / 0.4, 200: 0.01 / 1.4, 300: 0.03 / 3.4; the grid: mean number of linear programs, share of the rounds that select two sets or more, mean number of sets of a bundle, largest bundle: 40: 1703, 85%, 10.2, 15, 60: 3544, 86%, 15.6, 23, 80: 5820, 91%, 16.9, 23, 120: 10505, 90%, 20.5, 27, 200: 22403, 94%, 27.5, 34, 300: 34232, 94%, 33.2, 44
+* penalties: optimum proved on 15 of 24; mean cost / optimum on these: lp 2.29, greedy 1.56, threshold 3.02, cmv0 1.80, cmvgrid 1.44; instances on which an algorithm attains the best known cost: lp 0, greedy 0, threshold 0, cmv0 0, cmvgrid 0; on which only the incumbent of the mixed-integer program does: 24; grid better/equal/worse than greedy (10, 1, 13), than lp (14, 0, 10); the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (11, 13, 0)
+* penalties, by vertices: smallest and largest ratio of the grid: 40: 1.21 and 1.62, 60: 1.04 and 1.75, 80: 1.09 and 1.80, 120: 1.51 and 2.01, 200: 1.12 and 2.03, 300: 2.02 and 2.23; of greedy: 40: 1.29 and 1.85, 60: 1.49 and 1.68, 80: 1.45 and 1.63, 120: 1.48 and 1.60, 200: 1.49 and 1.51, 300: 1.42 and 1.54; median seconds of greedy / of lp: 40: 0.00 / 0.0, 60: 0.00 / 0.1, 80: 0.01 / 0.1, 120: 0.01 / 0.2, 200: 0.03 / 0.6, 300: 0.07 / 1.4; the grid: mean number of linear programs, share of the rounds that select two sets or more, mean number of sets of a bundle, largest bundle: 40: 1291, 6%, 1.6, 15, 60: 2882, 4%, 1.6, 23, 80: 3617, 3%, 1.5, 23, 120: 6523, 2%, 1.4, 27, 200: 12772, 1%, 1.4, 34, 300: 18024, 1%, 1.4, 44
+* stochastic: optimum proved on 8 of 24; mean cost / optimum on these: lp 3.13, greedy 1.17, threshold 3.67, cmv0 1.45, cmvgrid 1.25; instances on which an algorithm attains the best known cost: lp 0, greedy 1, threshold 0, cmv0 0, cmvgrid 1; on which only the incumbent of the mixed-integer program does: 22; grid better/equal/worse than greedy (5, 0, 19), than lp (24, 0, 0); the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (20, 3, 1)
+* stochastic, by vertices: smallest and largest ratio of the grid: 40: 1.11 and 1.28, 60: 1.21 and 1.42, 80: 1.19 and 1.43, 120: 1.27 and 1.41, 200: 1.07 and 1.20, 300: 1.00 and 1.17; of greedy: 40: 1.07 and 1.19, 60: 1.16 and 1.33, 80: 1.21 and 1.30, 120: 1.19 and 1.23, 200: 1.02 and 1.17, 300: 1.00 and 1.02; median seconds of greedy / of lp: 40: 0.04 / 0.2, 60: 0.22 / 0.7, 80: 0.35 / 1.3, 120: 1.17 / 4.4, 200: 5.34 / 16.6, 300: 18.83 / 40.2; the grid: mean number of linear programs, share of the rounds that select two sets or more, mean number of sets of a bundle, largest bundle: 40: 4422, 60%, 3.7, 12, 60: 9950, 57%, 4.1, 16, 80: 15182, 66%, 5.3, 17, 120: 26926, 67%, 5.6, 19, 200: 55191, 72%, 7.4, 24, 300: 73482, 65%, 6.5, 28
+* stochastic+penalties: optimum proved on 10 of 24; mean cost / optimum on these: lp 2.89, greedy 1.16, threshold 2.10, cmv0 1.34, cmvgrid 1.19; instances on which an algorithm attains the best known cost: lp 0, greedy 2, threshold 0, cmv0 0, cmvgrid 1; on which only the incumbent of the mixed-integer program does: 21; grid better/equal/worse than greedy (6, 0, 18), than lp (24, 0, 0); the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (16, 8, 0)
+* stochastic+penalties, by vertices: smallest and largest ratio of the grid: 40: 1.06 and 1.20, 60: 1.14 and 1.34, 80: 1.11 and 1.32, 120: 1.13 and 1.39, 200: 1.20 and 1.26, 300: 1.00 and 1.08; of greedy: 40: 1.02 and 1.19, 60: 1.17 and 1.34, 80: 1.12 and 1.28, 120: 1.13 and 1.19, 200: 1.09 and 1.16, 300: 1.00 and 1.05; median seconds of greedy / of lp: 40: 0.07 / 0.1, 60: 0.33 / 0.5, 80: 0.90 / 1.1, 120: 3.52 / 3.6, 200: 18.74 / 13.5, 300: 51.69 / 26.1; the grid: mean number of linear programs, share of the rounds that select two sets or more, mean number of sets of a bundle, largest bundle: 40: 4089, 35%, 2.6, 12, 60: 8150, 17%, 1.9, 16, 80: 13150, 16%, 1.9, 17, 120: 22672, 12%, 1.9, 19, 200: 47356, 8%, 1.7, 24, 300: 59635, 7%, 1.5, 28
+* all four versions (96 instances): grid better/equal/worse than greedy (33, 4, 59), than lp (86, 0, 10); the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: (62, 33, 1); optimum proved on 50
+* unweighted, the 15 instances that the pilot has on record: number on which the cost is that of the record: greedy 15, lp 15, threshold 15, cmv0 15, cmvgrid 15; the optimum 15
+* A* on the planted instances, unweighted (24 instances): 0 linear programs; 167 runs with a positive budget, of which 167 make no round and return every set that the guess keeps; 0 runs with budget 0, of which 0 have bundles of one set only; the returned cover comes from a run with budget 0 on 0 instances and from the smallest guess on 24; it has the first-stage sets of the threshold rule on 16; the excluded weight is at most 16% of a positive budget A* Theta; A* of the 24 instances with a positive budget: median 388, range 181 to 947; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 40: 0 / 0 / 30, 60: 0 / 0 / 30, 80: 0 / 0 / 35, 120: 0 / 0 / 21, 200: 0 / 0 / 24, 300: 0 / 0 / 27
+* A* on the planted instances, stochastic (24 instances): 49 linear programs; 167 runs with a positive budget, of which 149 make no round and return every set that the guess keeps; 0 runs with budget 0, of which 0 have bundles of one set only; the returned cover comes from a run with budget 0 on 0 instances and from the smallest guess on 24; it has the first-stage sets of the threshold rule on 3; the excluded weight is at most 19% of a positive budget A* Theta; A* of the 24 instances with a positive budget: median 388, range 181 to 947; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 40: 0 / 2 / 28, 60: 0 / 4 / 31, 80: 0 / 3 / 35, 120: 0 / 3 / 22, 200: 6 / 3 / 24, 300: 43 / 3 / 27
+* A* on the planted instances, penalties (24 instances): 0 linear programs; 126 runs with a positive budget, of which 126 make no round and return every set that the guess keeps; 76 runs with budget 0, of which 76 have bundles of one set only; the returned cover comes from a run with budget 0 on 24 instances and from the smallest guess on 24; it has the first-stage sets of the threshold rule on 24; the excluded weight is at most 17% of a positive budget A* Theta; A* of the 24 instances with a positive budget: median 388, range 207 to 947; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 40: 0 / 0 / 25, 60: 0 / 0 / 25, 80: 0 / 0 / 25, 120: 0 / 0 / 15, 200: 0 / 0 / 18, 300: 0 / 0 / 18
+* A* on the planted instances, stochastic+penalties (24 instances): 1 linear programs; 174 runs with a positive budget, of which 146 make no round and return every set that the guess keeps; 1 runs with budget 0, of which 1 have bundles of one set only; the returned cover comes from a run with budget 0 on 1 instances and from the smallest guess on 22; it has the first-stage sets of the threshold rule on 0; the excluded weight is at most 21% of a positive budget A* Theta; A* of the 24 instances with a positive budget: median 388, range 207 to 947; by size (linear programs / runs with a positive budget that make a round / runs with a positive budget): 40: 0 / 5 / 30, 60: 0 / 4 / 34, 80: 0 / 5 / 34, 120: 0 / 4 / 24, 200: 1 / 5 / 25, 300: 0 / 5 / 27
+
+## s2_budgets
+
+S2, the grid by exclusion budget: mean of (smallest objective value of the budget) / (best known cost), and the number of instances on which the better of the budgets 1/4 and 1 is cheaper than, equal to, dearer than budget 0.
+
+| version | vertices | 0 | 1/4 | 1 | A* | + | = | - |
+|---|---|---|---|---|---|---|---|---|
+| unweighted | 40 | 1.49 | 1.49 | 1.43 | 5.63 | 1 | 4 | 0 |
+| unweighted | 60 | 1.74 | 1.63 | 1.37 | 6.47 | 3 | 2 | 0 |
+| unweighted | 80 | 1.65 | 1.65 | 1.38 | 6.52 | 3 | 2 | 0 |
+| unweighted | 120 | 1.97 | 1.95 | 1.50 | 8.72 | 3 | 0 | 0 |
+| unweighted | 200 | 1.93 | 1.29 | 1.29 | 10.30 | 3 | 0 | 0 |
+| unweighted | 300 | 1.93 | 1.93 | 1.46 | 12.32 | 2 | 1 | 0 |
+| penalties | 40 | 1.54 | 1.54 | 1.48 | 5.89 | 1 | 4 | 0 |
+| penalties | 60 | 1.81 | 1.81 | 1.35 | 6.70 | 3 | 2 | 0 |
+| penalties | 80 | 1.82 | 1.82 | 1.48 | 7.10 | 3 | 2 | 0 |
+| penalties | 120 | 1.94 | 1.94 | 1.76 | 9.26 | 2 | 1 | 0 |
+| penalties | 200 | 2.15 | 2.15 | 1.43 | 11.39 | 2 | 1 | 0 |
+| penalties | 300 | 2.13 | 2.13 | 2.16 | 14.11 | 0 | 3 | 0 |
+| stochastic | 40 | 1.22 | 1.22 | 1.20 | 2.30 | 2 | 3 | 0 |
+| stochastic | 60 | 1.40 | 1.39 | 1.33 | 2.84 | 4 | 0 | 1 |
+| stochastic | 80 | 1.41 | 1.40 | 1.33 | 3.46 | 5 | 0 | 0 |
+| stochastic | 120 | 1.51 | 1.47 | 1.35 | 3.43 | 3 | 0 | 0 |
+| stochastic | 200 | 1.55 | 1.28 | 1.15 | 3.96 | 3 | 0 | 0 |
+| stochastic | 300 | 1.49 | 1.07 | 1.11 | 3.38 | 3 | 0 | 0 |
+| stochastic+penalties | 40 | 1.16 | 1.16 | 1.15 | 1.75 | 2 | 3 | 0 |
+| stochastic+penalties | 60 | 1.32 | 1.32 | 1.25 | 2.51 | 3 | 2 | 0 |
+| stochastic+penalties | 80 | 1.33 | 1.31 | 1.26 | 1.95 | 4 | 1 | 0 |
+| stochastic+penalties | 120 | 1.27 | 1.27 | 1.26 | 1.77 | 1 | 2 | 0 |
+| stochastic+penalties | 200 | 1.41 | 1.41 | 1.24 | 1.80 | 3 | 0 | 0 |
+| stochastic+penalties | 300 | 1.14 | 1.14 | 1.02 | 1.54 | 3 | 0 | 0 |
+
+## s2_covers
+
+S2, the covers on three planted instances: GREEDY-RBSC, and single runs of Algorithm 1 with the guess given as a multiple of the cost of the planted solution.  excluded: vertices that the run excludes; of the clique: those of them that are vertices of the clique; edges: first-stage sets of the cover; in the clique: those that are edges of the planted clique; outside: vertices outside the clique that the edges contain; penalty sets: penalty sets of the cover; cost / planted: objective value of the decision divided by the cost of the planted solution; rounds: rounds of the run; stars: rounds that select two sets or more, which are edges through one vertex; centre in the clique: stars whose common vertex is a vertex of the clique; into excluded: stars all of whose edges join the common vertex to an excluded vertex; first rounds: number of sets selected by each of the first five rounds and, in brackets, how many of them are edges of the clique.
+
+| version | vertices | algorithm | guess | budget | excluded | of the clique | edges | in the clique | outside | penalty sets | cost / planted | rounds | stars | centre in the clique | into excluded | first rounds |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| penalties | 300 | GREEDY-RBSC |  |  |  |  | 100 | 100 | 0 | 0 | 1.00 |  |  |  |  |  |
+| penalties | 300 | Algorithm 1 | 1.0 | 0.00 | 0 | 0 | 127 | 104 | 22 | 12 | 1.74 | 17 | 5 | 5 | 0 | 31 (27), 31 (25), 29 (23), 21 (18), 15 (11) |
+| penalties | 300 | Algorithm 1 | 1.5 | 0.00 | 0 | 0 | 123 | 97 | 25 | 24 | 1.88 | 28 | 4 | 4 | 0 | 41 (31), 34 (28), 29 (23), 19 (15), 1 (0) |
+| penalties | 300 | Algorithm 1 | 1.5 | 0.25 | 1 | 1 | 124 | 97 | 26 | 28 | 1.90 | 32 | 4 | 4 | 0 | 38 (30), 38 (29), 29 (24), 19 (14), 1 (0) |
+| penalties | 300 | Algorithm 1 | 1.5 | 1.00 | 6 | 6 | 126 | 107 | 19 | 17 | 1.66 | 22 | 5 | 5 | 0 | 32 (25), 27 (23), 25 (21), 14 (12), 13 (11) |
+| penalties | 200 | GREEDY-RBSC |  |  |  |  | 77 | 77 | 0 | 0 | 1.00 |  |  |  |  |  |
+| penalties | 200 | Algorithm 1 | 1.0 | 0.00 | 0 | 0 | 88 | 70 | 17 | 11 | 1.72 | 15 | 4 | 4 | 0 | 25 (20), 25 (19), 23 (18), 15 (13), 1 (0) |
+| penalties | 200 | Algorithm 1 | 1.5 | 0.00 | 0 | 0 | 91 | 72 | 18 | 8 | 1.74 | 12 | 4 | 4 | 0 | 34 (25), 27 (23), 19 (16), 11 (8), 1 (0) |
+| penalties | 200 | Algorithm 1 | 1.5 | 0.25 | 0 | 0 | 91 | 72 | 18 | 8 | 1.74 | 12 | 4 | 4 | 0 | 34 (25), 27 (23), 19 (16), 11 (8), 1 (0) |
+| penalties | 200 | Algorithm 1 | 1.5 | 1.00 | 11 | 11 | 107 | 104 | 3 | 10 | 1.06 | 16 | 6 | 6 | 5 | 10 (10), 10 (10), 8 (8), 8 (8), 12 (9) |
+| unweighted | 300 | GREEDY-RBSC |  |  |  |  | 100 | 100 | 0 | 0 | 1.00 |  |  |  |  |  |
+| unweighted | 300 | Algorithm 1 | 1.0 | 0.00 | 0 | 0 | 136 | 109 | 26 | 0 | 1.81 | 8 | 7 | 6 | 0 | 31 (27), 31 (25), 29 (23), 21 (18), 15 (11) |
+| unweighted | 300 | Algorithm 1 | 1.5 | 0.00 | 0 | 0 | 144 | 111 | 32 | 0 | 2.00 | 8 | 7 | 7 | 0 | 41 (31), 34 (28), 29 (23), 19 (15), 13 (9) |
+| unweighted | 300 | Algorithm 1 | 1.5 | 0.25 | 1 | 1 | 146 | 116 | 29 | 0 | 1.88 | 8 | 8 | 8 | 0 | 38 (30), 38 (29), 29 (24), 19 (14), 11 (10) |
+| unweighted | 300 | Algorithm 1 | 1.5 | 1.00 | 6 | 6 | 138 | 113 | 25 | 0 | 1.78 | 8 | 7 | 7 | 0 | 32 (25), 27 (23), 25 (21), 14 (12), 13 (11) |
+
+Facts:
+
+* penalties, 300 vertices, seed 1: 1350 edges; cost of the planted solution 32.0; degree cap of GREEDY-RBSC 16.5; smallest degree of a vertex of the clique 33; largest degree of another vertex 13; other vertices above the cap 0
+* penalties, 200 vertices, seed 0: 903 edges; cost of the planted solution 26.0; degree cap of GREEDY-RBSC 13.9; smallest degree of a vertex of the clique 27; largest degree of another vertex 15; other vertices above the cap 1
+* unweighted, 300 vertices, seed 1: 1350 edges; cost of the planted solution 32.0; degree cap of GREEDY-RBSC 14.1; smallest degree of a vertex of the clique 33; largest degree of another vertex 13; other vertices above the cap 0
+
 ## s3_gaps
 
 S3, all 600 instances of each family: median (mean) optimality gap in percent.  pilot: the 200 instances of the pilot; held out: the other 400.
@@ -556,4 +671,4 @@ Facts:
 Facts:
 
 * the configuration A* (inspect_theory_budget.py), by study: instances / linear programs / runs with a positive budget / of these, runs that make no round and return every set that the guess keeps / largest share of a positive budget A* Theta that a run excludes: S1: 186 / 38 / 854 / 809 / 19%; S2: 96 / 50 / 634 / 588 / 21%; S4: 800 / 0 / 1592 / 1592 / 49%; S8: 600 / 0 / 1708 / 1606 / 40%; all: 1682 / 88 / 4788 / 4595 / 49%
-* the grid configuration, by study: instances / instances with a run with a positive budget of the theorem / of these, instances on which the cheapest cover of such runs is cheaper than / as cheap as / dearer than the cheapest cover of the budgets 0, 1/4 and 1 (cost in the reduced instance): S1: 186 / 186 / 0 / 0 / 186; S4: 800 / 767 / 0 / 194 / 573; S8: 1800 / 1577 / 11 / 54 / 1512; all: 2786 / 2530 / 11 / 248 / 2271
+* the grid configuration, by study: instances / instances with a run with a positive budget of the theorem / of these, instances on which the cheapest cover of such runs is cheaper than / as cheap as / dearer than the cheapest cover of the budgets 0, 1/4 and 1 (cost in the reduced instance): S1: 186 / 186 / 0 / 0 / 186; S2: 96 / 96 / 0 / 0 / 96; S4: 800 / 767 / 0 / 194 / 573; S8: 1800 / 1577 / 11 / 54 / 1512; all: 2882 / 2626 / 11 / 248 / 2367

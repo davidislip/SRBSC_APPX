@@ -15,6 +15,7 @@ from families import planted_min_union, planted_srbsc_fix, random_two_stage_fami
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import followup_common as common  # noqa: E402
+import inspect_planted_cover as planted_cover  # noqa: E402
 import inspect_theory_budget as inspection  # noqa: E402
 import run_s7_in_situ as in_situ  # noqa: E402
 
@@ -201,6 +202,45 @@ def test_inspection_of_the_budget_of_the_theorem():
         assert abs(rec["cost"] - rec["threshold_cost"]) <= 1e-9
 
 
+def test_inspection_of_the_covers_of_a_planted_instance():
+    """``inspect_planted_cover`` on the smaller of its instances gives the rows on record, and they are consistent."""
+    version, vertices, seed = "penalties", 200, 0
+    assert (version, vertices, seed) in planted_cover.CASES
+    rows = pd.DataFrame(planted_cover.inspect(version, vertices, seed))
+    record = pd.read_csv(Path(__file__).resolve().parents[1] / "results" / "planted_cover_inspection.csv")
+    record = record[(record["version"] == version) & (record["vertices"] == vertices) & (record["seed"] == seed)]
+    assert len(rows) == len(record) == 1 + len(planted_cover.RUNS)  # GREEDY-RBSC and every run of Algorithm 1
+    for column in record.columns:
+        if column in ("first_rounds", "first_rounds_in_clique"):
+            assert list(rows[column]) == list(record[column].fillna(""))
+        elif not pd.api.types.is_numeric_dtype(record[column]):
+            assert list(rows[column]) == list(record[column])
+        else:
+            assert np.allclose(rows[column].astype(float), record[column].astype(float), equal_nan=True)
+    # every vertex of the clique is above the degree cap of GREEDY-RBSC, and on this instance one other vertex
+    assert (rows["degree_cap"] < rows["clique_degree_min"]).all() and (rows["other_above_cap"] == 1).all()
+    assert (rows["other_degree_max"] > rows["degree_cap"]).all()
+    greedy = rows[rows["method"] == "greedy"].iloc[0]
+    assert greedy["clique_edges"] == greedy["edges"] and greedy["outside_vertices"] == 0  # a cover inside the clique
+    runs = rows[rows["method"] == "algorithm 1"]
+    assert (runs["clique_edges"] <= runs["edges"]).all() and (runs["multi_set_rounds"] <= runs["rounds"]).all()
+    assert (runs["excluded_clique_vertices"] <= runs["excluded_vertices"]).all()
+    # unit weights of the red elements: the excluded weight is the number of excluded vertices, within the budget
+    assert np.allclose(runs["excluded_weight"], runs["excluded_vertices"])
+    assert (runs["excluded_weight"] <= runs["budget"] * runs["guess"] * runs["planted_cost"] + 1e-9).all()
+    assert (runs.loc[runs["budget"] == 0.0, "excluded_vertices"] == 0).all()
+    # the rounds with two sets or more are stars; here all centres are in the clique, and with budget 1 the run
+    # excludes 11 vertices of the clique and five of its six stars consist of edges into excluded vertices
+    assert (runs["centres_in_clique"] == runs["multi_set_rounds"]).all()
+    assert (runs["rounds_into_excluded"] <= runs["multi_set_rounds"]).all()
+    assert (runs.loc[runs["excluded_vertices"] == 0, "rounds_into_excluded"] == 0).all()
+    last = runs[(runs["guess"] == 1.5) & (runs["budget"] == 1.0)].iloc[0]
+    assert (last["excluded_clique_vertices"], last["multi_set_rounds"], last["rounds_into_excluded"]) == (11, 6, 5)
+    for sizes, inside in zip(runs["first_rounds"], runs["first_rounds_in_clique"]):
+        assert all(int(b) <= int(a) for a, b in zip(sizes.split(), inside.split(), strict=True))
+    assert (rows["objective"] >= 0).all() and np.allclose(rows["objective_over_planted"], rows["objective"] / rows["planted_cost"])
+
+
 def test_the_summary_on_record_is_what_the_report_script_writes(tmp_path, monkeypatch, capsys):
     """``results/summary_followup.md`` is the output of ``make_followup_report`` on the result files next to it."""
     import make_followup_report as report
@@ -213,4 +253,5 @@ def test_the_summary_on_record_is_what_the_report_script_writes(tmp_path, monkey
     on_record = Path(__file__).resolve().parents[1] / "results" / "summary_followup.md"
     assert (tmp_path / "summary.md").read_text() == on_record.read_text()
     tables = {p.stem for p in (tmp_path / "tex").glob("*.tex")}
-    assert {"s3_gaps", "s4_robust", "s6_lists", "s7_in_situ", "s8_penalties", "s9_portfolio"} <= tables
+    assert {"s1_ratios", "s2_planted", "s2_covers", "s3_gaps", "s4_robust", "s5_two_stage", "s6_lists", "s7_in_situ",
+            "s8_penalties", "s9_portfolio"} <= tables

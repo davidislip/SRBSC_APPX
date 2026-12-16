@@ -457,9 +457,57 @@ def s2_tables():
                 f"{v}: {fmt(x['ratio'].mean(), 2)}" for v, x in ver[ver['algorithm'] == 'cmv_th'].groupby('vertices'))
             + "; seconds of the grid, median by vertices: " + ", ".join(
                 f"{v}: {fmt(x['seconds'].median(), 1)}" for v, x in grid.groupby("vertices"))
-            + "; scenarios " + str(sorted(one["scenarios"].unique().tolist())))
+            + "; scenarios " + str(sorted(one["scenarios"].unique().tolist()))
+            + "; cost equal to the cost of the planted solution: " + ", ".join(
+                f"{a} {int(np.isclose(cost[a], planted.reindex(cost.index), rtol=1e-9).sum())}" for a in FIX_ORDER)
+            + "; equal to twice that cost: " + ", ".join(
+                f"{a} {int(np.isclose(cost[a], 2 * planted.reindex(cost.index), rtol=1e-9).sum())}" for a in FIX_ORDER)
+            + f"; reduced instance at {int(one['vertices'].max())} vertices: {fmt(one.loc[one['vertices'] == one['vertices'].max(), 'rbsc_sets'].mean(), 0)} "
+              f"sets, {fmt(one.loc[one['vertices'] == one['vertices'].max(), 'rbsc_reds'].mean(), 0)} red and "
+              f"{fmt(one.loc[one['vertices'] == one['vertices'].max(), 'rbsc_blues'].mean(), 0)} blue elements")
     for version, ver in d.groupby("version", sort=True, observed=True):
         facts.append(theorem_runs_in_grid(ver[ver["algorithm"] == "cmvgrid"], str(version)))
+    # against the optimum where it is proved; who attains the best known cost; head-to-head totals; rounds; time
+    totals = {"greedy": np.zeros(3, dtype=int), "lp": np.zeros(3, dtype=int), "budget": np.zeros(3, dtype=int)}
+    for version, ver in d.groupby("version", sort=True, observed=True):
+        index = ["vertices", "seed"]
+        cost = wide(ver, index)
+        one = ver[ver["algorithm"] == "greedy"].set_index(index)
+        grid = ver[ver["algorithm"] == "cmvgrid"]
+        proved = one.index[one["opt_proved"].astype(bool)]
+        attains = {a: int((cost[a] <= one["best"].reindex(cost.index) * (1 + TOL)).sum()) for a in order}
+        attained = (cost[order].min(axis=1) <= one["best"].reindex(cost.index) * (1 + TOL))
+        versus_greedy, versus_lp = versus(cost["cmvgrid"], cost["greedy"]), versus(cost["cmvgrid"], cost["lp"])
+        fs = budget_fill(grid, "fs_cost")
+        budgets = versus(fs[["b025", "b1"]].min(axis=1), fs["b0"])
+        totals["greedy"] += versus_greedy
+        totals["lp"] += versus_lp
+        totals["budget"] += budgets
+        ratio = wide(ver, index, "ratio")
+        seconds = wide(ver, index, "seconds")
+        facts.append(
+            f"{version}: optimum proved on {len(proved)} of {len(one)}; mean cost / optimum on these: "
+            + ", ".join(f"{a} {fmt((cost.loc[proved, a] / one.loc[proved, 'opt']).mean(), 2)}" for a in order)
+            + "; instances on which an algorithm attains the best known cost: " + ", ".join(f"{a} {attains[a]}" for a in order)
+            + f"; on which only the incumbent of the mixed-integer program does: {int((~attained).sum())}"
+            + f"; grid better/equal/worse than greedy {versus_greedy}, than lp {versus_lp}"
+            + f"; the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: {budgets}")
+        facts.append(
+            f"{version}, by vertices: smallest and largest ratio of the grid: "
+            + ", ".join(f"{v}: {fmt(x['cmvgrid'].min(), 2)} and {fmt(x['cmvgrid'].max(), 2)}" for v, x in ratio.groupby(level="vertices"))
+            + "; of greedy: "
+            + ", ".join(f"{v}: {fmt(x['greedy'].min(), 2)} and {fmt(x['greedy'].max(), 2)}" for v, x in ratio.groupby(level="vertices"))
+            + "; median seconds of greedy / of lp: "
+            + ", ".join(f"{v}: {fmt(x['greedy'].median(), 2)} / {fmt(x['lp'].median(), 1)}" for v, x in seconds.groupby(level="vertices"))
+            + "; the grid: mean number of linear programs, share of the rounds that select two sets or more, mean number of sets "
+              "of a bundle, largest bundle: "
+            + ", ".join(f"{v}: {fmt(x['lps'].mean(), 0)}, {fmt(100 * x['multi_set_rounds'].sum() / max(x['rounds'].sum(), 1), 0)}%, "
+                        f"{fmt(x['mean_bundle'].mean(), 1)}, {fmt(x['max_bundle'].max(), 0)}" for v, x in grid.groupby("vertices")))
+    facts.append(f"all four versions ({d.groupby(['version', 'vertices', 'seed'], observed=True).ngroups} instances): grid "
+                 f"better/equal/worse than greedy {tuple(int(v) for v in totals['greedy'])}, than lp "
+                 f"{tuple(int(v) for v in totals['lp'])}; the better of the budgets 1/4 and 1 cheaper/equal/dearer than budget 0: "
+                 f"{tuple(int(v) for v in totals['budget'])}; optimum proved on "
+                 f"{int(d[d['algorithm'] == 'greedy']['opt_proved'].astype(bool).sum())}")
     pilot = read("structured_planted.csv")  # the unweighted instances of the three small sizes are those of the pilot
     if pilot is not None:
         index = ["vertices", "seed"]
@@ -474,6 +522,39 @@ def s2_tables():
             + ", ".join(f"{a} {int(((new.loc[shared, a] - old.loc[shared, a]).abs() <= TOL).sum())}" for a in names)
             + f"; the optimum {int(((opt_new - opt_old).abs() <= TOL).sum())}")
     return (header, rows[:-1]), (header2, rows2[:-1]), facts + theory_budget_facts("s2")
+
+
+def s2_cover_table():
+    """The covers on three planted instances (``inspect_planted_cover.py``)."""
+    d = read("planted_cover_inspection.csv")
+    if d is None:
+        return None
+    header = ["version", "vertices", "algorithm", "guess", "budget", "excluded", "of the clique", "edges", "in the clique",
+              "outside", "penalty sets", "cost / planted", "rounds", "stars", "centre in the clique", "into excluded",
+              "first rounds"]
+    rows, facts = [], []
+    for (version, vertices, seed), part in d.groupby(["version", "vertices", "seed"], sort=False):
+        for _, r in part.iterrows():
+            greedy = r["method"] == "greedy"
+            row = [version, str(vertices), "GREEDY-RBSC" if greedy else "Algorithm 1",
+                   "" if greedy else fmt(r["guess"], 1), "" if greedy else fmt(r["budget"], 2),
+                   "" if greedy else str(int(r["excluded_vertices"])),
+                   "" if greedy else str(int(r["excluded_clique_vertices"])), str(int(r["edges"])), str(int(r["clique_edges"])),
+                   str(int(r["outside_vertices"])), str(int(r["penalty_sets"])), fmt(r["objective_over_planted"], 2)]
+            if greedy:
+                row += [""] * 5
+            else:
+                first = zip(str(r["first_rounds"]).split(), str(r["first_rounds_in_clique"]).split(), strict=True)
+                row += [str(int(r["rounds"])), str(int(r["multi_set_rounds"])), str(int(r["centres_in_clique"])),
+                        str(int(r["rounds_into_excluded"])), ", ".join(f"{size} ({inside})" for size, inside in first)]
+            rows.append(row)
+        rows.append([])
+        one = part.iloc[0]
+        facts.append(f"{version}, {vertices} vertices, seed {seed}: {int(one['sets'])} edges; cost of the planted solution "
+                     f"{fmt(one['planted_cost'], 1)}; degree cap of GREEDY-RBSC {fmt(one['degree_cap'], 1)}; smallest degree of a vertex "
+                     f"of the clique {int(one['clique_degree_min'])}; largest degree of another vertex {int(one['other_degree_max'])}; "
+                     f"other vertices above the cap {int(one['other_above_cap'])}")
+    return header, rows[:-1], facts
 
 
 # --------------------------------------------------------------------------- S5: general two-stage instances
@@ -839,12 +920,16 @@ def main() -> None:
 
     tex_rows: dict[str, list] = {}  # rows of the LaTeX table where they differ from those of the summary
 
-    def add(name, table, note, n_left=1, table_facts=None, rows_for_tex=None):
+    tex_header: dict[str, tuple] = {}  # (header, number of left-aligned columns) of the LaTeX table where they differ
+
+    def add(name, table, note, n_left=1, table_facts=None, rows_for_tex=None, header_for_tex=None):
         tables[name], notes[name], left[name] = table, note, n_left
         if table_facts:
             facts[name] = table_facts
         if rows_for_tex is not None:
             tex_rows[name] = rows_for_tex
+        if header_for_tex is not None:
+            tex_header[name] = header_for_tex
 
     def twenty_scenarios(rows):
         """The rows with 20 scenarios, without that column's variation: a rule between (family, problem) blocks."""
@@ -868,11 +953,28 @@ def main() -> None:
             "dearer than budget 0.  (The LaTeX table has the rows with 20 scenarios only.)", 2, rows_for_tex=twenty_scenarios(s1[2][1]))
     s2 = s2_tables()
     if s2 is not None:
+        short = {"stochastic+penalties": "stoch.\\ + pen."}  # the LaTeX table is narrower: short labels, "5/5" for "5 of 5"
+        narrow = [[short.get(r[0], r[0]), r[1], r[2], r[3].replace(" of ", "/")] + r[4:] if r else r for r in s2[0][1]]
         add("s2_planted", s2[0], "S2, planted instances: mean (largest) cost divided by the best known cost.  optimum: instances solved "
             "to optimality by the extensive form within the time limit; best / planted: mean of best known cost / cost of the planted "
-            "solution; + / -: instances on which the grid is cheaper / dearer than GREEDY-RBSC.", 1, s2[2])
+            "solution; + / -: instances on which the grid is cheaper / dearer than GREEDY-RBSC.", 1, s2[2], rows_for_tex=narrow)
         add("s2_budgets", s2[1], "S2, the grid by exclusion budget: mean of (smallest objective value of the budget) / (best known cost), "
             "and the number of instances on which the better of the budgets 1/4 and 1 is cheaper than, equal to, dearer than budget 0.")
+    covers = s2_cover_table()
+    if covers is not None:
+        add("s2_covers", covers[:2], "S2, the covers on three planted instances: GREEDY-RBSC, and single runs of Algorithm 1 with the "
+            "guess given as a multiple of the cost of the planted solution.  excluded: vertices that the run excludes; of the "
+            "clique: those of them that are vertices of the clique; edges: first-stage sets of the cover; in the clique: those that are edges of the planted clique; outside: "
+            "vertices outside the clique that the edges contain; penalty sets: penalty sets of the cover; cost / planted: objective "
+            "value of the decision divided by the cost of the planted solution; rounds: rounds of the run; stars: rounds that "
+            "select two sets or more, which are edges through one vertex; centre in the clique: stars whose common vertex is a "
+            "vertex of the clique; into excluded: stars all of whose edges join the common vertex to an excluded vertex; first "
+            "rounds: number of sets selected by each of the first five rounds and, in brackets, how many of them are edges of "
+            "the clique.", 3, covers[2],
+            # the LaTeX table: one column for the instance, short headers, without the columns on the rounds
+            rows_for_tex=[[f"{r[0]}, {r[1]}"] + r[2:12] if r else r for r in covers[1]],
+            header_for_tex=(["instance", "algorithm", "guess", "budget", "excluded", "(clique)", "edges", "(clique)", "outside",
+                             "penalty sets", "cost"], 2))
     full = load_full()
     if full:
         t = s3_gap_table(full)
@@ -940,8 +1042,9 @@ def main() -> None:
             summary += ["Facts:", ""] + [f"* {clean(line)}" for line in facts[name]] + [""]
         if args.tex_dir is not None:
             args.tex_dir.mkdir(parents=True, exist_ok=True)
-            align = "@{}" + "l" * left[name] + "r" * (len(header) - left[name]) + "@{}"
-            (args.tex_dir / f"{name}.tex").write_text(latex_table(header, tex_rows.get(name, rows), align))
+            head, n_left = tex_header.get(name, (header, left[name]))
+            align = "@{}" + "l" * n_left + "r" * (len(head) - n_left) + "@{}"
+            (args.tex_dir / f"{name}.tex").write_text(latex_table(head, tex_rows.get(name, rows), align))
     overall = overall_facts()
     if overall:
         summary += ["## across the studies", "", "Facts:", ""] + [f"* {line}" for line in overall] + [""]
