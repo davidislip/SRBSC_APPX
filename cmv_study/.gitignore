@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# checkpoint of a run_s*.py run that was interrupted (see README, "Reproducing")
+*.part.jsonl

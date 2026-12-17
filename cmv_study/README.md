@@ -73,6 +73,13 @@ The costs in the result files are deterministic and are reproduced exactly by th
 running times are not.  `make_report.py` writes `results/summary.md`; give `--summary <file>` to
 write the summary elsewhere, for instance to compare it with the one in the repository.
 
+The results on record were produced with Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1 (HiGHS) and
+pandas 3.0.5.  The costs depend on which optimal solution HiGHS returns for a linear program, so
+another SciPy version can give other costs, and the tests that compare a fresh run with a record
+can then fail without anything being wrong.  The test suite and the report scripts were also run
+with NumPy 2.5.5 and pandas 3.1.2 (same SciPy): all tests pass and every table and summary comes
+out identical.
+
 The follow-up studies of Section 8 (S3 is the pilot's script on all 30 instances of every cell):
 
 ```bash
